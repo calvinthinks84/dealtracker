@@ -1154,6 +1154,34 @@
       if (r.includes('micro center')) return `https://www.microcenter.com/search/search_results.aspx?Ntt=${q}`;
       if (r.includes('sony')) return `https://electronics.sony.com/search/${q}`;
       if (r.includes('lg')) return `https://www.lg.com/us/search?search=${q}`;
+      if (r.includes('america')) {
+        if (String(itemName || '').toLowerCase().includes('pilot sport')) return 'https://www.americastire.com/buy-tires/michelin-pilot-sport-all-season-4/p/89312';
+        return 'https://www.americastire.com/tires';
+      }
+      if (r.includes('tires-easy') || r.includes('tires easy')) {
+        if (String(itemName || '').toLowerCase().includes('pilot sport')) return 'https://www.tires-easy.com/235-45-18/michelin-tires/pilot-sport-all-season-4/tirecode/55731';
+        return 'https://www.tires-easy.com/';
+      }
+      if (r.includes('priority')) {
+        if (String(itemName || '').toLowerCase().includes('pilot sport')) return 'https://www.prioritytire.com/tire-sets/set-of-4-michelin-pilot-sport-all-season-4-235-45r18-zr-98y-xl';
+        return 'https://www.prioritytire.com/';
+      }
+      if (r.includes('fixgo')) {
+        if (String(itemName || '').toLowerCase().includes('pilot sport')) return 'https://m.fixgo.com/pages/prod/prod?prodid=1686&gDTid=7wLmC0sXf78ufR5jBkIR7x276Am8RHUEqfAd7USUPAo=';
+        return 'https://www.fixgo.com/';
+      }
+      if (r.includes('bj')) {
+        if (String(itemName || '').toLowerCase().includes('pilot sport')) return 'https://tires.bjs.com/tires/view/255468/michelin-pilot-sport-all-season-4-235-45r18/';
+        return 'https://tires.bjs.com/';
+      }
+      if (r.includes('element')) {
+        if (String(itemName || '').toLowerCase().includes('pilot sport')) return 'https://www.elementwheels.com/235-45zr18-michelin-pilot-sport-all-season-4-55731';
+        return 'https://www.elementwheels.com/';
+      }
+      if (r.includes('tire rack')) return 'https://www.tirerack.com/specialoffers/details.jsp?promoID=IRV27';
+      if (r.includes('firestone')) return 'https://www.firestonecompleteautocare.com/tires/';
+      if (r.includes('just tires')) return 'https://www.justtires.com/en_US/tires';
+      if (r.includes('tiresandwheels')) return 'https://www.tiresandwheels.com/';
       return `https://www.google.com/search?tbm=shop&q=${q}`;
     }
 
