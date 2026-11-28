@@ -2308,12 +2308,49 @@
 
     async function pushItemToGoogleSheet(item, action = 'add') {
       if (!SHEET_WEBHOOK_URL) return;
+      let payload = { ...item };
+      // Guard: never let a stale $0 / Needs Price Check browser edit overwrite a live-checked sheet row
+      if (action === 'update' && (Number(payload.bestPrice) <= 0 || payload.status === 'Needs Price Check')) {
+        try {
+          const checkResp = await fetch(`${SHEET_WEBHOOK_URL}?t=${Date.now()}`, { cache: 'no-store' });
+          if (checkResp.ok) {
+            const checkJson = await checkResp.json();
+            const liveRow = (checkJson && Array.isArray(checkJson.items))
+              ? checkJson.items.find(r => String(r.name || '').trim().toLowerCase() === String(payload.name || '').trim().toLowerCase())
+              : null;
+            if (liveRow && Number(liveRow.bestPrice) > 0 && liveRow.status !== 'Needs Price Check') {
+              payload = {
+                ...payload,
+                config: liveRow.config || payload.config,
+                msrp: Number(liveRow.msrp) || payload.msrp,
+                bestPrice: Number(liveRow.bestPrice) || payload.bestPrice,
+                retailer: liveRow.retailer || payload.retailer,
+                couponDetails: liveRow.couponDetails || payload.couponDetails,
+                otherPrices: liveRow.otherPrices || payload.otherPrices,
+                history6m: liveRow.history6m || payload.history6m,
+                projection: liveRow.projection || payload.projection,
+                status: liveRow.status || payload.status,
+                lastChecked: liveRow.lastChecked || payload.lastChecked,
+                url: liveRow.url || payload.url
+              };
+              const idx = state.items.findIndex(i => i.id === item.id);
+              if (idx !== -1) {
+                state.items[idx] = { ...state.items[idx], ...payload };
+                saveState(true);
+                renderAll();
+              }
+            }
+          }
+        } catch (e) {
+          // Proceed with existing payload if offline
+        }
+      }
       try {
         await fetch(SHEET_WEBHOOK_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ ...item, action })
+          body: JSON.stringify({ ...payload, action })
         });
       } catch (e) {
         // Non-blocking fallback
@@ -2326,7 +2363,7 @@
       try {
         let sheetItems = [];
         try {
-          const apiResp = await fetch(SHEET_WEBHOOK_URL, { cache: 'no-store' });
+          const apiResp = await fetch(`${SHEET_WEBHOOK_URL}?t=${Date.now()}`, { cache: 'no-store' });
           if (apiResp.ok) {
             const apiJson = await apiResp.json();
             if (apiJson && Array.isArray(apiJson.items) && apiJson.items.length > 0) {
@@ -2356,7 +2393,7 @@
           // Fall back to published CSV if Apps Script doGet is not updated yet
         }
         if (sheetItems.length === 0) {
-          const resp = await fetch(SHEET_CSV_URL, { cache: 'no-store' });
+          const resp = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`, { cache: 'no-store' });
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           const csvText = await resp.text();
           sheetItems = parseSheetCSV(csvText);
@@ -3496,9 +3533,26 @@ Instructions:
       });
     })();
 
+    // Auto-sync when returning to the tab / mobile web app (throttled to avoid rapid duplicate fetches)
+    let lastAutoSyncMs = 0;
+    function triggerAutoSync() {
+      const now = Date.now();
+      if (now - lastAutoSyncMs < 15000) return;
+      lastAutoSyncMs = now;
+      syncFromGoogleSheet(false);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') triggerAutoSync();
+    });
+    window.addEventListener('focus', triggerAutoSync);
+    setInterval(() => {
+      if (document.visibilityState === 'visible') triggerAutoSync();
+    }, 60000);
+
     // Initialize
     loadState();
     renderAll();
+    lastAutoSyncMs = Date.now();
     syncFromGoogleSheet(false);
   </script>
 </body>
