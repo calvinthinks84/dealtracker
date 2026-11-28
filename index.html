@@ -1299,6 +1299,36 @@
       `;
     }
 
+    const expandedCardSections = new Set();
+
+    function updateExpandHints() {
+      document.querySelectorAll('.expandable-section').forEach(section => {
+        const key = section.dataset.expandKey;
+        const textEl = section.querySelector('.expandable-text');
+        const hintEl = section.querySelector('.expand-hint');
+        if (!textEl || !hintEl) return;
+        const isExpanded = expandedCardSections.has(key);
+        section.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+        if (isExpanded) {
+          textEl.classList.remove('line-clamp-2');
+          hintEl.textContent = 'Show less';
+          hintEl.classList.remove('hidden');
+          hintEl.classList.add('inline-flex');
+        } else {
+          textEl.classList.add('line-clamp-2');
+          const isOverflowing = textEl.scrollHeight > textEl.clientHeight + 2;
+          if (isOverflowing) {
+            hintEl.textContent = 'Tap to read more';
+            hintEl.classList.remove('hidden');
+            hintEl.classList.add('inline-flex');
+          } else {
+            hintEl.classList.add('hidden');
+            hintEl.classList.remove('inline-flex');
+          }
+        }
+      });
+    }
+
     function renderCardsView(items) {
       if (items.length === 0) {
         return `
@@ -1318,18 +1348,21 @@
             const offersCount = buildOffersFromItem(item).length;
             const whenVerdict = item.whenToBuy || (dollar > 0 ? 'Buy Now — Promo Code Active' : 'Wait — Price Drop Expected');
             return `
-              <article class="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-indigo-200 hover:shadow-md">
-                <div class="space-y-3">
-                  <div class="flex items-start gap-3">
+              <article class="flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-indigo-200 hover:shadow-md">
+                <div class="min-w-0 space-y-3">
+                  <div class="flex min-w-0 items-start gap-3">
                     ${getItemThumbHTML(item)}
                     <div class="min-w-0 flex-1">
                       <div class="flex flex-wrap items-center justify-between gap-1.5">
                         <span class="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">${escapeHtml(item.category)}</span>
                         ${state.recalculatingId === item.id ? `<span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 animate-pulse"><i data-lucide="refresh-cw" class="h-3 w-3 animate-spin"></i>Re-processing...</span>` : (String(item.comments || '').includes('[Flagged:') ? `<span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800"><i data-lucide="flag" class="h-3 w-3"></i>Flagged for Fix</span>` : statusBadgeHTML(item))}
                       </div>
-                      <h3 class="mt-1.5 text-base font-bold leading-snug text-slate-900">${escapeHtml(item.name)}</h3>
-                      ${getItemModel(item) ? `<div class="mt-1"><span class="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">Model: ${escapeHtml(getItemModel(item))}</span></div>` : ''}
-                      <p class="mt-0.5 line-clamp-2 text-xs text-slate-500">${escapeHtml(item.config || 'Standard configuration')}</p>
+                      <h3 class="mt-1.5 break-words text-base font-bold leading-snug text-slate-900" style="overflow-wrap: anywhere;">${escapeHtml(item.name)}</h3>
+                      ${getItemModel(item) ? `<div class="mt-1"><span class="inline-flex max-w-full flex-wrap items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700 break-all">Model: ${escapeHtml(getItemModel(item))}</span></div>` : ''}
+                      <div class="expandable-section mt-0.5 cursor-pointer rounded-md transition hover:bg-slate-50/80" role="button" tabindex="0" data-expand-key="${escapeHtml(item.id)}:config" aria-expanded="${expandedCardSections.has(item.id + ':config') ? 'true' : 'false'}">
+                        <p class="expandable-text break-words text-xs text-slate-500 ${expandedCardSections.has(item.id + ':config') ? '' : 'line-clamp-2'}" style="overflow-wrap: anywhere;">${escapeHtml(item.config || 'Standard configuration')}</p>
+                        <span class="expand-hint ${expandedCardSections.has(item.id + ':config') ? 'inline-flex' : 'hidden'} mt-0.5 items-center gap-1 text-[10px] font-semibold text-indigo-600">${expandedCardSections.has(item.id + ':config') ? 'Show less' : 'Tap to read more'}</span>
+                      </div>
                     </div>
                   </div>
 
@@ -1370,29 +1403,34 @@
                   </div>
 
                   <!-- Prediction, Trend & When to Buy -->
-                  <div class="rounded-xl bg-slate-50/80 border border-slate-200/70 px-3 py-2 text-xs space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0 rounded-xl bg-slate-50/80 border border-slate-200/70 px-3 py-2 text-xs space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="font-semibold text-slate-600">6-Mo Trend:</span>
                       ${trendBadgeHTML(item)}
                     </div>
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="font-semibold text-slate-600">When to Buy:</span>
-                      <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${whenToBuyBadgeClass(whenVerdict)}">${escapeHtml(whenVerdict)}</span>
+                      <span class="inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-[10px] font-bold break-words ${whenToBuyBadgeClass(whenVerdict)}">${escapeHtml(whenVerdict)}</span>
                     </div>
-                    ${item.projection ? `<p class="text-[11px] text-slate-500 line-clamp-2"><span class="font-medium text-slate-700">Forecast:</span> ${escapeHtml(item.projection)}</p>` : ''}
+                    ${item.projection ? `
+                    <div class="expandable-section min-w-0 cursor-pointer rounded-md transition hover:bg-slate-100/70" role="button" tabindex="0" data-expand-key="${escapeHtml(item.id)}:projection" aria-expanded="${expandedCardSections.has(item.id + ':projection') ? 'true' : 'false'}">
+                      <p class="expandable-text break-words text-[11px] text-slate-500 ${expandedCardSections.has(item.id + ':projection') ? '' : 'line-clamp-2'}" style="overflow-wrap: anywhere;"><span class="font-medium text-slate-700">Forecast:</span> ${escapeHtml(item.projection)}</p>
+                      <span class="expand-hint ${expandedCardSections.has(item.id + ':projection') ? 'inline-flex' : 'hidden'} mt-0.5 items-center gap-1 text-[10px] font-semibold text-indigo-600">${expandedCardSections.has(item.id + ':projection') ? 'Show less' : 'Tap to read more'}</span>
+                    </div>` : ''}
                   </div>
 
                   ${item.comments ? `
-                  <div class="rounded-xl bg-amber-50/60 border border-amber-200/60 px-3 py-2 text-xs text-amber-950">
-                    <span class="font-semibold">Note: </span><span>${escapeHtml(item.comments)}</span>
+                  <div class="expandable-section min-w-0 cursor-pointer rounded-xl bg-amber-50/60 border border-amber-200/60 px-3 py-2 text-xs text-amber-950 transition hover:bg-amber-50" role="button" tabindex="0" data-expand-key="${escapeHtml(item.id)}:comments" aria-expanded="${expandedCardSections.has(item.id + ':comments') ? 'true' : 'false'}">
+                    <p class="expandable-text break-words ${expandedCardSections.has(item.id + ':comments') ? '' : 'line-clamp-2'}" style="overflow-wrap: anywhere;"><span class="font-semibold">Note: </span><span>${escapeHtml(item.comments)}</span></p>
+                    <span class="expand-hint ${expandedCardSections.has(item.id + ':comments') ? 'inline-flex' : 'hidden'} mt-0.5 items-center gap-1 text-[10px] font-semibold text-amber-800">${expandedCardSections.has(item.id + ':comments') ? 'Show less' : 'Tap to read more'}</span>
                   </div>
                   ` : ''}
 
                   <!-- Promo / Coupon -->
-                  <div class="flex items-center justify-between gap-2 rounded-xl border border-dashed border-slate-200 px-3 py-2 text-xs">
-                    <div class="min-w-0 flex-1">
-                      <span class="font-semibold text-slate-700">Promo: </span>
-                      <span class="text-slate-600">${escapeHtml(item.couponDetails || 'No active promo code')}</span>
+                  <div class="flex min-w-0 items-start justify-between gap-2 rounded-xl border border-dashed border-slate-200 px-3 py-2 text-xs">
+                    <div class="expandable-section min-w-0 flex-1 cursor-pointer rounded-md transition hover:bg-slate-50" role="button" tabindex="0" data-expand-key="${escapeHtml(item.id)}:promo" aria-expanded="${expandedCardSections.has(item.id + ':promo') ? 'true' : 'false'}">
+                      <p class="expandable-text break-words text-slate-600 ${expandedCardSections.has(item.id + ':promo') ? '' : 'line-clamp-2'}" style="overflow-wrap: anywhere;"><span class="font-semibold text-slate-700">Promo: </span>${escapeHtml(item.couponDetails || 'No active promo code')}</p>
+                      <span class="expand-hint ${expandedCardSections.has(item.id + ':promo') ? 'inline-flex' : 'hidden'} mt-0.5 items-center gap-1 text-[10px] font-semibold text-indigo-600">${expandedCardSections.has(item.id + ':promo') ? 'Show less' : 'Tap to read more'}</span>
                     </div>
                     ${hasPromoCode ? `
                       <button
@@ -1975,6 +2013,25 @@
     }
 
     function bindDynamicListeners() {
+      document.querySelectorAll('.expandable-section').forEach(section => {
+        const toggleExpand = () => {
+          const key = section.dataset.expandKey;
+          if (!key) return;
+          if (expandedCardSections.has(key)) {
+            expandedCardSections.delete(key);
+          } else {
+            expandedCardSections.add(key);
+          }
+          updateExpandHints();
+        };
+        section.addEventListener('click', toggleExpand);
+        section.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleExpand();
+          }
+        });
+      });
       document.querySelectorAll('.copy-code-btn').forEach(btn => {
         btn.addEventListener('click', () => copyText(btn.dataset.copyCode, btn.dataset.copyLabel));
       });
@@ -2113,6 +2170,7 @@
       }
 
       bindDynamicListeners();
+      requestAnimationFrame(updateExpandHints);
       initCharts(filtered);
       if (window.lucide) lucide.createIcons();
     }
