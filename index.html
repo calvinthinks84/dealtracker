@@ -2066,8 +2066,13 @@
 
     function syncCategoryDropdowns() {
       const cats = getAllCategories();
+      const statusItems = state.items.filter(item => {
+        if (state.statusFilter === 'Current' && item.status === 'Purchased') return false;
+        if (state.statusFilter !== 'All' && state.statusFilter !== 'Current' && item.status !== state.statusFilter) return false;
+        return true;
+      });
       const usedCats = Array.from(new Set(
-        state.items.map(i => (i.category || '').trim()).filter(Boolean)
+        statusItems.map(i => (i.category || '').trim()).filter(Boolean)
       )).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 
       const filterSel = document.getElementById('category-select');
