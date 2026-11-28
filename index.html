@@ -725,6 +725,9 @@
       { name: 'B&H Photo', url: q => `https://www.bhphotovideo.com/c/search?q=${encodeURIComponent(q)}` },
       { name: 'Apple Store', url: q => `https://www.apple.com/us/search/${encodeURIComponent(q)}` },
       { name: 'Slickdeals', url: q => `https://slickdeals.net/newsearch.php?q=${encodeURIComponent(q)}` },
+      { name: "America's Tire", url: q => `https://www.americastire.com/tires` },
+      { name: 'Firestone Tires', url: q => `https://www.firestonecompleteautocare.com/tires/` },
+      { name: 'Just Tires', url: q => `https://www.justtires.com/en_US/tires` },
       { name: 'Rakuten Cashback', url: q => `https://www.rakuten.com/search?term=${encodeURIComponent(q)}` },
       { name: 'Coupons (RetailMeNot)', url: q => `https://www.retailmenot.com/s/${encodeURIComponent(q)}` }
     ];
@@ -2536,7 +2539,7 @@
       const urlMatch = raw.match(/https?:\/\/[^\s]+/);
       const codeMatch = raw.match(/(?:code|promo|coupon)[:\s]+([A-Z0-9_-]{3,20})/i);
 
-      const retailers = ['Amazon', 'Costco', 'Target', 'Walmart', 'Best Buy', 'B&H Photo', 'Apple Store', 'Bombas', 'Lowe\'s'];
+      const retailers = ['Amazon', 'Costco', 'Target', 'Walmart', 'Best Buy', 'B&H Photo', 'Apple Store', "America's Tire", 'Firestone Tires', 'Just Tires', 'Bombas', 'Lowe\'s'];
       const foundRetailer = retailers.find(r => raw.toLowerCase().includes(r.toLowerCase())) || 'Amazon';
 
       const lower = raw.toLowerCase();
@@ -2607,7 +2610,7 @@
         const prompt = `Extract or update structured Forky Deals Tracker fields from this user instruction/input: "${raw}".
 ${existingName ? `Current Form Context — Name: "${existingName}", Model: "${existingModel}", Config: "${existingConfig}".` : ''}
 Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}):
-1. Search live US retail pricing across Google Shopping, Amazon, Costco, Target (factoring 5% Circle Card/RedCard), Walmart, Best Buy, B&H Photo, Apple Store, Micro Center, CDW, Adorama, Nordstrom, Macy's, Shop.com, brand direct stores, Slickdeals.net, DealNews, BrickSeek, and Rakuten. Never rely on outdated 2024/2025 estimates.
+1. Search live US retail pricing across Google Shopping, Amazon, Costco, Target (factoring 5% Circle Card/RedCard), Walmart, Best Buy, B&H Photo, Apple Store, Micro Center, CDW, Adorama, Nordstrom, Macy's, Shop.com, America's Tire, Firestone Tires, Just Tires, brand direct stores, Slickdeals.net, DealNews, BrickSeek, and Rakuten. Never rely on outdated 2024/2025 estimates.
 2. Include at least 3 verified retailer sources across retailer and otherPrices, plus the exact manufacturer model/part number and a direct retailer product detail URL (never a search page or blog).
 3. Return ONLY valid JSON with these keys:
 {
@@ -3053,7 +3056,7 @@ Config: ${item.config || 'Standard'}
 Current Recorded Price: $${item.bestPrice} at ${item.retailer} (MSRP: $${item.msrp})
 
 Instructions:
-1. Search live pricing as of ${todayStr} across Google Shopping, Amazon, Costco, Target (factoring 5% Circle Card / RedCard), Walmart, Best Buy, B&H Photo, Apple Store, Micro Center, CDW, Adorama, Nordstrom, Macy's, Shop.com, brand direct stores, Slickdeals.net, DealNews, BrickSeek, and Rakuten. Never fall back to outdated estimates.
+1. Search live pricing as of ${todayStr} across Google Shopping, Amazon, Costco, Target (factoring 5% Circle Card / RedCard), Walmart, Best Buy, B&H Photo, Apple Store, Micro Center, CDW, Adorama, Nordstrom, Macy's, Shop.com, America's Tire, Firestone Tires, Just Tires, brand direct stores, Slickdeals.net, DealNews, BrickSeek, and Rakuten. Never fall back to outdated estimates.
 2. Verify at least 3 retailer sources (best retailer + otherPrices) and return a direct retailer product detail URL.
 3. Return ONLY valid JSON with keys: msrp, bestPrice, retailer, promoCode, couponDetails, cashbackPct, cashbackSource, otherPrices, url, low6m, high6m, whenToBuy, projection.`;
     }
@@ -3204,7 +3207,7 @@ ${note || 'Re-verify the live price, retailer, promos, cashback, and direct prod
 
 Instructions:
 1. Follow the user's instruction first (update any requested field such as name, modelNumber, config, category, bestPrice, msrp, retailer, url, promoCode, or comments) and verify live US retail pricing/URLs via search as of ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.
-2. Search across Google Shopping, Amazon, Costco, Target (+ 5% Circle Card/RedCard), Walmart, Best Buy, B&H Photo, Apple Store, Micro Center, CDW, Adorama, Nordstrom, Macy's, Shop.com, brand direct stores, Slickdeals.net, DealNews, BrickSeek, and Rakuten, ensuring at least 3 verified retailer sources in otherPrices.
+2. Search across Google Shopping, Amazon, Costco, Target (+ 5% Circle Card/RedCard), Walmart, Best Buy, B&H Photo, Apple Store, Micro Center, CDW, Adorama, Nordstrom, Macy's, Shop.com, America's Tire, Firestone Tires, Just Tires, brand direct stores, Slickdeals.net, DealNews, BrickSeek, and Rakuten, ensuring at least 3 verified retailer sources in otherPrices.
 3. Return a direct retailer product detail page URL (never a blog, news article, or search results page) and factor in active promo codes, coupons, Rakuten cash back, or Target RedCard 5%.
 4. Return ONLY valid JSON with these keys:
 {
