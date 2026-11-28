@@ -772,8 +772,23 @@
       return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')} ${get('dayPeriod')} ${get('timeZoneName')}`.trim();
     }
 
+    function getStockBadgeHTML(item) {
+      const raw = [
+        item.stockStatus || '',
+        item.lastChecked || '',
+        item.status || ''
+      ].join(' ').toLowerCase();
+      if (raw.includes('out of stock') || raw.includes('sold out')) {
+        return `<span class="inline-flex items-center rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">Out of Stock</span>`;
+      }
+      if (raw.includes('in stock')) {
+        return `<span class="inline-flex items-center rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">In Stock</span>`;
+      }
+      return '';
+    }
+
     function formatSourceTimePST(val) {
-      const s = String(val || '').trim();
+      const s = String(val || '').replace(/\s*[·|]\s*(In Stock|Out of Stock|Sold Out)\b/gi, '').trim();
       if (!s) return 'Not checked';
       if (/\b(PST|PDT)\b/i.test(s)) return s;
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
@@ -1410,9 +1425,10 @@
                           ? `Purchased · ${escapeHtml(item.purchasedFrom || item.retailer)}`
                           : `Best Price · ${escapeHtml(item.retailer)}`}
                       </div>
-                      <div class="mt-0.5 flex flex-wrap items-baseline gap-2">
+                      <div class="mt-0.5 flex flex-wrap items-center gap-2">
                         <span class="text-2xl font-extrabold tabular-nums text-slate-900">${fmtCurrency(item.status === 'Purchased' && item.purchasedPrice != null ? item.purchasedPrice : item.bestPrice)}</span>
                         ${dollar > 0 ? `<span class="text-xs tabular-nums text-slate-400 line-through">${fmtCurrency(item.msrp)}</span>` : ''}
+                        ${getStockBadgeHTML(item)}
                       </div>
                       <div class="mt-1 flex flex-wrap items-center gap-1.5 min-h-[20px]">
                         <span title="Last time price was updated from live source" class="inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
