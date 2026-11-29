@@ -3861,11 +3861,11 @@ Instructions:
   <button
     id="btn-scroll-filters"
     type="button"
-    aria-label="Back to search and filters"
+    aria-label="Back to Home"
     class="fixed bottom-5 right-4 z-40 hidden items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg transition hover:bg-indigo-700 md:hidden"
   >
-    <i data-lucide="arrow-up" class="h-3.5 w-3.5"></i>
-    <span>Filters</span>
+    <i data-lucide="home" class="h-3.5 w-3.5"></i>
+    <span>Home</span>
   </button>
   <script>
     (function() {
@@ -3877,9 +3877,7 @@ Instructions:
           btn.classList.toggle('inline-flex', show);
         }, { passive: true });
         btn.addEventListener('click', () => {
-          const tb = document.getElementById('filter-toolbar');
-          if (tb) tb.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          else window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       }
     })();
