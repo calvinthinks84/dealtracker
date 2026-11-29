@@ -8,7 +8,23 @@
   <link rel="icon" type="image/png" href="apple-touch-icon.png?v=2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Forky Deals Tracker" />
+  <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
+  <script>
+    (function() {
+      try {
+        var mode = localStorage.getItem('forky_theme_mode') || 'system';
+        var isDark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.classList.add('dark');
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', isDark ? '#0b1120' : '#ffffff');
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
@@ -30,6 +46,108 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Dark Mode Overrides (covers Dark & System Dark) */
+    html.dark body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+    html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+    html.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    html.dark header,
+    html.dark .bg-white {
+      background-color: #111827 !important;
+    }
+    html.dark .bg-white\/90,
+    html.dark .bg-white\/80 {
+      background-color: rgba(17, 24, 39, 0.92) !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/60,
+    html.dark .bg-slate-50\/80 {
+      background-color: #0f172a !important;
+    }
+    html.dark .bg-slate-100,
+    html.dark .bg-slate-100\/80 {
+      background-color: #1e293b !important;
+    }
+    html.dark .bg-slate-200,
+    html.dark .bg-slate-200\/70 {
+      background-color: #334155 !important;
+    }
+    html.dark .bg-slate-900 {
+      background-color: #4f46e5 !important;
+    }
+    html.dark .text-slate-900 { color: #f8fafc !important; }
+    html.dark .text-slate-800 { color: #e2e8f0 !important; }
+    html.dark .text-slate-700 { color: #cbd5e1 !important; }
+    html.dark .text-slate-600 { color: #94a3b8 !important; }
+    html.dark .text-slate-500 { color: #94a3b8 !important; }
+    html.dark .text-slate-400 { color: #64748b !important; }
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-300 {
+      border-color: #1e293b !important;
+    }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1e293b !important;
+    }
+    html.dark .hover\:bg-slate-50:hover { background-color: #1e293b !important; }
+    html.dark .hover\:bg-slate-100:hover { background-color: #334155 !important; }
+    html.dark .hover\:bg-slate-200:hover { background-color: #475569 !important; }
+    html.dark input:not([type="checkbox"]):not([type="radio"]),
+    html.dark select,
+    html.dark textarea {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748b !important;
+    }
+    html.dark .bg-emerald-50,
+    html.dark .bg-emerald-50\/70 { background-color: rgba(16, 185, 129, 0.15) !important; }
+    html.dark .text-emerald-700,
+    html.dark .text-emerald-800 { color: #6ee7b7 !important; }
+    html.dark .border-emerald-200 { border-color: rgba(16, 185, 129, 0.35) !important; }
+    html.dark .bg-indigo-50,
+    html.dark .bg-indigo-50\/70 { background-color: rgba(99, 102, 241, 0.16) !important; }
+    html.dark .text-indigo-600,
+    html.dark .text-indigo-700,
+    html.dark .text-indigo-800 { color: #a5b4fc !important; }
+    html.dark .border-indigo-200 { border-color: rgba(99, 102, 241, 0.35) !important; }
+    html.dark .bg-amber-50,
+    html.dark .bg-amber-50\/70 { background-color: rgba(245, 158, 11, 0.15) !important; }
+    html.dark .text-amber-700,
+    html.dark .text-amber-800 { color: #fcd34d !important; }
+    html.dark .border-amber-200 { border-color: rgba(245, 158, 11, 0.35) !important; }
+    html.dark .bg-rose-50,
+    html.dark .bg-rose-50\/70 { background-color: rgba(244, 63, 94, 0.15) !important; }
+    html.dark .text-rose-700,
+    html.dark .text-rose-800 { color: #fda4af !important; }
+    html.dark .border-rose-200 { border-color: rgba(244, 63, 94, 0.35) !important; }
+    html.dark .bg-violet-50,
+    html.dark .bg-violet-50\/70 { background-color: rgba(139, 92, 246, 0.16) !important; }
+    html.dark .text-violet-600,
+    html.dark .text-violet-700,
+    html.dark .text-violet-800 { color: #c4b5fd !important; }
+    html.dark .border-violet-200 { border-color: rgba(139, 92, 246, 0.35) !important; }
+    html.dark .bg-sky-50 { background-color: rgba(14, 165, 233, 0.15) !important; }
+    html.dark .text-sky-700 { color: #7dd3fc !important; }
+    html.dark .border-sky-200 { border-color: rgba(14, 165, 233, 0.35) !important; }
+    html.dark .theme-btn-active {
+      background-color: #4f46e5 !important;
+      color: #ffffff !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+    .theme-btn-active {
+      background-color: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -89,6 +207,40 @@
             <i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0 text-violet-600"></i>
             <span>AI Smart Add</span>
           </button>
+          <div
+            id="theme-switcher"
+            role="group"
+            aria-label="Appearance mode"
+            class="col-span-2 grid grid-cols-3 rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 sm:col-span-1 sm:inline-grid"
+          >
+            <button
+              type="button"
+              data-theme-mode="system"
+              title="System standard appearance"
+              class="theme-mode-btn inline-flex items-center justify-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:text-slate-900"
+            >
+              <i data-lucide="monitor" class="h-3 w-3 shrink-0"></i>
+              <span>System</span>
+            </button>
+            <button
+              type="button"
+              data-theme-mode="light"
+              title="Regular (light) mode"
+              class="theme-mode-btn inline-flex items-center justify-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:text-slate-900"
+            >
+              <i data-lucide="sun" class="h-3 w-3 shrink-0"></i>
+              <span>Regular</span>
+            </button>
+            <button
+              type="button"
+              data-theme-mode="dark"
+              title="Dark mode"
+              class="theme-mode-btn inline-flex items-center justify-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:text-slate-900"
+            >
+              <i data-lucide="moon" class="h-3 w-3 shrink-0"></i>
+              <span>Dark</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -3605,6 +3757,72 @@ Instructions:
     renderAll();
     lastAutoSyncMs = Date.now();
     syncFromGoogleSheet(false);
+  </script>
+  <script>
+    (function() {
+      const THEME_STORAGE_KEY = 'forky_theme_mode';
+      const VALID_MODES = ['system', 'light', 'dark'];
+      const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function getThemeMode() {
+        try {
+          const saved = localStorage.getItem(THEME_STORAGE_KEY);
+          return VALID_MODES.includes(saved) ? saved : 'system';
+        } catch (e) {
+          return 'system';
+        }
+      }
+
+      function resolveIsDark(mode) {
+        if (mode === 'dark') return true;
+        if (mode === 'light') return false;
+        return mq ? mq.matches : false;
+      }
+
+      function applyTheme(mode, reRenderCharts) {
+        const normalized = VALID_MODES.includes(mode) ? mode : 'system';
+        try { localStorage.setItem(THEME_STORAGE_KEY, normalized); } catch (e) {}
+
+        const isDark = resolveIsDark(normalized);
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+
+        const meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', isDark ? '#0b1120' : '#ffffff');
+
+        document.querySelectorAll('#theme-switcher .theme-mode-btn').forEach(btn => {
+          const active = btn.getAttribute('data-theme-mode') === normalized;
+          btn.classList.toggle('theme-btn-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        if (typeof Chart !== 'undefined' && Chart.defaults) {
+          Chart.defaults.color = isDark ? '#cbd5e1' : '#475569';
+          Chart.defaults.borderColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)';
+        }
+
+        if (reRenderCharts && typeof render === 'function' && typeof state !== 'undefined' && state.view === 'analytics') {
+          render();
+        }
+      }
+
+      document.querySelectorAll('#theme-switcher .theme-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.getAttribute('data-theme-mode'), true);
+        });
+      });
+
+      if (mq) {
+        const onSystemChange = () => {
+          if (getThemeMode() === 'system') applyTheme('system', true);
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+        else if (mq.addListener) mq.addListener(onSystemChange);
+      }
+
+      applyTheme(getThemeMode(), false);
+      if (window.lucide) lucide.createIcons();
+    })();
   </script>
 </body>
 </html>
