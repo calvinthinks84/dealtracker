@@ -313,22 +313,6 @@
 
     <!-- Toolbar: Smart Search above Filter Selections -->
     <section id="filter-toolbar" class="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm space-y-3 md:sticky md:top-2 md:z-30 md:backdrop-blur-md">
-      <!-- Top Row: Full-Width Smart Search -->
-      <div class="relative w-full">
-        <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-        <input
-          id="search-input"
-          type="text"
-          placeholder="Smart search: filter tracked items or type any new product to check & add..."
-          class="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-24 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-        />
-        <button
-          id="btn-clear-search"
-          type="button"
-          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg bg-slate-200/70 px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-300/70"
-        >Clear</button>
-      </div>
-
       <!-- Bottom Row: Streamlined Status, Category, Sort Dropdowns & View Toggle -->
       <div class="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
         <div class="grid grid-cols-3 gap-2 w-full lg:flex lg:w-auto lg:items-center">
@@ -2463,15 +2447,15 @@
     }
 
     // Static listeners
-    document.getElementById('search-input').addEventListener('input', e => {
+    document.getElementById('search-input')?.addEventListener('input', e => {
       state.search = e.target.value;
-      document.getElementById('btn-clear-search').classList.toggle('hidden', !state.search.trim());
+      document.getElementById('btn-clear-search')?.classList.toggle('hidden', !state.search.trim());
       renderAll();
     });
-    document.getElementById('btn-clear-search').addEventListener('click', () => {
+    document.getElementById('btn-clear-search')?.addEventListener('click', () => {
       state.search = '';
-      document.getElementById('search-input').value = '';
-      document.getElementById('btn-clear-search').classList.add('hidden');
+      if (document.getElementById('search-input')) document.getElementById('search-input').value = '';
+      document.getElementById('btn-clear-search')?.classList.add('hidden');
       renderAll();
     });
     document.getElementById('form-category').addEventListener('change', e => {
