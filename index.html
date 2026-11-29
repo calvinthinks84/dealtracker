@@ -2012,7 +2012,9 @@
           document.getElementById('form-name').value = item.name;
           document.getElementById('form-model').value = getItemModel(item);
           document.getElementById('form-config').value = item.config || '';
-          document.getElementById('form-category').value = item.category || 'Other';
+          const availCats = getAllCategories();
+          const itemCat = (item.category || '').trim();
+          document.getElementById('form-category').value = (itemCat && availCats.includes(itemCat)) ? itemCat : (availCats[0] || '__new__');
           document.getElementById('form-status').value = item.status || 'Deal Active';
           document.getElementById('form-msrp').value = item.msrp;
           document.getElementById('form-best-price').value = item.bestPrice;
@@ -2161,10 +2163,8 @@
       });
     }
 
-    const DEFAULT_CATEGORIES = ['Tech', 'Home & Office', 'Apparel', 'Kids & Toys', 'Tiffany', 'Jennifer', 'Other'];
-
     function getAllCategories() {
-      const set = new Set(DEFAULT_CATEGORIES);
+      const set = new Set();
       state.items.forEach(i => { if (i.category && i.category.trim()) set.add(i.category.trim()); });
       return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
     }
