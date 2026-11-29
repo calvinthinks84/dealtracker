@@ -1082,6 +1082,8 @@
     const SEARCH_SITES = [
       { name: 'Amazon', url: q => `https://www.amazon.com/s?k=${encodeURIComponent(q)}` },
       { name: 'Costco', url: q => `https://www.costco.com/CatalogSearch?keyword=${encodeURIComponent(q)}` },
+      { name: "Sam's Club", url: q => `https://www.samsclub.com/s/${encodeURIComponent(q)}` },
+      { name: 'BrickSeek', url: q => `https://brickseek.com/products/?search=${encodeURIComponent(q)}` },
       { name: 'Target', url: q => `https://www.target.com/s?searchTerm=${encodeURIComponent(q)}` },
       { name: 'Walmart', url: q => `https://www.walmart.com/search?q=${encodeURIComponent(q)}` },
       { name: 'Best Buy', url: q => `https://www.bestbuy.com/site/searchpage.jsp?st=${encodeURIComponent(q)}` },
