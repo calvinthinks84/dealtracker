@@ -266,6 +266,7 @@
 
         <div class="grid grid-cols-2 gap-1.5 sm:flex sm:flex-nowrap sm:items-center sm:gap-2">
           <a
+            id="btn-google-sheet"
             href="https://docs.google.com/spreadsheets/d/1iJrE9BQsH8HxROE_mDXM0-5zPgV2Hq8RkU6PqCI_aKA/edit"
             target="_blank"
             rel="noopener noreferrer"
@@ -4251,9 +4252,16 @@ Instructions:
 
     function renderAuthUI() {
       const container = document.getElementById('auth-header-controls');
+      const signedIn = canEditItems();
+      const gsBtn = document.getElementById('btn-google-sheet');
       const aiBtn = document.getElementById('btn-ai-smart-add');
+      [gsBtn, aiBtn].forEach(el => {
+        if (!el) return;
+        el.classList.toggle('hidden', !signedIn);
+        el.classList.toggle('inline-flex', signedIn);
+      });
       if (aiBtn) {
-        aiBtn.title = canEditItems() ? 'AI Smart Add' : 'Sign in required to add items';
+        aiBtn.title = signedIn ? 'AI Smart Add' : 'Sign in required to add items';
       }
       if (!container) return;
       if (!currentSession) {
