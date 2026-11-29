@@ -329,15 +329,21 @@
         >Clear</button>
       </div>
 
-      <!-- Bottom Row: Status Pills, Category, Sort & View Toggle -->
-      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div id="status-pills" class="flex flex-wrap items-center gap-1.5">
-          <!-- Rendered dynamically -->
-        </div>
-
-        <!-- Category, Sort & View Mode -->
-        <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-          <div class="grid grid-cols-2 gap-2 w-full sm:flex sm:w-auto sm:items-center">
+      <!-- Bottom Row: Streamlined Status, Category, Sort Dropdowns & View Toggle -->
+      <div class="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="grid grid-cols-3 gap-2 w-full lg:flex lg:w-auto lg:items-center">
+          <select
+            id="status-select"
+            aria-label="Filter by status"
+            class="w-full min-w-0 truncate rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:w-auto sm:px-3"
+          >
+            <option value="Current" selected>Current</option>
+            <option value="Deal Active">Deal Active</option>
+            <option value="Monitoring">Monitoring</option>
+            <option value="Needs Price Check">Price Check</option>
+            <option value="Purchased">Purchased</option>
+            <option value="All">All</option>
+          </select>
           <select
             id="category-select"
             aria-label="Filter by category"
@@ -362,9 +368,9 @@
             <option value="priceAsc">Price Low-High</option>
             <option value="priceDesc">Price High-Low</option>
           </select>
-          </div>
+        </div>
 
-          <div class="grid grid-cols-3 w-full sm:w-auto sm:inline-grid rounded-xl border border-slate-200 bg-slate-100/80 p-0.5">
+        <div class="grid grid-cols-3 w-full lg:w-auto sm:inline-grid rounded-xl border border-slate-200 bg-slate-100/80 p-0.5">
             <button
               id="view-cards"
               type="button"
@@ -392,7 +398,6 @@
               <i data-lucide="bar-chart-3" class="h-3.5 w-3.5 shrink-0"></i>
               <span>Analytics</span>
             </button>
-          </div>
         </div>
       </div>
     </section>
@@ -1251,33 +1256,19 @@
         Purchased: state.items.filter(i => i.status === 'Purchased').length,
         All: state.items.length
       };
-      const container = document.getElementById('status-pills');
-      container.className = 'grid grid-cols-3 md:grid-cols-6 lg:flex-1 gap-1.5 w-full';
-      container.innerHTML = Object.entries(counts).map(([label, count]) => {
-        const active = state.statusFilter === label;
+      const sel = document.getElementById('status-select');
+      if (!sel) return;
+      sel.innerHTML = Object.entries(counts).map(([label, count]) => {
         const displayLabel = label === 'Needs Price Check' ? 'Price Check' : label;
-        const cls = active
-          ? 'bg-indigo-600 text-white shadow-sm'
-          : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70';
-        return `
-          <button
-            type="button"
-            data-status="${label}"
-            class="status-pill w-full h-9 sm:h-8 inline-flex items-center justify-center text-center gap-1 rounded-full px-2 py-1 text-[11px] leading-tight font-semibold transition sm:gap-1.5 sm:px-2.5 sm:text-xs ${cls}"
-          >
-            <span>${displayLabel}</span>
-            <span class="rounded-full ${active ? 'bg-indigo-500 text-white' : 'bg-white text-slate-600'} px-1.5 py-0.2 text-[10px]">${count}</span>
-          </button>
-        `;
+        return `<option value="${label}">${displayLabel} (${count})</option>`;
       }).join('');
-
-      container.querySelectorAll('.status-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.statusFilter = btn.dataset.status;
-          renderAll();
-        });
-      });
+      sel.value = state.statusFilter;
     }
+
+    document.getElementById('status-select')?.addEventListener('change', (e) => {
+      state.statusFilter = e.target.value;
+      renderAll();
+    });
 
     function updateViewTabs() {
       document.querySelectorAll('.view-tab').forEach(btn => {
