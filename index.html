@@ -970,8 +970,8 @@
             <input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter password" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
           </div>
           <div id="login-first-run-hint" class="hidden rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2.5 text-xs text-indigo-800">
-            <div class="font-semibold">Initial System Admin Setup</div>
-            <p class="mt-0.5">Default username: <code class="font-mono font-bold">admin</code> · Initial password: <code class="font-mono font-bold">ForkyAdmin2026!</code> (you will enroll 2FA &amp; can change your password next).</p>
+            <div class="font-semibold">First-Run Setup</div>
+            <p class="mt-0.5">No accounts exist yet on this browser. Create the admin account now: choose a username and a password of at least 6 characters. You will enroll 2FA next.</p>
           </div>
           <button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
             Continue to 2FA
@@ -4205,19 +4205,9 @@ Instructions:
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
       } catch (e) {}
-      const adminHash = await sha256Hex('ForkyAdmin2026!');
-      const initial = [{
-        username: 'admin',
-        passwordHash: adminHash,
-        role: 'admin',
-        totpSecret: '',
-        totpEnrolled: false,
-        backupCodes: [],
-        isDefaultAdmin: true,
-        createdAt: new Date().toISOString()
-      }];
-      localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(initial));
-      return initial;
+      // No default account is seeded: the first sign-in on a browser with no
+      // stored users creates the admin account (see the login submit handler).
+      return [];
     }
 
     function saveAuthUsers(users) {
@@ -4330,8 +4320,22 @@ Instructions:
       pendingEnrollData = null;
 
       const users = await getAuthUsers();
-      const defAdmin = users.find(u => u.username === 'admin' && u.isDefaultAdmin && !u.totpEnrolled);
-      if (hint) hint.classList.toggle('hidden', !defAdmin);
+      const submitBtn = step1.querySelector('button[type="submit"]');
+      if (users.length === 0) {
+        document.getElementById('login-subtitle').textContent = 'First run — create your admin account';
+        if (submitBtn) submitBtn.textContent = 'Create Admin Account & Continue to 2FA';
+        if (hint) {
+          hint.innerHTML = '<div class="font-semibold">First-Run Setup</div><p class="mt-0.5">No accounts exist yet on this browser. Create the admin account now: choose a username and a password of at least 6 characters. You will enroll 2FA next.</p>';
+          hint.classList.remove('hidden');
+        }
+      } else {
+        if (submitBtn) submitBtn.textContent = 'Continue to 2FA';
+        const defAdmin = users.find(u => u.username === 'admin' && u.isDefaultAdmin && !u.totpEnrolled);
+        if (hint) {
+          if (defAdmin) hint.innerHTML = '<div class="font-semibold">Security Warning</div><p class="mt-0.5">This browser still has the old default admin account, whose password was publicly visible. Sign in, then change the admin password immediately in Admin &rarr; Users.</p>';
+          hint.classList.toggle('hidden', !defAdmin);
+        }
+      }
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -4357,7 +4361,32 @@ Instructions:
       errBox.classList.add('hidden');
       const uname = document.getElementById('login-username').value.trim().toLowerCase();
       const pwd = document.getElementById('login-password').value;
-      const users = await getAuthUsers();
+      let users = await getAuthUsers();
+      if (users.length === 0) {
+        // First run on this browser: the credentials entered create the admin account.
+        if (!uname) {
+          errBox.textContent = 'Choose a username for the admin account.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (!pwd || pwd.length < 6) {
+          errBox.textContent = 'Password must be at least 6 characters.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        const newAdmin = {
+          username: uname,
+          passwordHash: await sha256Hex(pwd),
+          role: 'admin',
+          totpSecret: '',
+          totpEnrolled: false,
+          backupCodes: [],
+          isDefaultAdmin: false,
+          createdAt: new Date().toISOString()
+        };
+        saveAuthUsers([newAdmin]);
+        users = [newAdmin];
+      }
       const user = users.find(u => u.username.toLowerCase() === uname);
       const pwdHash = await sha256Hex(pwd);
       if (!user || user.passwordHash !== pwdHash) {
