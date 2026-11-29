@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Forky Deals Tracker</title>
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4" />
@@ -959,24 +960,51 @@
       <div class="overflow-y-auto p-5 space-y-4">
         <div id="login-error" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></div>
 
+        <!-- First-Time Admin Setup (only shown when no users exist yet) -->
+        <form id="login-setup-form" class="hidden space-y-3">
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2.5 text-xs text-indigo-900">
+            <div class="font-bold">Create System Admin Account</div>
+            <p class="mt-0.5">No accounts exist on this device yet. Create your System Admin credentials or restore your encrypted sync backup below.</p>
+          </div>
+          <div>
+            <label for="setup-username" class="block text-xs font-semibold text-slate-700">Admin Username</label>
+            <input id="setup-username" type="text" autocomplete="username" required placeholder="e.g. calvin" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+          </div>
+          <div>
+            <label for="setup-password" class="block text-xs font-semibold text-slate-700">Strong Password (min 10 chars)</label>
+            <input id="setup-password" type="password" autocomplete="new-password" required minlength="10" placeholder="At least 10 characters" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+            Create Admin &amp; Set Up 2FA
+          </button>
+        </form>
+
         <!-- Step 1: Credentials -->
         <form id="login-step1-form" class="space-y-3">
           <div>
             <label for="login-username" class="block text-xs font-semibold text-slate-700">Username</label>
-            <input id="login-username" type="text" autocomplete="username" required placeholder="e.g. admin" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+            <input id="login-username" type="text" autocomplete="username" required placeholder="Enter username" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
           </div>
           <div>
             <label for="login-password" class="block text-xs font-semibold text-slate-700">Password</label>
             <input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter password" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
           </div>
-          <div id="login-first-run-hint" class="hidden rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2.5 text-xs text-indigo-800">
-            <div class="font-semibold">First-Run Setup</div>
-            <p class="mt-0.5">No accounts exist yet on this browser. Create the admin account now: choose a username and a password of at least 6 characters. You will enroll 2FA next.</p>
-          </div>
           <button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
             Continue to 2FA
           </button>
         </form>
+
+        <div class="pt-1 text-center">
+          <button id="btn-toggle-import-users" type="button" class="text-[11px] font-medium text-indigo-600 hover:underline">
+            Restore Encrypted Users Backup (iPad / New Browser)
+          </button>
+        </div>
+        <div id="login-import-box" class="hidden space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <label for="login-import-input" class="block text-[11px] font-semibold text-slate-700">Encrypted Users Backup</label>
+          <textarea id="login-import-input" rows="2" placeholder="Paste encrypted backup..." class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-[11px] text-slate-800"></textarea>
+          <input id="login-import-pass" type="password" placeholder="Sync Passphrase" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-800" />
+          <button id="btn-run-import-users" type="button" class="w-full rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Decrypt &amp; Restore Users</button>
+        </div>
 
         <!-- Step 2: 2FA Verification / Enrollment -->
         <form id="login-step2-form" class="hidden space-y-3">
@@ -1042,6 +1070,15 @@
           </div>
         </form>
 
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-3.5 py-2.5">
+          <div class="text-[11px] text-indigo-900">
+            <span class="font-bold">Encrypted Multi-Device Sync:</span> Export or restore your user table &amp; 2FA keys for iPad/other browsers.
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-export-users-sync" type="button" class="rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-indigo-700">Copy Encrypted Backup</button>
+            <button id="btn-import-users-admin" type="button" class="rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-50">Restore Backup</button>
+          </div>
+        </div>
         <div class="space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Existing Accounts</div>
           <div id="admin-users-list" class="space-y-2"></div>
@@ -4128,13 +4165,100 @@ Instructions:
   <script>
     const AUTH_USERS_KEY = 'forky_auth_users_v1';
     const AUTH_SESSION_KEY = 'forky_auth_session_v1';
+    const AUTH_LOCKOUT_KEY = 'forky_auth_lockout_v1';
+    const AUTH_IDB_NAME = 'forky_auth_db_v1';
+    const AUTH_IDB_STORE = 'kv';
     let currentSession = null;
     let pendingLoginUser = null;
     let pendingEnrollData = null;
 
+    function timingSafeEqual(a, b) {
+      const sa = String(a || '');
+      const sb = String(b || '');
+      if (sa.length !== sb.length) return false;
+      let diff = 0;
+      for (let i = 0; i < sa.length; i++) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+      return diff === 0;
+    }
+
     async function sha256Hex(str) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function bytesToB64(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function b64ToUint8(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function pbkdf2HashPassword(password, saltB64) {
+      const salt = saltB64 ? b64ToUint8(saltB64) : crypto.getRandomValues(new Uint8Array(16));
+      const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' }, baseKey, 256);
+      return { salt: bytesToB64(salt), hash: bytesToB64(new Uint8Array(bits)), algo: 'pbkdf2-120k' };
+    }
+
+    async function verifyUserPassword(user, password) {
+      if (user.passwordSalt && user.passwordAlgo === 'pbkdf2-120k') {
+        const derived = await pbkdf2HashPassword(password, user.passwordSalt);
+        return timingSafeEqual(derived.hash, user.passwordHash);
+      }
+      // Legacy SHA-256 compatibility for previously created accounts
+      const legacy = await sha256Hex(password);
+      return timingSafeEqual(legacy, user.passwordHash);
+    }
+
+    async function encryptWithPassphrase(plaintext, passphrase) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+      const aesKey = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, new TextEncoder().encode(plaintext));
+      return btoa(JSON.stringify({ v: 1, s: bytesToB64(salt), iv: bytesToB64(iv), ct: bytesToB64(new Uint8Array(ct)) }));
+    }
+
+    async function decryptWithPassphrase(tokenStr, passphrase) {
+      const obj = JSON.parse(atob(String(tokenStr || '').trim()));
+      const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+      const aesKey = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64ToUint8(obj.s), iterations: 120000, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToUint8(obj.iv) }, aesKey, b64ToUint8(obj.ct));
+      return new TextDecoder().decode(pt);
+    }
+
+    function getLockoutState() {
+      try {
+        const raw = localStorage.getItem(AUTH_LOCKOUT_KEY);
+        return raw ? JSON.parse(raw) : { fails: 0, until: 0 };
+      } catch (e) { return { fails: 0, until: 0 }; }
+    }
+
+    function recordAuthFailure() {
+      const st = getLockoutState();
+      st.fails = (st.fails || 0) + 1;
+      if (st.fails >= 5) {
+        st.until = Date.now() + 60000;
+        st.fails = 0;
+      }
+      try { localStorage.setItem(AUTH_LOCKOUT_KEY, JSON.stringify(st)); } catch (e) {}
+      return st;
+    }
+
+    function clearAuthFailures() {
+      try { localStorage.removeItem(AUTH_LOCKOUT_KEY); } catch (e) {}
+    }
+
+    function checkLockoutRemainingSec() {
+      const st = getLockoutState();
+      if (st.until && st.until > Date.now()) return Math.ceil((st.until - Date.now()) / 1000);
+      return 0;
     }
 
     function generateBase32Secret(len = 16) {
@@ -4182,7 +4306,7 @@ Instructions:
       const nowStep = Math.floor(Date.now() / 1000 / 30);
       for (let delta = -1; delta <= 1; delta++) {
         const expected = await computeTotp(secret, nowStep + delta);
-        if (expected === clean) return true;
+        if (timingSafeEqual(expected, clean)) return true;
       }
       return false;
     }
@@ -4191,10 +4315,50 @@ Instructions:
       const codes = [];
       const arr = new Uint32Array(4);
       crypto.getRandomValues(arr);
-      for (let i = 0; i < 4; i++) {
-        codes.push(String(arr[i] % 100000000).padStart(8, '0'));
-      }
+      for (let i = 0; i < 4; i++) codes.push(String(arr[i] % 100000000).padStart(8, '0'));
       return codes;
+    }
+
+    function openAuthIdb() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = indexedDB.open(AUTH_IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(AUTH_IDB_STORE)) db.createObjectStore(AUTH_IDB_STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    async function idbGetAuth(key) {
+      const db = await openAuthIdb();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(AUTH_IDB_STORE, 'readonly');
+          const req = tx.objectStore(AUTH_IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    async function idbSetAuth(key, val) {
+      const db = await openAuthIdb();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(AUTH_IDB_STORE, 'readwrite');
+          if (val === null) tx.objectStore(AUTH_IDB_STORE).delete(key);
+          else tx.objectStore(AUTH_IDB_STORE).put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
     }
 
     async function getAuthUsers() {
@@ -4202,16 +4366,36 @@ Instructions:
         const raw = localStorage.getItem(AUTH_USERS_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            idbSetAuth(AUTH_USERS_KEY, parsed);
+            return parsed;
+          }
         }
       } catch (e) {}
-      // No default account is seeded: the first sign-in on a browser with no
-      // stored users creates the admin account (see the login submit handler).
+      try {
+        const idbUsers = await idbGetAuth(AUTH_USERS_KEY);
+        if (Array.isArray(idbUsers) && idbUsers.length > 0) {
+          try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(idbUsers)); } catch (e) {}
+          return idbUsers;
+        }
+      } catch (e) {}
       return [];
     }
 
     function saveAuthUsers(users) {
-      localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+      if (!Array.isArray(users)) return;
+      try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users)); } catch (e) {}
+      idbSetAuth(AUTH_USERS_KEY, users);
+    }
+
+    function saveAuthSession(session) {
+      if (session) {
+        try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+        idbSetAuth(AUTH_SESSION_KEY, session);
+      } else {
+        try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+        idbSetAuth(AUTH_SESSION_KEY, null);
+      }
     }
 
     function loadAuthSession() {
@@ -4219,11 +4403,22 @@ Instructions:
         const raw = localStorage.getItem(AUTH_SESSION_KEY);
         if (!raw) return null;
         const s = JSON.parse(raw);
-        if (s && s.username && s.role && (!s.expiresAt || s.expiresAt > Date.now())) {
-          return s;
-        }
+        if (s && s.username && s.role && (!s.expiresAt || s.expiresAt > Date.now())) return s;
       } catch (e) {}
       return null;
+    }
+
+    async function restoreAuthFromIdb() {
+      await getAuthUsers();
+      if (!currentSession) {
+        const idbSess = await idbGetAuth(AUTH_SESSION_KEY);
+        if (idbSess && idbSess.username && idbSess.role && (!idbSess.expiresAt || idbSess.expiresAt > Date.now())) {
+          currentSession = idbSess;
+          try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(idbSess)); } catch (e) {}
+          renderAuthUI();
+          renderAll();
+        }
+      }
     }
 
     function canEditItems() {
@@ -4250,10 +4445,9 @@ Instructions:
         el.classList.toggle('hidden', !signedIn);
         el.classList.toggle('inline-flex', signedIn);
       });
-      if (aiBtn) {
-        aiBtn.title = signedIn ? 'AI Smart Add' : 'Sign in required to add items';
-      }
+      if (aiBtn) aiBtn.title = signedIn ? 'AI Smart Add' : 'Sign in required to add items';
       if (!container) return;
+
       if (!currentSession) {
         container.innerHTML = `
           <button
@@ -4294,7 +4488,7 @@ Instructions:
         document.getElementById('btn-open-admin-users')?.addEventListener('click', openAdminUsersModal);
         document.getElementById('btn-sign-out')?.addEventListener('click', () => {
           currentSession = null;
-          localStorage.removeItem(AUTH_SESSION_KEY);
+          saveAuthSession(null);
           renderAuthUI();
           renderAll();
           showToast('Signed out · View-only mode active');
@@ -4306,13 +4500,13 @@ Instructions:
     async function openLoginModal(subtitle = 'Username, password & 2FA verification') {
       const modal = document.getElementById('login-modal');
       const errBox = document.getElementById('login-error');
+      const setupForm = document.getElementById('login-setup-form');
       const step1 = document.getElementById('login-step1-form');
       const step2 = document.getElementById('login-step2-form');
-      const hint = document.getElementById('login-first-run-hint');
       document.getElementById('login-subtitle').textContent = subtitle;
       errBox.classList.add('hidden');
-      step1.classList.remove('hidden');
       step2.classList.add('hidden');
+      document.getElementById('login-import-box')?.classList.add('hidden');
       document.getElementById('login-username').value = '';
       document.getElementById('login-password').value = '';
       document.getElementById('login-totp-code').value = '';
@@ -4320,26 +4514,16 @@ Instructions:
       pendingEnrollData = null;
 
       const users = await getAuthUsers();
-      const submitBtn = step1.querySelector('button[type="submit"]');
       if (users.length === 0) {
-        document.getElementById('login-subtitle').textContent = 'First run — create your admin account';
-        if (submitBtn) submitBtn.textContent = 'Create Admin Account & Continue to 2FA';
-        if (hint) {
-          hint.innerHTML = '<div class="font-semibold">First-Run Setup</div><p class="mt-0.5">No accounts exist yet on this browser. Create the admin account now: choose a username and a password of at least 6 characters. You will enroll 2FA next.</p>';
-          hint.classList.remove('hidden');
-        }
+        setupForm?.classList.remove('hidden');
+        step1.classList.add('hidden');
       } else {
-        if (submitBtn) submitBtn.textContent = 'Continue to 2FA';
-        const defAdmin = users.find(u => u.username === 'admin' && u.isDefaultAdmin && !u.totpEnrolled);
-        if (hint) {
-          if (defAdmin) hint.innerHTML = '<div class="font-semibold">Security Warning</div><p class="mt-0.5">This browser still has the old default admin account, whose password was publicly visible. Sign in, then change the admin password immediately in Admin &rarr; Users.</p>';
-          hint.classList.toggle('hidden', !defAdmin);
-        }
+        setupForm?.classList.add('hidden');
+        step1.classList.remove('hidden');
       }
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      setTimeout(() => document.getElementById('login-username').focus(), 50);
     }
 
     function closeLoginModal() {
@@ -4349,57 +4533,19 @@ Instructions:
     }
 
     document.getElementById('close-login-modal')?.addEventListener('click', closeLoginModal);
-    document.getElementById('btn-login-back')?.addEventListener('click', () => {
+    document.getElementById('btn-login-back')?.addEventListener('click', async () => {
       document.getElementById('login-step2-form').classList.add('hidden');
-      document.getElementById('login-step1-form').classList.remove('hidden');
+      const users = await getAuthUsers();
+      document.getElementById(users.length === 0 ? 'login-setup-form' : 'login-step1-form').classList.remove('hidden');
       document.getElementById('login-error').classList.add('hidden');
     });
 
-    document.getElementById('login-step1-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errBox = document.getElementById('login-error');
-      errBox.classList.add('hidden');
-      const uname = document.getElementById('login-username').value.trim().toLowerCase();
-      const pwd = document.getElementById('login-password').value;
-      let users = await getAuthUsers();
-      if (users.length === 0) {
-        // First run on this browser: the credentials entered create the admin account.
-        if (!uname) {
-          errBox.textContent = 'Choose a username for the admin account.';
-          errBox.classList.remove('hidden');
-          return;
-        }
-        if (!pwd || pwd.length < 6) {
-          errBox.textContent = 'Password must be at least 6 characters.';
-          errBox.classList.remove('hidden');
-          return;
-        }
-        const newAdmin = {
-          username: uname,
-          passwordHash: await sha256Hex(pwd),
-          role: 'admin',
-          totpSecret: '',
-          totpEnrolled: false,
-          backupCodes: [],
-          isDefaultAdmin: false,
-          createdAt: new Date().toISOString()
-        };
-        saveAuthUsers([newAdmin]);
-        users = [newAdmin];
-      }
-      const user = users.find(u => u.username.toLowerCase() === uname);
-      const pwdHash = await sha256Hex(pwd);
-      if (!user || user.passwordHash !== pwdHash) {
-        errBox.textContent = 'Invalid username or password.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
+    function beginTotpStep(user) {
       pendingLoginUser = user;
       const enrollBox = document.getElementById('totp-enroll-box');
       if (!user.totpEnrolled) {
         const secret = user.totpSecret || generateBase32Secret(16);
-        const backups = (user.backupCodes && user.backupCodes.length) ? user.backupCodes : generateBackupCodes();
+        const backups = generateBackupCodes();
         pendingEnrollData = { secret, backups };
         const otpauth = `otpauth://totp/ForkyDealsTracker:${encodeURIComponent(user.username)}?secret=${secret}&issuer=ForkyDealsTracker`;
         document.getElementById('totp-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(otpauth)}`;
@@ -4412,10 +4558,71 @@ Instructions:
         pendingEnrollData = null;
         enrollBox.classList.add('hidden');
       }
-
+      document.getElementById('login-setup-form')?.classList.add('hidden');
       document.getElementById('login-step1-form').classList.add('hidden');
       document.getElementById('login-step2-form').classList.remove('hidden');
       setTimeout(() => document.getElementById('login-totp-code').focus(), 50);
+    }
+
+    document.getElementById('login-setup-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      errBox.classList.add('hidden');
+      const uname = document.getElementById('setup-username').value.trim().toLowerCase();
+      const pwd = document.getElementById('setup-password').value;
+      if (!uname || pwd.length < 10) {
+        errBox.textContent = 'Username and a strong password (min 10 characters) are required.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      const hashed = await pbkdf2HashPassword(pwd);
+      const adminUser = {
+        username: uname,
+        passwordHash: hashed.hash,
+        passwordSalt: hashed.salt,
+        passwordAlgo: hashed.algo,
+        role: 'admin',
+        totpSecret: '',
+        totpEnrolled: false,
+        backupCodeHashes: [],
+        createdAt: new Date().toISOString()
+      };
+      saveAuthUsers([adminUser]);
+      beginTotpStep(adminUser);
+    });
+
+    document.getElementById('login-step1-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      errBox.classList.add('hidden');
+      const lockSec = checkLockoutRemainingSec();
+      if (lockSec > 0) {
+        errBox.textContent = `Too many failed attempts. Try again in ${lockSec}s.`;
+        errBox.classList.remove('hidden');
+        return;
+      }
+      const uname = document.getElementById('login-username').value.trim().toLowerCase();
+      const pwd = document.getElementById('login-password').value;
+      const users = await getAuthUsers();
+      const user = users.find(u => u.username.toLowerCase() === uname);
+      const valid = user ? await verifyUserPassword(user, pwd) : false;
+      if (!valid) {
+        const st = recordAuthFailure();
+        const rem = checkLockoutRemainingSec();
+        errBox.textContent = rem > 0 ? `Too many failed attempts. Locked for ${rem}s.` : `Invalid username or password (${5 - (st.fails || 0)} attempts left).`;
+        errBox.classList.remove('hidden');
+        return;
+      }
+      // Upgrade legacy SHA-256 account to PBKDF2-120k seamlessly
+      if (!user.passwordSalt) {
+        const up = await pbkdf2HashPassword(pwd);
+        user.passwordHash = up.hash;
+        user.passwordSalt = up.salt;
+        user.passwordAlgo = up.algo;
+        saveAuthUsers(users);
+      }
+      clearAuthFailures();
+      beginTotpStep(user);
     });
 
     document.getElementById('btn-copy-totp-secret')?.addEventListener('click', () => {
@@ -4431,36 +4638,42 @@ Instructions:
       const errBox = document.getElementById('login-error');
       errBox.classList.add('hidden');
       if (!pendingLoginUser) return;
-
-      const code = document.getElementById('login-totp-code').value.trim();
-      const secret = pendingEnrollData ? pendingEnrollData.secret : pendingLoginUser.totpSecret;
-      let ok = await verifyTotpCode(secret, code);
-      let usedBackup = false;
-
-      if (!ok && pendingLoginUser.totpEnrolled && Array.isArray(pendingLoginUser.backupCodes)) {
-        const idx = pendingLoginUser.backupCodes.indexOf(code);
-        if (idx !== -1) {
-          ok = true;
-          usedBackup = true;
-          pendingLoginUser.backupCodes.splice(idx, 1);
-        }
-      }
-
-      if (!ok) {
-        errBox.textContent = 'Invalid 6-digit 2FA code. Check your authenticator app and try again.';
+      const lockSec = checkLockoutRemainingSec();
+      if (lockSec > 0) {
+        errBox.textContent = `Too many failed attempts. Try again in ${lockSec}s.`;
         errBox.classList.remove('hidden');
         return;
       }
 
+      const code = document.getElementById('login-totp-code').value.trim();
+      const secret = pendingEnrollData ? pendingEnrollData.secret : pendingLoginUser.totpSecret;
+      let ok = await verifyTotpCode(secret, code);
+      let usedBackupHashIdx = -1;
+
+      if (!ok && pendingLoginUser.totpEnrolled && Array.isArray(pendingLoginUser.backupCodeHashes)) {
+        const codeHash = await sha256Hex(code);
+        usedBackupHashIdx = pendingLoginUser.backupCodeHashes.findIndex(h => timingSafeEqual(h, codeHash));
+        if (usedBackupHashIdx !== -1) ok = true;
+      }
+
+      if (!ok) {
+        const st = recordAuthFailure();
+        const rem = checkLockoutRemainingSec();
+        errBox.textContent = rem > 0 ? `Too many failed 2FA attempts. Locked for ${rem}s.` : 'Invalid 6-digit 2FA code. Check your authenticator app and try again.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      clearAuthFailures();
       const users = await getAuthUsers();
       const targetIdx = users.findIndex(u => u.username === pendingLoginUser.username);
       if (targetIdx !== -1) {
         if (pendingEnrollData) {
           users[targetIdx].totpSecret = pendingEnrollData.secret;
-          users[targetIdx].backupCodes = pendingEnrollData.backups;
+          users[targetIdx].backupCodeHashes = await Promise.all(pendingEnrollData.backups.map(c => sha256Hex(c)));
           users[targetIdx].totpEnrolled = true;
-        } else if (usedBackup) {
-          users[targetIdx].backupCodes = pendingLoginUser.backupCodes;
+        } else if (usedBackupHashIdx !== -1) {
+          users[targetIdx].backupCodeHashes.splice(usedBackupHashIdx, 1);
         }
         saveAuthUsers(users);
       }
@@ -4470,7 +4683,7 @@ Instructions:
         role: pendingLoginUser.role,
         expiresAt: Date.now() + (12 * 60 * 60 * 1000)
       };
-      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
+      saveAuthSession(currentSession);
       closeLoginModal();
       renderAuthUI();
       renderAll();
@@ -4517,16 +4730,18 @@ Instructions:
       list.querySelectorAll('.admin-reset-pwd-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
           const uname = btn.getAttribute('data-reset-pwd');
-          const np = prompt(`Enter new password for "${uname}" (min 6 characters):`);
-          if (!np || np.length < 6) {
-            if (np !== null) showToast('Password must be at least 6 characters');
+          const np = prompt(`Enter new password for "${uname}" (min 10 characters):`);
+          if (!np || np.length < 10) {
+            if (np !== null) showToast('Password must be at least 10 characters');
             return;
           }
           const users = await getAuthUsers();
           const idx = users.findIndex(x => x.username === uname);
           if (idx !== -1) {
-            users[idx].passwordHash = await sha256Hex(np);
-            users[idx].isDefaultAdmin = false;
+            const h = await pbkdf2HashPassword(np);
+            users[idx].passwordHash = h.hash;
+            users[idx].passwordSalt = h.salt;
+            users[idx].passwordAlgo = h.algo;
             saveAuthUsers(users);
             await renderAdminUsersList();
             showToast(`Updated password for ${uname}`);
@@ -4542,10 +4757,10 @@ Instructions:
           if (idx !== -1) {
             users[idx].totpEnrolled = false;
             users[idx].totpSecret = '';
-            users[idx].backupCodes = [];
+            users[idx].backupCodeHashes = [];
             saveAuthUsers(users);
             await renderAdminUsersList();
-            showToast(`2FA reset for ${uname} (will re-enroll on next sign-in)`);
+            showToast(`2FA reset for ${uname}`);
           }
         });
       });
@@ -4576,14 +4791,16 @@ Instructions:
         showToast('Username already exists');
         return;
       }
+      const h = await pbkdf2HashPassword(pwd);
       users.push({
         username: uname,
-        passwordHash: await sha256Hex(pwd),
+        passwordHash: h.hash,
+        passwordSalt: h.salt,
+        passwordAlgo: h.algo,
         role,
         totpSecret: '',
         totpEnrolled: false,
-        backupCodes: [],
-        isDefaultAdmin: false,
+        backupCodeHashes: [],
         createdAt: new Date().toISOString()
       });
       saveAuthUsers(users);
@@ -4593,9 +4810,60 @@ Instructions:
       showToast(`Created ${role === 'admin' ? 'System Admin' : 'User'} "${uname}"`);
     });
 
+    document.getElementById('btn-toggle-import-users')?.addEventListener('click', () => {
+      document.getElementById('login-import-box')?.classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-run-import-users')?.addEventListener('click', async () => {
+      const val = document.getElementById('login-import-input')?.value;
+      const pass = document.getElementById('login-import-pass')?.value;
+      if (!val || !pass) return showToast('Enter encrypted backup and sync passphrase');
+      try {
+        const arr = JSON.parse(await decryptWithPassphrase(val, pass));
+        if (!Array.isArray(arr) || arr.length === 0) throw new Error('Empty');
+        saveAuthUsers(arr);
+        document.getElementById('login-import-box')?.classList.add('hidden');
+        document.getElementById('login-setup-form')?.classList.add('hidden');
+        document.getElementById('login-step1-form')?.classList.remove('hidden');
+        showToast(`Restored ${arr.length} account(s) & 2FA keys`);
+      } catch (e) {
+        showToast('Decryption failed — check passphrase or backup string');
+      }
+    });
+
+    document.getElementById('btn-export-users-sync')?.addEventListener('click', async () => {
+      const pass = prompt('Create a Sync Passphrase (min 8 chars) to encrypt your user table:');
+      if (!pass || pass.length < 8) return;
+      const users = await getAuthUsers();
+      const token = await encryptWithPassphrase(JSON.stringify(users), pass);
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(token);
+        showToast(`Copied AES-256-GCM backup for ${users.length} account(s)`);
+      } else {
+        prompt('Copy Encrypted Users Backup:', token);
+      }
+    });
+
+    document.getElementById('btn-import-users-admin')?.addEventListener('click', async () => {
+      const val = prompt('Paste Encrypted Users Backup:');
+      if (!val) return;
+      const pass = prompt('Enter Sync Passphrase:');
+      if (!pass) return;
+      try {
+        const arr = JSON.parse(await decryptWithPassphrase(val, pass));
+        if (!Array.isArray(arr) || arr.length === 0) throw new Error('Empty');
+        saveAuthUsers(arr);
+        await renderAdminUsersList();
+        showToast(`Restored ${arr.length} account(s)`);
+      } catch (e) {
+        showToast('Decryption failed');
+      }
+    });
+
     currentSession = loadAuthSession();
     renderAuthUI();
     renderAll();
+    restoreAuthFromIdb();
   </script>
 </body>
 </html>
