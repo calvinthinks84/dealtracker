@@ -316,6 +316,14 @@
       <!-- 2x2 Streamlined Pill Dropdowns (4-up on desktop) -->
       <div class="grid grid-cols-2 gap-2 w-full md:grid-cols-4">
         <select
+          id="category-select"
+          aria-label="Filter by list"
+          class="w-full min-w-0 truncate rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        >
+          <option value="All">All List</option>
+          <option value="Other">Other</option>
+        </select>
+        <select
           id="status-select"
           aria-label="Filter by status"
           class="w-full min-w-0 truncate rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
@@ -326,18 +334,6 @@
           <option value="Needs Price Check">Price Check</option>
           <option value="Purchased">Purchased</option>
           <option value="All">All</option>
-        </select>
-        <select
-          id="category-select"
-          aria-label="Filter by category"
-          class="w-full min-w-0 truncate rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-        >
-          <option value="All">All Categories</option>
-          <option value="Tech">Tech</option>
-          <option value="Home & Office">Home &amp; Office</option>
-          <option value="Apparel">Apparel</option>
-          <option value="Kids & Toys">Kids &amp; Toys</option>
-          <option value="Other">Other</option>
         </select>
         <select
           id="sort-select"
@@ -2388,7 +2384,7 @@
 
       const filterSel = document.getElementById('category-select');
       const prevFilter = state.categoryFilter;
-      filterSel.innerHTML = `<option value="All">All Categories</option>` +
+      filterSel.innerHTML = `<option value="All">All List</option>` +
         usedCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       if (prevFilter !== 'All' && !usedCats.includes(prevFilter)) {
         state.categoryFilter = 'All';
