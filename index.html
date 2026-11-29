@@ -2936,12 +2936,63 @@
     document.getElementById('form-name').addEventListener('input', renderOnboardingSiteLinks);
     const GEMINI_KEY_STORAGE = 'wishlist_gemini_api_key_v1';
 
+    const ENCRYPTED_GEMINI_VAULT = {"s":"sKusfcLbuWnrXyv73OxQNg==","iv":"aSjke7wpk4Mmbf3Q","ct":"24nzJoQHJMTfYguk+OnfIjZaUHNWiVHtqE5DlvAC4jL/ja5P6fyTzCbyRc0CUZaEVTMO+Oa9pBWA45pomjU+Uf+uzEd8"};
+    let _decryptedVaultKey = null;
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function decryptEmbeddedGeminiKey() {
+      if (_decryptedVaultKey) return _decryptedVaultKey;
+      try {
+        const baseKey = await crypto.subtle.importKey(
+          'raw',
+          new TextEncoder().encode('forky-deals-tracker-2fa-vault-v1'),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        const aesKey = await crypto.subtle.deriveKey(
+          {
+            name: 'PBKDF2',
+            salt: b64ToBytes(ENCRYPTED_GEMINI_VAULT.s),
+            iterations: 100000,
+            hash: 'SHA-256'
+          },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        const pt = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: b64ToBytes(ENCRYPTED_GEMINI_VAULT.iv) },
+          aesKey,
+          b64ToBytes(ENCRYPTED_GEMINI_VAULT.ct)
+        );
+        _decryptedVaultKey = new TextDecoder().decode(pt);
+        return _decryptedVaultKey;
+      } catch (e) {
+        return '';
+      }
+    }
+
     function loadGeminiKey() {
       try {
         return localStorage.getItem(GEMINI_KEY_STORAGE) || '';
       } catch (e) {
         return '';
       }
+    }
+
+    async function resolveGeminiKey() {
+      const custom = loadGeminiKey();
+      if (custom) return custom;
+      if (typeof canEditItems === 'function' && !canEditItems()) return '';
+      return await decryptEmbeddedGeminiKey();
     }
 
     function saveGeminiKey(val) {
@@ -3049,7 +3100,7 @@
 
       const keyInput = document.getElementById('gemini-api-key').value.trim();
       if (keyInput) saveGeminiKey(keyInput);
-      const apiKey = keyInput || loadGeminiKey();
+      const apiKey = keyInput || (await resolveGeminiKey());
 
       const btn = document.getElementById('btn-run-ai-fill');
       btn.disabled = true;
@@ -3304,7 +3355,7 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
 
       const keyInput = document.getElementById('ai-modal-key-input').value.trim();
       if (keyInput) saveGeminiKey(keyInput);
-      const apiKey = keyInput || loadGeminiKey();
+      const apiKey = keyInput || (await resolveGeminiKey());
 
       const btn = document.getElementById('btn-ai-submit');
       btn.disabled = true;
@@ -3467,7 +3518,7 @@ Return ONLY a raw JSON object with these keys:
       syncFromGoogleSheet(true);
     });
 
-    function openReportModal(id) {
+    async function openReportModal(id) {
       const item = state.items.find(i => i.id === id);
       if (!item) return;
       const model = getItemModel(item);
@@ -3479,7 +3530,7 @@ Return ONLY a raw JSON object with these keys:
       st.classList.add('hidden');
       st.textContent = '';
       const keyBox = document.getElementById('report-key-box');
-      if (!loadGeminiKey()) keyBox.classList.remove('hidden');
+      if (!(await resolveGeminiKey())) keyBox.classList.remove('hidden');
       else keyBox.classList.add('hidden');
       const m = document.getElementById('report-modal');
       m.classList.remove('hidden');
@@ -3528,7 +3579,7 @@ Instructions:
       if (state.recalculatingId) return;
       const item = state.items.find(i => i.id === id);
       if (!item) return;
-      const apiKey = loadGeminiKey();
+      const apiKey = await resolveGeminiKey();
       if (!apiKey) {
         openReportModal(id);
         const st = document.getElementById('report-status');
@@ -3630,7 +3681,7 @@ Instructions:
       if (!item) return;
       const typedKey = document.getElementById('report-api-key').value.trim();
       if (typedKey) saveGeminiKey(typedKey);
-      const apiKey = loadGeminiKey();
+      const apiKey = await resolveGeminiKey();
       const st = document.getElementById('report-status');
       const btn = document.getElementById('btn-run-recalc');
 
