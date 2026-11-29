@@ -22,6 +22,10 @@
       } catch (e) {}
     })();
   </script>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = { darkMode: 'class' };
@@ -59,6 +63,7 @@
     html.dark .bg-white {
       background-color: #111827 !important;
     }
+    html.dark .bg-white\/95,
     html.dark .bg-white\/90,
     html.dark .bg-white\/80 {
       background-color: rgba(17, 24, 39, 0.92) !important;
@@ -300,7 +305,7 @@
   <main class="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-5 lg:px-8 space-y-4">
 
     <!-- Toolbar: Smart Search above Filter Selections -->
-    <section class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm space-y-3">
+    <section id="filter-toolbar" class="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm space-y-3 md:sticky md:top-2 md:z-30 md:backdrop-blur-md">
       <!-- Top Row: Full-Width Smart Search -->
       <div class="relative w-full">
         <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
@@ -1026,7 +1031,20 @@
       return buildDefaultHistory6m(item.msrp, item.bestPrice, item.low6m, item.high6m);
     }
 
+    const CACHE_SNAPSHOT_KEY = 'forky_cached_snapshot_v1';
+
     function loadState() {
+      try {
+        const raw = localStorage.getItem(CACHE_SNAPSHOT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+            state.items = parsed.items;
+            state.lastSyncedAt = (parsed.lastSyncedAt || 'Cached') + ' · Syncing...';
+            return;
+          }
+        }
+      } catch (e) {}
       state.items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
       state.lastSyncedAt = 'Syncing from Google Sheet...';
     }
@@ -1035,6 +1053,14 @@
       if (updateSync) {
         state.lastSyncedAt = formatNowTimestamp();
       }
+      try {
+        if (Array.isArray(state.items) && state.items.length > 0) {
+          localStorage.setItem(CACHE_SNAPSHOT_KEY, JSON.stringify({
+            items: state.items,
+            lastSyncedAt: state.lastSyncedAt
+          }));
+        }
+      } catch (e) {}
     }
 
     function fmtCurrency(val) {
@@ -1601,8 +1627,9 @@
             const whenVerdict = item.whenToBuy || (dollar > 0 ? 'Buy Now — Promo Code Active' : 'Wait — Price Drop Expected');
             const modelStr = getItemModel(item);
             const cb = getCashbackInfo(item);
+            const targetHit = item.status !== 'Purchased' && item.targetPrice != null && Number(item.targetPrice) > 0 && Number(item.bestPrice) > 0 && Number(item.bestPrice) <= Number(item.targetPrice);
             return `
-              <article class="flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-indigo-200 hover:shadow-md">
+              <article class="flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border ${targetHit ? 'border-emerald-400/80 ring-2 ring-emerald-500/25' : 'border-slate-200/90'} bg-white p-5 shadow-sm transition hover:border-indigo-200 hover:shadow-md">
                 <div class="flex flex-1 min-w-0 flex-col gap-3">
                   <!-- Slot 1: Header (Thumb + Category/Status + Title + Model + Config) -->
                   <div class="flex min-h-[126px] min-w-0 items-start gap-3">
@@ -1707,7 +1734,10 @@
                   <!-- Slot 6: Target Price Alert Control & Synced Time -->
                   <div class="mt-auto flex min-h-[38px] items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
-                      <label class="font-medium text-slate-500" for="target-${item.id}">Target Alert:</label>
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <label class="font-medium text-slate-500" for="target-${item.id}">Target Alert:</label>
+                        ${targetHit ? '<span class="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">Target Met</span>' : ''}
+                      </div>
                       <div class="truncate text-[10px] text-slate-400">Checked ${escapeHtml(item.lastChecked || '2026-11-28')}</div>
                     </div>
                     <div class="relative w-28 shrink-0">
@@ -3808,6 +3838,32 @@ Instructions:
     renderAll();
     lastAutoSyncMs = Date.now();
     syncFromGoogleSheet(false);
+  </script>
+  <button
+    id="btn-scroll-filters"
+    type="button"
+    aria-label="Back to search and filters"
+    class="fixed bottom-5 right-4 z-40 hidden items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg transition hover:bg-indigo-700 md:hidden"
+  >
+    <i data-lucide="arrow-up" class="h-3.5 w-3.5"></i>
+    <span>Filters</span>
+  </button>
+  <script>
+    (function() {
+      const btn = document.getElementById('btn-scroll-filters');
+      if (btn) {
+        window.addEventListener('scroll', () => {
+          const show = window.scrollY > 280;
+          btn.classList.toggle('hidden', !show);
+          btn.classList.toggle('inline-flex', show);
+        }, { passive: true });
+        btn.addEventListener('click', () => {
+          const tb = document.getElementById('filter-toolbar');
+          if (tb) tb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          else window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+    })();
   </script>
   <script>
     (function() {
