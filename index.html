@@ -2163,9 +2163,15 @@
       });
     }
 
+    const EXCLUDED_FORM_CATEGORIES = new Set(['apparel', 'home & office', 'kids & toys', 'tech']);
+
     function getAllCategories() {
       const set = new Set();
-      state.items.forEach(i => { if (i.category && i.category.trim()) set.add(i.category.trim()); });
+      state.items.forEach(i => {
+        if (i.status === 'Purchased') return;
+        const c = (i.category || '').trim();
+        if (c && !EXCLUDED_FORM_CATEGORIES.has(c.toLowerCase())) set.add(c);
+      });
       return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
     }
 
