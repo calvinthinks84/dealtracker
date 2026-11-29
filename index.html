@@ -239,7 +239,7 @@
   <header class="border-b border-slate-200/80 bg-white">
     <div class="mx-auto max-w-7xl px-3 py-2.5 sm:px-6 sm:py-3 lg:px-8">
       <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex items-start gap-3">
+        <div class="flex items-center gap-3">
           <img src="logo.png?v=4" alt="Forky Deals Tracker" class="h-12 w-12 sm:h-14 sm:w-14 shrink-0 rounded-2xl object-cover shadow-md ring-1 ring-indigo-500/20" />
           <div>
             <div class="flex flex-wrap items-center gap-2">
@@ -248,19 +248,7 @@
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                 <span id="sync-timestamp">Synced Nov 26, 2026 · 7:41 PM</span>
               </span>
-              <button
-                id="btn-sync-now"
-                type="button"
-                title="Update sync timestamp"
-                class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
-              >
-                <i data-lucide="refresh-cw" class="h-3 w-3"></i>
-                <span>Sync</span>
-              </button>
             </div>
-            <p class="mt-0.5 text-xs text-slate-500">
-              Active price tracking, promo code intelligence &amp; multi-retailer deal valuation
-            </p>
           </div>
         </div>
 
@@ -2809,7 +2797,7 @@
       }
     }
 
-    document.getElementById('btn-sync-now').addEventListener('click', () => {
+    document.getElementById('btn-sync-now')?.addEventListener('click', () => {
       syncFromGoogleSheet(true);
     });
 
