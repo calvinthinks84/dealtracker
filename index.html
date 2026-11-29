@@ -282,6 +282,9 @@
             <i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0 text-violet-600"></i>
             <span>AI Smart Add</span>
           </button>
+          <div id="auth-header-controls" class="col-span-2 flex flex-wrap items-center gap-1.5 sm:col-span-1 sm:flex-nowrap">
+            <!-- Rendered dynamically by Auth UI -->
+          </div>
           <div
             id="theme-switcher"
             role="group"
@@ -933,6 +936,115 @@
     </div>
   </div>
 
+
+  <!-- Login & 2FA Modal -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="relative w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-violet-50 px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+            <i data-lucide="shield-lock" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Sign In Required</h2>
+            <p id="login-subtitle" class="text-xs text-slate-500">Username, password &amp; 2FA verification</p>
+          </div>
+        </div>
+        <button id="close-login-modal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="login-error" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></div>
+
+        <!-- Step 1: Credentials -->
+        <form id="login-step1-form" class="space-y-3">
+          <div>
+            <label for="login-username" class="block text-xs font-semibold text-slate-700">Username</label>
+            <input id="login-username" type="text" autocomplete="username" required placeholder="e.g. admin" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+          </div>
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-slate-700">Password</label>
+            <input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter password" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+          </div>
+          <div id="login-first-run-hint" class="hidden rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2.5 text-xs text-indigo-800">
+            <div class="font-semibold">Initial System Admin Setup</div>
+            <p class="mt-0.5">Default username: <code class="font-mono font-bold">admin</code> · Initial password: <code class="font-mono font-bold">ForkyAdmin2026!</code> (you will enroll 2FA &amp; can change your password next).</p>
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+            Continue to 2FA
+          </button>
+        </form>
+
+        <!-- Step 2: 2FA Verification / Enrollment -->
+        <form id="login-step2-form" class="hidden space-y-3">
+          <div id="totp-enroll-box" class="hidden space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3.5 text-xs">
+            <div class="font-bold text-indigo-900">Set Up 2FA Authenticator</div>
+            <p class="text-indigo-800">Scan this QR code or enter the secret key in Google Authenticator, Apple Passwords, or Authy:</p>
+            <div class="flex justify-center">
+              <img id="totp-qr-img" alt="2FA QR Code" class="h-40 w-40 rounded-xl border border-slate-200 bg-white p-1.5" />
+            </div>
+            <div class="flex items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5">
+              <code id="totp-secret-text" class="font-mono text-[11px] font-bold text-slate-800 break-all"></code>
+              <button id="btn-copy-totp-secret" type="button" class="shrink-0 rounded-md bg-indigo-100 px-2 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-200">Copy</button>
+            </div>
+            <div id="totp-backup-box" class="rounded-lg border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-900">
+              <span class="font-semibold">Backup Recovery Codes (save these):</span>
+              <div id="totp-backup-codes" class="mt-1 font-mono font-semibold"></div>
+            </div>
+          </div>
+
+          <div>
+            <label for="login-totp-code" class="block text-xs font-semibold text-slate-700">6-Digit 2FA Code (or Backup Code)</label>
+            <input id="login-totp-code" type="text" inputmode="numeric" autocomplete="one-time-code" required placeholder="123456" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-center font-mono text-base font-bold tracking-widest text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-login-back" type="button" class="w-1/3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Back</button>
+            <button type="submit" class="w-2/3 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700">Verify &amp; Sign In</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Admin: Manage Users Modal -->
+  <div id="admin-users-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-violet-50 px-5 py-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">System Admin · Manage Users &amp; 2FA</h2>
+          <p class="text-xs text-slate-500">Full manage access: add/remove users, assign roles, reset passwords &amp; 2FA</p>
+        </div>
+        <button id="close-admin-users-modal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto p-5 space-y-5">
+        <form id="admin-add-user-form" class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Add New Account</div>
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <input id="admin-new-username" type="text" required placeholder="Username" class="rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+            <input id="admin-new-password" type="password" required placeholder="Password (min 6 chars)" class="rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+            <select id="admin-new-role" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700">
+              <option value="user">User (Add / Edit / Remove Items)</option>
+              <option value="admin">System Admin (Full Manage)</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500">2FA will be enrolled automatically on their first sign-in.</span>
+            <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Create User</button>
+          </div>
+        </form>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Existing Accounts</div>
+          <div id="admin-users-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
   <!-- Toast Notification -->
   <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 transition-all duration-200">
     <div class="flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
@@ -1769,7 +1881,7 @@
                         value="${item.targetPrice || ''}"
                         placeholder="Set target"
                         data-target-id="${item.id}"
-                        class="target-input w-full rounded-lg border border-slate-200 py-1.5 pl-6 pr-2 text-right text-xs font-semibold tabular-nums text-slate-800 focus:border-indigo-500 focus:outline-none"
+                        ${canEditItems() ? "" : "disabled"} class="target-input w-full rounded-lg border border-slate-200 py-1.5 pl-6 pr-2 text-right text-xs font-semibold tabular-nums text-slate-800 focus:border-indigo-500 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
                       />
                     </div>
                   </div>
@@ -1797,6 +1909,7 @@
                     </a>
                   </div>
                   <div class="flex items-center gap-1">
+                    ${canEditItems() ? `
                     <button
                       type="button"
                       title="${item.status === 'Purchased' ? 'Reactivate' : 'Mark Purchased'}"
@@ -1813,6 +1926,7 @@
                     >
                       <i data-lucide="refresh-cw" class="h-5 w-5 ${state.recalculatingId === item.id ? 'animate-spin' : ''}"></i>
                     </button>
+                    ` : ''}
                     <button
                       type="button"
                       title="Email Deal"
@@ -1821,6 +1935,7 @@
                     >
                       <i data-lucide="mail" class="h-5 w-5"></i>
                     </button>
+                    ${canEditItems() ? `
                     <button
                       type="button"
                       title="Edit Item"
@@ -1837,6 +1952,7 @@
                     >
                       <i data-lucide="trash-2" class="h-5 w-5"></i>
                     </button>
+                    ` : ''}
                   </div>
                 </div>
               </article>
@@ -1899,7 +2015,7 @@
                           <a href="${escapeHtml(getDealUrl(item))}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">Open Deal</a>
                           <button type="button" title="Sync Live Price Now" data-sync-id="${item.id}" class="sync-item-btn rounded-lg p-1.5 ${state.recalculatingId === item.id ? 'text-emerald-600 bg-emerald-50' : 'text-slate-400 hover:bg-emerald-50 hover:text-emerald-600'}"><i data-lucide="refresh-cw" class="h-4 w-4 ${state.recalculatingId === item.id ? 'animate-spin' : ''}"></i></button>
                           <button type="button" title="Email Deal" data-email-id="${item.id}" class="email-btn rounded-lg p-1.5 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"><i data-lucide="mail" class="h-4 w-4"></i></button>
-                          <button type="button" title="Edit Item" data-edit-id="${item.id}" class="edit-btn rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="pencil" class="h-4 w-4"></i></button>
+                          ${canEditItems() ? `<button type="button" title="Edit Item" data-edit-id="${item.id}" class="edit-btn rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="pencil" class="h-4 w-4"></i></button>` : ""}
                         </div>
                       </td>
                     </tr>
@@ -2250,6 +2366,7 @@
     }
 
     function openFormModal(editId = null) {
+      if (!requireEditorAuth(editId ? "edit items" : "add items")) return;
       const form = document.getElementById('item-form');
       form.reset();
       document.getElementById('form-id').value = '';
@@ -2348,6 +2465,7 @@
       });
       document.querySelectorAll('.delete-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (!requireEditorAuth('remove items')) return;
           const target = state.items.find(i => i.id === btn.dataset.deleteId);
           state.items = state.items.filter(i => i.id !== btn.dataset.deleteId);
           if (state.items.length && !state.items.some(i => i.id === state.selectedAnalyticsId)) {
@@ -2363,6 +2481,7 @@
       });
       document.querySelectorAll('.toggle-purchased-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (!requireEditorAuth('update purchase status')) return;
           const item = state.items.find(i => i.id === btn.dataset.togglePurchased);
           if (!item) return;
           if (item.status === 'Purchased') {
@@ -3005,6 +3124,7 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
     }
 
     function openAiModal() {
+      if (!requireEditorAuth("add or auto-fill items")) return;
       document.getElementById('ai-modal-status').classList.add('hidden');
       const savedKey = loadGeminiKey();
       if (savedKey) document.getElementById('ai-modal-key-input').value = savedKey;
@@ -3949,6 +4069,444 @@ Instructions:
       applyTheme(getThemeMode(), false);
       if (window.lucide) lucide.createIcons();
     })();
+  </script>
+  <script>
+    const AUTH_USERS_KEY = 'forky_auth_users_v1';
+    const AUTH_SESSION_KEY = 'forky_auth_session_v1';
+    let currentSession = null;
+    let pendingLoginUser = null;
+    let pendingEnrollData = null;
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function generateBase32Secret(len = 20) {
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      const bytes = new Uint8Array(len);
+      crypto.getRandomValues(bytes);
+      let out = '';
+      for (let i = 0; i < len; i++) out += alphabet[bytes[i] % 32];
+      return out;
+    }
+
+    function base32ToBytes(b32) {
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      let bits = 0, value = 0;
+      const out = [];
+      for (const ch of String(b32).toUpperCase().replace(/[^A-Z2-7]/g, '')) {
+        const idx = alphabet.indexOf(ch);
+        if (idx === -1) continue;
+        value = (value << 5) | idx;
+        bits += 5;
+        if (bits >= 8) {
+          out.push((value >>> (bits - 8)) & 255);
+          bits -= 8;
+        }
+      }
+      return new Uint8Array(out);
+    }
+
+    async function computeTotp(secret, counter) {
+      const keyBytes = base32ToBytes(secret);
+      const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+      const msg = new ArrayBuffer(8);
+      const view = new DataView(msg);
+      view.setUint32(0, Math.floor(counter / 0x100000000), false);
+      view.setUint32(4, counter >>> 0, false);
+      const hmac = new Uint8Array(await crypto.subtle.sign('HMAC', key, msg));
+      const offset = hmac[hmac.length - 1] & 0x0f;
+      const code = ((hmac[offset] & 0x7f) << 24) | ((hmac[offset + 1] & 0xff) << 16) | ((hmac[offset + 2] & 0xff) << 8) | (hmac[offset + 3] & 0xff);
+      return String(code % 1000000).padStart(6, '0');
+    }
+
+    async function verifyTotpCode(secret, inputCode) {
+      const clean = String(inputCode || '').replace(/\s+/g, '');
+      if (!/^\d{6}$/.test(clean)) return false;
+      const nowStep = Math.floor(Date.now() / 1000 / 30);
+      for (let delta = -1; delta <= 1; delta++) {
+        const expected = await computeTotp(secret, nowStep + delta);
+        if (expected === clean) return true;
+      }
+      return false;
+    }
+
+    function generateBackupCodes() {
+      const codes = [];
+      const arr = new Uint32Array(4);
+      crypto.getRandomValues(arr);
+      for (let i = 0; i < 4; i++) {
+        codes.push(String(arr[i] % 100000000).padStart(8, '0'));
+      }
+      return codes;
+    }
+
+    async function getAuthUsers() {
+      try {
+        const raw = localStorage.getItem(AUTH_USERS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      const adminHash = await sha256Hex('ForkyAdmin2026!');
+      const initial = [{
+        username: 'admin',
+        passwordHash: adminHash,
+        role: 'admin',
+        totpSecret: '',
+        totpEnrolled: false,
+        backupCodes: [],
+        isDefaultAdmin: true,
+        createdAt: new Date().toISOString()
+      }];
+      localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(initial));
+      return initial;
+    }
+
+    function saveAuthUsers(users) {
+      localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+    }
+
+    function loadAuthSession() {
+      try {
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
+        if (!raw) return null;
+        const s = JSON.parse(raw);
+        if (s && s.username && s.role && (!s.expiresAt || s.expiresAt > Date.now())) {
+          return s;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function canEditItems() {
+      return !!(currentSession && (currentSession.role === 'admin' || currentSession.role === 'user'));
+    }
+
+    function isSystemAdmin() {
+      return !!(currentSession && currentSession.role === 'admin');
+    }
+
+    function requireEditorAuth(actionLabel = 'make changes') {
+      if (canEditItems()) return true;
+      openLoginModal(`Sign in with 2FA to ${actionLabel}`);
+      return false;
+    }
+
+    function renderAuthUI() {
+      const container = document.getElementById('auth-header-controls');
+      const aiBtn = document.getElementById('btn-ai-smart-add');
+      if (aiBtn) {
+        aiBtn.title = canEditItems() ? 'AI Smart Add' : 'Sign in required to add items';
+      }
+      if (!container) return;
+      if (!currentSession) {
+        container.innerHTML = `
+          <span class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-medium text-slate-500">
+            <i data-lucide="eye" class="h-3.5 w-3.5 shrink-0"></i>
+            <span>View Only</span>
+          </span>
+          <button
+            id="btn-open-login"
+            type="button"
+            class="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm transition hover:bg-indigo-700 sm:px-3 sm:py-2 sm:text-xs"
+          >
+            <i data-lucide="log-in" class="h-3.5 w-3.5 shrink-0"></i>
+            <span>Sign In</span>
+          </button>
+        `;
+        document.getElementById('btn-open-login')?.addEventListener('click', () => openLoginModal());
+      } else {
+        const isAdm = isSystemAdmin();
+        container.innerHTML = `
+          <span class="inline-flex items-center gap-1 rounded-lg border ${isAdm ? 'border-violet-200 bg-violet-50 text-violet-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700'} px-2 py-1.5 text-[11px] font-semibold">
+            <i data-lucide="${isAdm ? 'shield-check' : 'user-check'}" class="h-3.5 w-3.5 shrink-0"></i>
+            <span>${escapeHtml(currentSession.username)} (${isAdm ? 'Admin' : 'User'})</span>
+          </span>
+          ${isAdm ? `
+          <button
+            id="btn-open-admin-users"
+            type="button"
+            class="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 sm:px-3 sm:py-2 sm:text-xs"
+          >
+            <i data-lucide="users" class="h-3.5 w-3.5 shrink-0 text-indigo-600"></i>
+            <span>Users</span>
+          </button>` : ''}
+          <button
+            id="btn-sign-out"
+            type="button"
+            title="Sign Out"
+            class="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-slate-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-600 sm:px-2.5 sm:py-2 sm:text-xs"
+          >
+            <i data-lucide="log-out" class="h-3.5 w-3.5 shrink-0"></i>
+          </button>
+        `;
+        document.getElementById('btn-open-admin-users')?.addEventListener('click', openAdminUsersModal);
+        document.getElementById('btn-sign-out')?.addEventListener('click', () => {
+          currentSession = null;
+          localStorage.removeItem(AUTH_SESSION_KEY);
+          renderAuthUI();
+          renderAll();
+          showToast('Signed out · View-only mode active');
+        });
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function openLoginModal(subtitle = 'Username, password & 2FA verification') {
+      const modal = document.getElementById('login-modal');
+      const errBox = document.getElementById('login-error');
+      const step1 = document.getElementById('login-step1-form');
+      const step2 = document.getElementById('login-step2-form');
+      const hint = document.getElementById('login-first-run-hint');
+      document.getElementById('login-subtitle').textContent = subtitle;
+      errBox.classList.add('hidden');
+      step1.classList.remove('hidden');
+      step2.classList.add('hidden');
+      document.getElementById('login-username').value = '';
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-totp-code').value = '';
+      pendingLoginUser = null;
+      pendingEnrollData = null;
+
+      const users = await getAuthUsers();
+      const defAdmin = users.find(u => u.username === 'admin' && u.isDefaultAdmin && !u.totpEnrolled);
+      if (hint) hint.classList.toggle('hidden', !defAdmin);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('login-username').focus(), 50);
+    }
+
+    function closeLoginModal() {
+      const modal = document.getElementById('login-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('close-login-modal')?.addEventListener('click', closeLoginModal);
+    document.getElementById('btn-login-back')?.addEventListener('click', () => {
+      document.getElementById('login-step2-form').classList.add('hidden');
+      document.getElementById('login-step1-form').classList.remove('hidden');
+      document.getElementById('login-error').classList.add('hidden');
+    });
+
+    document.getElementById('login-step1-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      errBox.classList.add('hidden');
+      const uname = document.getElementById('login-username').value.trim().toLowerCase();
+      const pwd = document.getElementById('login-password').value;
+      const users = await getAuthUsers();
+      const user = users.find(u => u.username.toLowerCase() === uname);
+      const pwdHash = await sha256Hex(pwd);
+      if (!user || user.passwordHash !== pwdHash) {
+        errBox.textContent = 'Invalid username or password.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      pendingLoginUser = user;
+      const enrollBox = document.getElementById('totp-enroll-box');
+      if (!user.totpEnrolled) {
+        const secret = user.totpSecret || generateBase32Secret(20);
+        const backups = (user.backupCodes && user.backupCodes.length) ? user.backupCodes : generateBackupCodes();
+        pendingEnrollData = { secret, backups };
+        const otpauth = `otpauth://totp/ForkyDealsTracker:${encodeURIComponent(user.username)}?secret=${secret}&issuer=ForkyDealsTracker`;
+        document.getElementById('totp-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(otpauth)}`;
+        document.getElementById('totp-secret-text').textContent = secret;
+        document.getElementById('totp-backup-codes').textContent = backups.join('  ·  ');
+        enrollBox.classList.remove('hidden');
+      } else {
+        pendingEnrollData = null;
+        enrollBox.classList.add('hidden');
+      }
+
+      document.getElementById('login-step1-form').classList.add('hidden');
+      document.getElementById('login-step2-form').classList.remove('hidden');
+      setTimeout(() => document.getElementById('login-totp-code').focus(), 50);
+    });
+
+    document.getElementById('btn-copy-totp-secret')?.addEventListener('click', () => {
+      const sec = document.getElementById('totp-secret-text').textContent;
+      if (sec && navigator.clipboard) {
+        navigator.clipboard.writeText(sec);
+        showToast('2FA secret key copied');
+      }
+    });
+
+    document.getElementById('login-step2-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      errBox.classList.add('hidden');
+      if (!pendingLoginUser) return;
+
+      const code = document.getElementById('login-totp-code').value.trim();
+      const secret = pendingEnrollData ? pendingEnrollData.secret : pendingLoginUser.totpSecret;
+      let ok = await verifyTotpCode(secret, code);
+      let usedBackup = false;
+
+      if (!ok && pendingLoginUser.totpEnrolled && Array.isArray(pendingLoginUser.backupCodes)) {
+        const idx = pendingLoginUser.backupCodes.indexOf(code);
+        if (idx !== -1) {
+          ok = true;
+          usedBackup = true;
+          pendingLoginUser.backupCodes.splice(idx, 1);
+        }
+      }
+
+      if (!ok) {
+        errBox.textContent = 'Invalid 6-digit 2FA code. Check your authenticator app and try again.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const users = await getAuthUsers();
+      const targetIdx = users.findIndex(u => u.username === pendingLoginUser.username);
+      if (targetIdx !== -1) {
+        if (pendingEnrollData) {
+          users[targetIdx].totpSecret = pendingEnrollData.secret;
+          users[targetIdx].backupCodes = pendingEnrollData.backups;
+          users[targetIdx].totpEnrolled = true;
+        } else if (usedBackup) {
+          users[targetIdx].backupCodes = pendingLoginUser.backupCodes;
+        }
+        saveAuthUsers(users);
+      }
+
+      currentSession = {
+        username: pendingLoginUser.username,
+        role: pendingLoginUser.role,
+        expiresAt: Date.now() + (12 * 60 * 60 * 1000)
+      };
+      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
+      closeLoginModal();
+      renderAuthUI();
+      renderAll();
+      showToast(`Signed in as ${currentSession.username} (${currentSession.role === 'admin' ? 'System Admin' : 'User'})`);
+    });
+
+    async function openAdminUsersModal() {
+      if (!isSystemAdmin()) return;
+      const modal = document.getElementById('admin-users-modal');
+      await renderAdminUsersList();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAdminUsersModal() {
+      const modal = document.getElementById('admin-users-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('close-admin-users-modal')?.addEventListener('click', closeAdminUsersModal);
+
+    async function renderAdminUsersList() {
+      const list = document.getElementById('admin-users-list');
+      if (!list) return;
+      const users = await getAuthUsers();
+      list.innerHTML = users.map(u => `
+        <div class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-slate-900">${escapeHtml(u.username)}</span>
+              <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${u.role === 'admin' ? 'bg-violet-100 text-violet-800' : 'bg-indigo-100 text-indigo-800'}">${u.role === 'admin' ? 'System Admin' : 'User'}</span>
+              <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${u.totpEnrolled ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${u.totpEnrolled ? '2FA Active' : '2FA Pending'}</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-reset-pwd="${escapeHtml(u.username)}" class="admin-reset-pwd-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">Reset Password</button>
+            <button type="button" data-reset-2fa="${escapeHtml(u.username)}" class="admin-reset-2fa-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">Reset 2FA</button>
+            ${u.username !== currentSession?.username ? `<button type="button" data-del-user="${escapeHtml(u.username)}" class="admin-del-user-btn rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100">Remove</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.admin-reset-pwd-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const uname = btn.getAttribute('data-reset-pwd');
+          const np = prompt(`Enter new password for "${uname}" (min 6 characters):`);
+          if (!np || np.length < 6) {
+            if (np !== null) showToast('Password must be at least 6 characters');
+            return;
+          }
+          const users = await getAuthUsers();
+          const idx = users.findIndex(x => x.username === uname);
+          if (idx !== -1) {
+            users[idx].passwordHash = await sha256Hex(np);
+            users[idx].isDefaultAdmin = false;
+            saveAuthUsers(users);
+            await renderAdminUsersList();
+            showToast(`Updated password for ${uname}`);
+          }
+        });
+      });
+
+      list.querySelectorAll('.admin-reset-2fa-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const uname = btn.getAttribute('data-reset-2fa');
+          const users = await getAuthUsers();
+          const idx = users.findIndex(x => x.username === uname);
+          if (idx !== -1) {
+            users[idx].totpEnrolled = false;
+            users[idx].totpSecret = '';
+            users[idx].backupCodes = [];
+            saveAuthUsers(users);
+            await renderAdminUsersList();
+            showToast(`2FA reset for ${uname} (will re-enroll on next sign-in)`);
+          }
+        });
+      });
+
+      list.querySelectorAll('.admin-del-user-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const uname = btn.getAttribute('data-del-user');
+          const users = (await getAuthUsers()).filter(x => x.username !== uname);
+          saveAuthUsers(users);
+          await renderAdminUsersList();
+          showToast(`Removed account "${uname}"`);
+        });
+      });
+    }
+
+    document.getElementById('admin-add-user-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isSystemAdmin()) return;
+      const uname = document.getElementById('admin-new-username').value.trim().toLowerCase();
+      const pwd = document.getElementById('admin-new-password').value;
+      const role = document.getElementById('admin-new-role').value === 'admin' ? 'admin' : 'user';
+      if (!uname || pwd.length < 6) {
+        showToast('Enter a username and password (min 6 chars)');
+        return;
+      }
+      const users = await getAuthUsers();
+      if (users.some(u => u.username.toLowerCase() === uname)) {
+        showToast('Username already exists');
+        return;
+      }
+      users.push({
+        username: uname,
+        passwordHash: await sha256Hex(pwd),
+        role,
+        totpSecret: '',
+        totpEnrolled: false,
+        backupCodes: [],
+        isDefaultAdmin: false,
+        createdAt: new Date().toISOString()
+      });
+      saveAuthUsers(users);
+      document.getElementById('admin-new-username').value = '';
+      document.getElementById('admin-new-password').value = '';
+      await renderAdminUsersList();
+      showToast(`Created ${role === 'admin' ? 'System Admin' : 'User'} "${uname}"`);
+    });
+
+    currentSession = loadAuthSession();
+    renderAuthUI();
+    renderAll();
   </script>
 </body>
 </html>
