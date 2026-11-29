@@ -938,8 +938,8 @@
 
 
   <!-- Login & 2FA Modal -->
-  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
-    <div class="relative w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm">
+    <div class="relative flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-violet-50 px-5 py-4">
         <div class="flex items-center gap-2.5">
           <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
@@ -955,7 +955,7 @@
         </button>
       </div>
 
-      <div class="p-5 space-y-4">
+      <div class="overflow-y-auto p-5 space-y-4">
         <div id="login-error" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></div>
 
         <!-- Step 1: Credentials -->
@@ -987,7 +987,10 @@
             </div>
             <div class="flex items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5">
               <code id="totp-secret-text" class="font-mono text-[11px] font-bold text-slate-800 break-all"></code>
-              <button id="btn-copy-totp-secret" type="button" class="shrink-0 rounded-md bg-indigo-100 px-2 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-200">Copy</button>
+              <div class="flex shrink-0 items-center gap-1.5">
+                <a id="btn-open-totp-app" href="#" class="rounded-md bg-emerald-100 px-2 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-200">Open App</a>
+                <button id="btn-copy-totp-secret" type="button" class="rounded-md bg-indigo-100 px-2 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-200">Copy</button>
+              </div>
             </div>
             <div id="totp-backup-box" class="rounded-lg border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-900">
               <span class="font-semibold">Backup Recovery Codes (save these):</span>
@@ -4082,7 +4085,7 @@ Instructions:
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    function generateBase32Secret(len = 20) {
+    function generateBase32Secret(len = 16) {
       const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
       const bytes = new Uint8Array(len);
       crypto.getRandomValues(bytes);
@@ -4311,12 +4314,14 @@ Instructions:
       pendingLoginUser = user;
       const enrollBox = document.getElementById('totp-enroll-box');
       if (!user.totpEnrolled) {
-        const secret = user.totpSecret || generateBase32Secret(20);
+        const secret = user.totpSecret || generateBase32Secret(16);
         const backups = (user.backupCodes && user.backupCodes.length) ? user.backupCodes : generateBackupCodes();
         pendingEnrollData = { secret, backups };
         const otpauth = `otpauth://totp/ForkyDealsTracker:${encodeURIComponent(user.username)}?secret=${secret}&issuer=ForkyDealsTracker`;
         document.getElementById('totp-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(otpauth)}`;
         document.getElementById('totp-secret-text').textContent = secret;
+        const openAppBtn = document.getElementById('btn-open-totp-app');
+        if (openAppBtn) openAppBtn.href = otpauth;
         document.getElementById('totp-backup-codes').textContent = backups.join('  ·  ');
         enrollBox.classList.remove('hidden');
       } else {
