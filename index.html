@@ -272,40 +272,15 @@
             <i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0 text-violet-600"></i>
             <span>AI Smart Add</span>
           </button>
-          <div
-            id="theme-switcher"
-            role="group"
-            aria-label="Appearance mode"
-            class="col-span-2 grid grid-cols-3 rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 sm:col-span-1 sm:inline-grid"
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            aria-label="Toggle dark mode"
+            title="Toggle appearance"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700 sm:h-9 sm:w-9"
           >
-            <button
-              type="button"
-              data-theme-mode="system"
-              title="System standard appearance"
-              class="theme-mode-btn inline-flex items-center justify-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:text-slate-900"
-            >
-              <i data-lucide="monitor" class="h-3 w-3 shrink-0"></i>
-              <span>System</span>
-            </button>
-            <button
-              type="button"
-              data-theme-mode="light"
-              title="Regular (light) mode"
-              class="theme-mode-btn inline-flex items-center justify-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:text-slate-900"
-            >
-              <i data-lucide="sun" class="h-3 w-3 shrink-0"></i>
-              <span>Regular</span>
-            </button>
-            <button
-              type="button"
-              data-theme-mode="dark"
-              title="Dark mode"
-              class="theme-mode-btn inline-flex items-center justify-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:text-slate-900"
-            >
-              <i data-lucide="moon" class="h-3 w-3 shrink-0"></i>
-              <span>Dark</span>
-            </button>
-          </div>
+            <i id="theme-toggle-icon" data-lucide="moon" class="h-4 w-4 shrink-0"></i>
+          </button>
           <button
             id="btn-auth-action"
             type="button"
@@ -3998,11 +3973,13 @@ Instructions:
         const appleMeta = document.getElementById('meta-apple-status-bar');
         if (appleMeta) appleMeta.setAttribute('content', isDark ? 'black' : 'default');
 
-        document.querySelectorAll('#theme-switcher .theme-mode-btn').forEach(btn => {
-          const active = btn.getAttribute('data-theme-mode') === normalized;
-          btn.classList.toggle('theme-btn-active', active);
-          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
+        const toggleBtn = document.getElementById('theme-toggle-btn');
+        if (toggleBtn) {
+          toggleBtn.title = isDark ? 'Switch to Regular (light) mode' : 'Switch to Dark mode';
+          toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+          toggleBtn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" class="h-4 w-4 shrink-0"></i>`;
+          if (window.lucide) lucide.createIcons();
+        }
 
         if (typeof Chart !== 'undefined' && Chart.defaults) {
           Chart.defaults.color = isDark ? '#cbd5e1' : '#475569';
@@ -4015,10 +3992,9 @@ Instructions:
         }
       }
 
-      document.querySelectorAll('#theme-switcher .theme-mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          applyTheme(btn.getAttribute('data-theme-mode'), true);
-        });
+      document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+        const currentlyDark = document.documentElement.classList.contains('dark');
+        applyTheme(currentlyDark ? 'light' : 'dark', true);
       });
 
       if (mq) {
