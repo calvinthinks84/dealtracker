@@ -3864,7 +3864,7 @@ Instructions:
     })();
   </script>
 
-  <!-- Login / Initial Setup Overlay -->
+  <!-- Login Overlay (Google Sign-In Only) -->
   <div id="auth-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm overflow-y-auto">
     <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-3">
@@ -3872,7 +3872,7 @@ Instructions:
           <img src="logo.png?v=6" alt="Forky" class="h-11 w-11 rounded-xl object-cover shadow" />
           <div>
             <h2 id="auth-title" class="text-lg font-bold text-slate-900">Sign in to Forky Deals</h2>
-            <p id="auth-subtitle" class="text-xs text-slate-500">Read-only browsing is open; sign in to add, notify, or sync</p>
+            <p id="auth-subtitle" class="text-xs text-slate-500">Read-only browsing is open; sign in with Google to add, notify, or sync</p>
           </div>
         </div>
         <button id="close-auth-overlay" type="button" title="Continue read-only" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
@@ -3880,48 +3880,14 @@ Instructions:
         </button>
       </div>
 
-      <div id="sso-box" class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+      <div id="sso-box" class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
         <div id="google-sso-btn" class="flex justify-center"></div>
-        <p id="sso-status-note" class="text-[11px] text-slate-500">Google SSO: Sign in as Admin and add your Google OAuth Client ID in <strong>Manage Users</strong> to enable.</p>
+        <p id="sso-status-note" class="text-xs text-slate-500">Loading Google Sign-In...</p>
       </div>
 
-      <div id="auth-divider" class="hidden relative flex items-center py-1">
-        <div class="flex-grow border-t border-slate-200"></div>
-        <span class="mx-3 shrink-0 text-[11px] font-semibold uppercase text-slate-400">or password</span>
-        <div class="flex-grow border-t border-slate-200"></div>
-      </div>
-
-      <form id="auth-form" class="space-y-3">
-        <div>
-          <label for="auth-username" class="block text-xs font-semibold text-slate-700">Username or Email</label>
-          <input id="auth-username" type="text" required autocomplete="username" placeholder="Username or email"
-            class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
-        </div>
-        <div id="auth-email-wrap" class="hidden">
-          <label for="auth-email" class="block text-xs font-semibold text-slate-700">Google Email (for SSO)</label>
-          <input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com"
-            class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
-        </div>
-        <div>
-          <label for="auth-password" class="block text-xs font-semibold text-slate-700">Password</label>
-          <input id="auth-password" type="password" required autocomplete="current-password" placeholder="••••••••"
-            class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
-        </div>
-        <div id="auth-totp-wrap" class="hidden">
-          <label for="auth-totp" class="block text-xs font-semibold text-slate-700">6-Digit 2FA Code</label>
-          <input id="auth-totp" type="text" inputmode="numeric" maxlength="10" placeholder="123456"
-            class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
-        </div>
-        <p id="auth-error" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
-        <button id="auth-submit-btn" type="submit"
-          class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
-          Sign In
-        </button>
-      </form>
+      <p id="auth-error" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
     </div>
   </div>
-
-
 
   <!-- Account Menu Modal -->
   <div id="account-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
@@ -3936,10 +3902,6 @@ Instructions:
         </button>
       </div>
       <div class="space-y-2">
-        <button id="btn-enroll-2fa" type="button" class="flex w-full items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">
-          <span class="flex items-center gap-2"><i data-lucide="shield-check" class="h-4 w-4"></i> Two-Factor Auth (2FA)</span>
-          <span>Configure</span>
-        </button>
         <button id="btn-manage-users" type="button" class="hidden flex w-full items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100">
           <span class="flex items-center gap-2"><i data-lucide="users" class="h-4 w-4"></i> Manage Users, SSO & API Key</span>
           <span>Admin</span>
@@ -3948,43 +3910,6 @@ Instructions:
           <span class="flex items-center gap-2"><i data-lucide="log-out" class="h-4 w-4"></i> Sign Out</span>
         </button>
       </div>
-    </div>
-  </div>
-
-  <!-- 2FA Enrollment Modal -->
-  <div id="enroll-2fa-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm overflow-y-auto">
-    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <div>
-          <h3 class="text-base font-bold text-slate-900">Enable Two-Factor Auth (2FA)</h3>
-          <p class="text-xs text-slate-500">Scan with Google Authenticator, Apple Passwords, or 1Password</p>
-        </div>
-        <button id="close-enroll-2fa" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
-          <i data-lucide="x" class="h-5 w-5"></i>
-        </button>
-      </div>
-      <div class="flex flex-col items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-        <img id="totp-qr-img" src="" alt="2FA QR Code" class="h-44 w-44 rounded-lg border border-slate-200 bg-white p-1" />
-        <div class="w-full text-center">
-          <div class="text-[11px] font-semibold uppercase text-slate-500">Manual Setup Key</div>
-          <code id="totp-secret-text" class="mt-0.5 block select-all rounded bg-white px-2 py-1 font-mono text-xs font-bold text-slate-800 border border-slate-200"></code>
-        </div>
-      </div>
-      <div id="backup-codes-box" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-1">
-        <div class="text-xs font-bold text-amber-800">Save these one-time backup codes:</div>
-        <div id="backup-codes-list" class="grid grid-cols-2 gap-1 font-mono text-xs text-amber-900"></div>
-      </div>
-      <form id="enroll-2fa-form" class="space-y-3">
-        <div>
-          <label for="enroll-totp-code" class="block text-xs font-semibold text-slate-700">Enter 6-Digit Code from App</label>
-          <input id="enroll-totp-code" type="text" required inputmode="numeric" maxlength="6" placeholder="123456"
-            class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
-        </div>
-        <p id="enroll-2fa-msg" class="hidden text-xs font-medium"></p>
-        <button type="submit" class="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
-          Verify & Enable 2FA
-        </button>
-      </form>
     </div>
   </div>
 
@@ -4001,11 +3926,9 @@ Instructions:
         </button>
       </div>
 
-      <!-- Create User Form -->
-      <form id="admin-create-user-form" class="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-5">
-        <input id="new-user-name" type="text" required placeholder="Username" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
-        <input id="new-user-email" type="email" placeholder="SSO Email (optional)" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
-        <input id="new-user-pass" type="password" placeholder="Password (optional for SSO)" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+      <!-- Add Authorized Google User Form -->
+      <form id="admin-create-user-form" class="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-4">
+        <input id="new-user-email" type="email" required placeholder="Google Email (name@example.com)" class="sm:col-span-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
         <select id="new-user-role" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold">
           <option value="user" selected>Role: User</option>
           <option value="admin">Role: Admin</option>
@@ -4111,7 +4034,6 @@ Instructions:
   <script>
     (function() {
       const AUTH_STORAGE_KEY = 'forky_auth_session_v1'; // Stable key independent of index.html updates
-      let authMode = 'login'; // 'login' | 'setup'
       let ssoClientId = '';
 
       window.getAuthSession = function() {
@@ -4129,23 +4051,6 @@ Instructions:
           if (sess) localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sess));
           else localStorage.removeItem(AUTH_STORAGE_KEY);
         } catch (e) {}
-      }
-
-      async function pbkdf2Hex(password, saltHex) {
-        const enc = new TextEncoder();
-        const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
-        const saltBytes = new Uint8Array(saltHex.match(/.{1,2}/g).map(b => parseInt(b, 16)));
-        const bits = await crypto.subtle.deriveBits(
-          { name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' },
-          keyMat, 256
-        );
-        return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
-      }
-
-      function randomSaltHex() {
-        const arr = new Uint8Array(16);
-        crypto.getRandomValues(arr);
-        return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
       }
 
       function showAuthError(msg) {
@@ -4178,10 +4083,10 @@ Instructions:
         if (sess) {
           overlay.classList.add('hidden');
           overlay.classList.remove('flex');
-          if (label) label.textContent = sess.username;
+          if (label) label.textContent = sess.username || sess.email;
           const accUser = document.getElementById('account-username');
           const accRole = document.getElementById('account-role-sub');
-          if (accUser) accUser.textContent = sess.username;
+          if (accUser) accUser.textContent = sess.username || sess.email;
           if (accRole) accRole.textContent = `Role: ${sess.role === 'admin' ? 'System Admin' : 'User'}${sess.email ? ' · ' + sess.email : ''}`;
           if (manageBtn) {
             if (sess.role === 'admin') manageBtn.classList.remove('hidden');
@@ -4199,8 +4104,8 @@ Instructions:
       window.openAuthOverlay = function(reason) {
         const overlay = document.getElementById('auth-overlay');
         const sub = document.getElementById('auth-subtitle');
-        if (sub && reason) sub.textContent = `Sign in required to ${reason}`;
-        else if (sub) sub.textContent = 'Read-only browsing is open; sign in to add, notify, or sync';
+        if (sub && reason) sub.textContent = `Sign in with Google required to ${reason}`;
+        else if (sub) sub.textContent = 'Read-only browsing is open; sign in with Google to add, notify, or sync';
         showAuthError('');
         overlay.classList.remove('hidden');
         overlay.classList.add('flex');
@@ -4221,14 +4126,14 @@ Instructions:
       function initGoogleSSO(clientId) {
         ssoClientId = clientId || '';
         const ssoBox = document.getElementById('sso-box');
-        const div = document.getElementById('auth-divider');
         const btnWrap = document.getElementById('google-sso-btn');
-        if (!ssoClientId || !ssoBox || !btnWrap) return;
+        const noteEl = document.getElementById('sso-status-note');
+        if (!ssoClientId || !ssoBox || !btnWrap) {
+          if (noteEl) noteEl.textContent = 'Google SSO is not configured yet on the server.';
+          return;
+        }
         const tryRender = () => {
           if (window.google && google.accounts && google.accounts.id) {
-            ssoBox.classList.remove('hidden');
-            div.classList.remove('hidden');
-            const noteEl = document.getElementById('sso-status-note');
             if (noteEl) noteEl.textContent = 'Single Sign-On with your authorized Google account';
             btnWrap.innerHTML = '';
             google.accounts.id.initialize({
@@ -4245,7 +4150,7 @@ Instructions:
                   const sess = { token: data.token, username: data.username, email: data.email, role: data.role, expiresAt: data.expiresAt };
                   setAuthSession(sess);
                   applySessionUI(sess);
-                  showToast(`Signed in via Google SSO as ${sess.username} (${sess.role})`);
+                  showToast(`Signed in via Google as ${sess.username} (${sess.role})`);
                 } catch (err) {
                   showAuthError('SSO error: ' + err.message);
                 }
@@ -4273,98 +4178,23 @@ Instructions:
               const refreshed = { ...cached, username: data.session.username, email: data.session.email, role: data.session.role };
               setAuthSession(refreshed);
               applySessionUI(refreshed);
-              return;
+            } else {
+              setAuthSession(null);
+              applySessionUI(null);
             }
-          } catch (e) {
-            return;
-          }
-          setAuthSession(null);
+          } catch (e) {}
+        } else {
+          applySessionUI(null);
         }
 
         try {
           const stRes = await fetch(`${SHEET_WEBHOOK_URL}?action=auth_status&t=${Date.now()}`, { cache: 'no-store' });
           const st = await stRes.json();
-          if (st.ok && !st.hasUsers) {
-            authMode = 'setup';
-            document.getElementById('auth-title').textContent = 'Create System Admin Account';
-            document.getElementById('auth-subtitle').textContent = 'First-time setup stored in private Users database';
-            document.getElementById('auth-submit-btn').textContent = 'Create Admin & Sign In';
-            document.getElementById('auth-email-wrap').classList.remove('hidden');
-          }
           if (st.ssoEnabled && st.googleClientId) {
             initGoogleSSO(st.googleClientId);
           }
         } catch (e) {}
-        applySessionUI(null);
       }
-
-      document.getElementById('auth-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        showAuthError('');
-        const username = document.getElementById('auth-username').value.trim();
-        const password = document.getElementById('auth-password').value;
-        const email = document.getElementById('auth-email').value.trim();
-        const totpCode = document.getElementById('auth-totp').value.trim();
-
-        try {
-          if (authMode === 'setup') {
-            const salt = randomSaltHex();
-            const hash = await pbkdf2Hex(password, salt);
-            const r = await fetch(SHEET_WEBHOOK_URL, {
-              method: 'POST',
-              body: JSON.stringify({ action: 'auth_setup', username, email, passwordHash: hash, passwordSalt: salt })
-            });
-            const d = await r.json();
-            if (!d.ok) { showAuthError(d.error || 'Setup failed'); return; }
-            const sess = { token: d.token, username: d.username, email: d.email, role: d.role, expiresAt: d.expiresAt };
-            setAuthSession(sess);
-            applySessionUI(sess);
-            showToast(`Admin account "${sess.username}" created!`);
-            return;
-          }
-
-          const saltRes = await fetch(SHEET_WEBHOOK_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'auth_get_salt', username })
-          });
-          const saltData = await saltRes.json();
-          if (!saltData.ok) { showAuthError(saltData.error || 'Invalid credentials'); return; }
-
-          if (saltData.totpEnrolled && !totpCode) {
-            document.getElementById('auth-totp-wrap').classList.remove('hidden');
-            document.getElementById('auth-totp').focus();
-            showAuthError('Enter your 6-digit 2FA code from your authenticator app.');
-            return;
-          }
-
-          const hash = await pbkdf2Hex(password, saltData.salt);
-          const loginRes = await fetch(SHEET_WEBHOOK_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'auth_login', username, passwordHash: hash, totpCode })
-          });
-          const loginData = await loginRes.json();
-          if (!loginData.ok) {
-            if (loginData.error && loginData.error.toLowerCase().includes('2fa')) {
-              document.getElementById('auth-totp-wrap').classList.remove('hidden');
-              document.getElementById('auth-totp').focus();
-            }
-            showAuthError(loginData.error || 'Sign in failed');
-            return;
-          }
-          if (loginData.needsTotp) {
-            document.getElementById('auth-totp-wrap').classList.remove('hidden');
-            document.getElementById('auth-totp').focus();
-            showAuthError('Enter your 6-digit 2FA code to continue.');
-            return;
-          }
-          const sess = { token: loginData.token, username: loginData.username, email: loginData.email, role: loginData.role, expiresAt: loginData.expiresAt };
-          setAuthSession(sess);
-          applySessionUI(sess);
-          showToast(`Signed in as ${sess.username} (${sess.role})`);
-        } catch (err) {
-          showAuthError('Network error: ' + err.message);
-        }
-      });
 
       document.getElementById('btn-auth-action')?.addEventListener('click', () => {
         const sess = getAuthSession();
@@ -4388,8 +4218,6 @@ Instructions:
         if (typeof saveGeminiKey === 'function') saveGeminiKey('');
         document.getElementById('account-modal').classList.add('hidden');
         document.getElementById('account-modal').classList.remove('flex');
-        document.getElementById('auth-totp-wrap').classList.add('hidden');
-        document.getElementById('auth-password').value = '';
         applySessionUI(null);
         showToast('Signed out');
       });
@@ -4405,7 +4233,7 @@ Instructions:
         });
         const d = await r.json();
         if (!d.ok) {
-          listEl.innerHTML = `<div class="p-4 text-xs text-rose-600">${d.error || 'Failed to load users'}</div>`;
+          listEl.innerHTML = `<div class="p-4 text-xs text-rose-600">${escapeHtml(d.error || 'Failed to load users')}</div>`;
           return;
         }
         document.getElementById('admin-google-client-id').value = d.googleClientId || '';
@@ -4415,13 +4243,10 @@ Instructions:
           return `
             <div class="flex flex-wrap items-center justify-between gap-2 p-3 text-xs">
               <div>
-                <span class="font-bold text-slate-900">${escapeHtml(u.username)}</span>
+                <span class="font-bold text-slate-900">${escapeHtml(u.email || u.username)}</span>
                 <span class="ml-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700'}">${escapeHtml(u.role)}</span>
-                <span class="ml-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${u.totpEnrolled ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${u.totpEnrolled ? '2FA On' : '2FA Off'}</span>
-                ${u.email ? `<div class="text-[11px] text-slate-500">SSO: ${escapeHtml(u.email)}</div>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
-                ${u.totpEnrolled ? `<button type="button" data-action="reset2fa" data-user="${escapeHtml(u.username)}" class="rounded-lg border border-amber-200 px-2 py-1 font-semibold text-amber-700 hover:bg-amber-50">Reset 2FA</button>` : ''}
                 ${!isSelf ? `<button type="button" data-action="role" data-user="${escapeHtml(u.username)}" data-next="${nextRole}" class="rounded-lg border border-slate-200 px-2 py-1 font-semibold hover:bg-slate-100">Make ${nextRole}</button>` : ''}
                 ${!isSelf ? `<button type="button" data-action="delete" data-user="${escapeHtml(u.username)}" class="rounded-lg border border-rose-200 px-2 py-1 font-semibold text-rose-700 hover:bg-rose-50">Delete</button>` : '<span class="text-[11px] text-slate-400">Current Admin</span>'}
               </div>
@@ -4457,13 +4282,6 @@ Instructions:
             body: JSON.stringify({ action: 'admin_update_role', token: sess.token, username: uname, role: btn.getAttribute('data-next') })
           });
           loadAdminUsers();
-        } else if (act === 'reset2fa') {
-          if (!confirm(`Reset 2FA for "${uname}"?`)) return;
-          await fetch(SHEET_WEBHOOK_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'admin_reset_2fa', token: sess.token, username: uname })
-          });
-          loadAdminUsers();
         } else if (act === 'delete') {
           if (!confirm(`Delete user "${uname}"?`)) return;
           await fetch(SHEET_WEBHOOK_URL, {
@@ -4478,22 +4296,16 @@ Instructions:
         e.preventDefault();
         const sess = getAuthSession();
         if (!sess) return;
-        const username = document.getElementById('new-user-name').value.trim();
-        const email = document.getElementById('new-user-email').value.trim();
-        const pass = document.getElementById('new-user-pass').value;
+        const email = document.getElementById('new-user-email').value.trim().toLowerCase();
+        const username = email.split('@')[0];
         const role = document.getElementById('new-user-role').value;
-        let passwordHash = '', passwordSalt = '';
-        if (pass) {
-          passwordSalt = randomSaltHex();
-          passwordHash = await pbkdf2Hex(pass, passwordSalt);
-        }
         const r = await fetch(SHEET_WEBHOOK_URL, {
           method: 'POST',
-          body: JSON.stringify({ action: 'admin_create_user', token: sess.token, username, email, passwordHash, passwordSalt, role })
+          body: JSON.stringify({ action: 'admin_create_user', token: sess.token, username, email, role })
         });
         const d = await r.json();
         const msg = document.getElementById('admin-users-msg');
-        msg.textContent = d.ok ? `User "${username}" added as ${role}.` : (d.error || 'Error');
+        msg.textContent = d.ok ? `Authorized ${email} as ${role}.` : (d.error || 'Error');
         msg.classList.remove('hidden');
         if (d.ok) {
           e.target.reset();
@@ -4531,86 +4343,6 @@ Instructions:
         msg.textContent = d.ok ? 'Gemini API Key saved to Apps Script Properties!' : (d.error || 'Failed to save');
         msg.classList.remove('hidden');
         if (d.ok && geminiApiKey) hydrateServerGeminiKey(sess.token);
-      });
-
-
-      // --- 2FA Enrollment ---
-      let pendingTotpSecret = '';
-      let pendingBackupCodes = [];
-
-      function generateBase32Secret(len = 16) {
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-        const arr = new Uint8Array(len);
-        crypto.getRandomValues(arr);
-        return Array.from(arr).map(b => chars[b % chars.length]).join('');
-      }
-
-      async function sha256Hex(str) {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-      }
-
-      document.getElementById('btn-enroll-2fa')?.addEventListener('click', () => {
-        document.getElementById('account-modal').classList.add('hidden');
-        document.getElementById('account-modal').classList.remove('flex');
-        const sess = getAuthSession();
-        if (!sess) return;
-        pendingTotpSecret = generateBase32Secret(16);
-        pendingBackupCodes = Array.from({ length: 6 }, () => {
-          const a = new Uint8Array(4);
-          crypto.getRandomValues(a);
-          return Array.from(a).map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
-        });
-        const issuer = 'ForkyDeals';
-        const otpauth = `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(sess.username)}?secret=${pendingTotpSecret}&issuer=${encodeURIComponent(issuer)}`;
-        document.getElementById('totp-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(otpauth)}`;
-        document.getElementById('totp-secret-text').textContent = pendingTotpSecret;
-        document.getElementById('backup-codes-list').innerHTML = pendingBackupCodes.map(c => `<div>${c}</div>`).join('');
-        document.getElementById('backup-codes-box').classList.remove('hidden');
-        document.getElementById('enroll-2fa-msg').classList.add('hidden');
-        document.getElementById('enroll-totp-code').value = '';
-        const m = document.getElementById('enroll-2fa-modal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-      });
-
-      document.getElementById('close-enroll-2fa')?.addEventListener('click', () => {
-        const m = document.getElementById('enroll-2fa-modal');
-        m.classList.add('hidden');
-        m.classList.remove('flex');
-      });
-
-      document.getElementById('enroll-2fa-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const sess = getAuthSession();
-        if (!sess) return;
-        const code = document.getElementById('enroll-totp-code').value.trim();
-        const msgEl = document.getElementById('enroll-2fa-msg');
-        const backupCodeHashes = await Promise.all(pendingBackupCodes.map(c => sha256Hex(c)));
-        const r = await fetch(SHEET_WEBHOOK_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'auth_enroll_2fa',
-            token: sess.token,
-            totpSecret: pendingTotpSecret,
-            totpCode: code,
-            backupCodeHashes
-          })
-        });
-        const d = await r.json();
-        msgEl.classList.remove('hidden', 'text-rose-600', 'text-emerald-700');
-        if (d.ok) {
-          msgEl.classList.add('text-emerald-700');
-          msgEl.textContent = '2FA enabled! Your authenticator code will be required on future password logins.';
-          showToast('2FA enabled on your account');
-          setTimeout(() => {
-            document.getElementById('enroll-2fa-modal').classList.add('hidden');
-            document.getElementById('enroll-2fa-modal').classList.remove('flex');
-          }, 1200);
-        } else {
-          msgEl.classList.add('text-rose-600');
-          msgEl.textContent = d.error || 'Verification failed';
-        }
       });
 
       bootstrapAuth();
