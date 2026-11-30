@@ -224,6 +224,7 @@
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
   </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
@@ -304,6 +305,23 @@
               <span>Dark</span>
             </button>
           </div>
+          <button
+            id="btn-manage-users"
+            type="button"
+            class="hidden inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-100 sm:px-3 sm:py-2 sm:text-xs"
+          >
+            <i data-lucide="users" class="h-3.5 w-3.5 shrink-0"></i>
+            <span>Manage Users</span>
+          </button>
+          <button
+            id="btn-auth-action"
+            type="button"
+            title="Account / Sign Out"
+            class="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 sm:px-3 sm:py-2 sm:text-xs"
+          >
+            <i data-lucide="log-out" class="h-3.5 w-3.5 shrink-0"></i>
+            <span id="auth-user-label">Sign In</span>
+          </button>
         </div>
       </div>
     </div>
@@ -2564,7 +2582,8 @@
 
     async function pushItemToGoogleSheet(item, action = 'add') {
       if (!SHEET_WEBHOOK_URL) return;
-      let payload = { ...item };
+      const authSess = typeof getAuthSession === 'function' ? getAuthSession() : null;
+      let payload = { ...item, token: authSess ? authSess.token : '' };
       // Guard: never let a stale $0 / Needs Price Check browser edit overwrite a live-checked sheet row
       if (action === 'update' && (Number(payload.bestPrice) <= 0 || payload.status === 'Needs Price Check')) {
         try {
@@ -3835,6 +3854,101 @@ Instructions:
       }
     })();
   </script>
+
+  <!-- Login / Initial Setup Overlay -->
+  <div id="auth-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <img src="logo.png?v=6" alt="Forky" class="h-11 w-11 rounded-xl object-cover shadow" />
+        <div>
+          <h2 id="auth-title" class="text-lg font-bold text-slate-900">Sign in to Forky Deals</h2>
+          <p id="auth-subtitle" class="text-xs text-slate-500">Authenticated via private Users database</p>
+        </div>
+      </div>
+
+      <div id="sso-box" class="hidden space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+        <div id="google-sso-btn" class="flex justify-center"></div>
+        <p class="text-[11px] text-slate-500">Single Sign-On with your authorized Google account</p>
+      </div>
+
+      <div id="auth-divider" class="hidden relative flex items-center py-1">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="mx-3 shrink-0 text-[11px] font-semibold uppercase text-slate-400">or password</span>
+        <div class="flex-grow border-t border-slate-200"></div>
+      </div>
+
+      <form id="auth-form" class="space-y-3">
+        <div>
+          <label for="auth-username" class="block text-xs font-semibold text-slate-700">Username or Email</label>
+          <input id="auth-username" type="text" required autocomplete="username" placeholder="e.g. calvin or calvin@gmail.com"
+            class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+        </div>
+        <div id="auth-email-wrap" class="hidden">
+          <label for="auth-email" class="block text-xs font-semibold text-slate-700">Google Email (for SSO)</label>
+          <input id="auth-email" type="email" autocomplete="email" placeholder="you@gmail.com"
+            class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+        </div>
+        <div>
+          <label for="auth-password" class="block text-xs font-semibold text-slate-700">Password</label>
+          <input id="auth-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+            class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+        </div>
+        <div id="auth-totp-wrap" class="hidden">
+          <label for="auth-totp" class="block text-xs font-semibold text-slate-700">6-Digit 2FA Code</label>
+          <input id="auth-totp" type="text" inputmode="numeric" maxlength="10" placeholder="123456"
+            class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+        </div>
+        <p id="auth-error" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
+        <button id="auth-submit-btn" type="submit"
+          class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin User Management Modal (Admin Role Only) -->
+  <div id="admin-users-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Admin: Manage Users & SSO</h3>
+          <p class="text-xs text-slate-500">Stored in private Google Sheet Users tab & Script Properties (survives all index.html updates)</p>
+        </div>
+        <button id="close-admin-users" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <!-- Create User Form -->
+      <form id="admin-create-user-form" class="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-5">
+        <input id="new-user-name" type="text" required placeholder="Username" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+        <input id="new-user-email" type="email" placeholder="SSO Email (optional)" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+        <input id="new-user-pass" type="password" placeholder="Password (optional for SSO)" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+        <select id="new-user-role" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold">
+          <option value="user" selected>Role: User</option>
+          <option value="admin">Role: Admin</option>
+        </select>
+        <button type="submit" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">Add User</button>
+      </form>
+
+      <!-- Users List -->
+      <div id="admin-users-list" class="divide-y divide-slate-200 rounded-xl border border-slate-200"></div>
+
+      <!-- Google SSO Config -->
+      <form id="admin-sso-form" class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+        <label for="admin-google-client-id" class="block text-xs font-semibold text-slate-700">Google SSO OAuth Client ID (stored in Apps Script Properties)</label>
+        <div class="flex gap-2">
+          <input id="admin-google-client-id" type="text" placeholder="1234567890-abc....apps.googleusercontent.com"
+            class="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs" />
+          <button type="submit" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">Save SSO ID</button>
+        </div>
+        <p class="text-[11px] text-slate-500">Authorized JS Origin in Google Cloud Console: <code class="font-mono">https://calvinthinks84.github.io</code></p>
+      </form>
+      <p id="admin-users-msg" class="hidden text-xs font-medium text-emerald-700"></p>
+    </div>
+  </div>
+
   <script>
     (function() {
       const THEME_STORAGE_KEY = 'forky_theme_mode';
@@ -3901,6 +4015,334 @@ Instructions:
 
       applyTheme(getThemeMode(), false);
       if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+  <script>
+    (function() {
+      const AUTH_STORAGE_KEY = 'forky_auth_session_v1'; // Stable key independent of index.html updates
+      let authMode = 'login'; // 'login' | 'setup'
+      let ssoClientId = '';
+
+      window.getAuthSession = function() {
+        try {
+          const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+          if (!raw) return null;
+          const sess = JSON.parse(raw);
+          if (!sess || !sess.token || (sess.expiresAt && sess.expiresAt < Date.now())) return null;
+          return sess;
+        } catch (e) { return null; }
+      };
+
+      function setAuthSession(sess) {
+        try {
+          if (sess) localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sess));
+          else localStorage.removeItem(AUTH_STORAGE_KEY);
+        } catch (e) {}
+      }
+
+      async function pbkdf2Hex(password, saltHex) {
+        const enc = new TextEncoder();
+        const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+        const saltBytes = new Uint8Array(saltHex.match(/.{1,2}/g).map(b => parseInt(b, 16)));
+        const bits = await crypto.subtle.deriveBits(
+          { name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' },
+          keyMat, 256
+        );
+        return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function randomSaltHex() {
+        const arr = new Uint8Array(16);
+        crypto.getRandomValues(arr);
+        return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function showAuthError(msg) {
+        const el = document.getElementById('auth-error');
+        if (!el) return;
+        if (!msg) { el.classList.add('hidden'); el.textContent = ''; }
+        else { el.textContent = msg; el.classList.remove('hidden'); }
+      }
+
+      function applySessionUI(sess) {
+        const overlay = document.getElementById('auth-overlay');
+        const manageBtn = document.getElementById('btn-manage-users');
+        const label = document.getElementById('auth-user-label');
+        if (sess) {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+          const roleTag = sess.role === 'admin' ? 'Admin' : 'User';
+          if (label) label.textContent = `${sess.username} (${roleTag})`;
+          if (manageBtn) {
+            if (sess.role === 'admin') manageBtn.classList.remove('hidden');
+            else manageBtn.classList.add('hidden');
+          }
+        } else {
+          if (label) label.textContent = 'Sign In';
+          if (manageBtn) manageBtn.classList.add('hidden');
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+        }
+      }
+
+      function initGoogleSSO(clientId) {
+        ssoClientId = clientId || '';
+        const ssoBox = document.getElementById('sso-box');
+        const div = document.getElementById('auth-divider');
+        const btnWrap = document.getElementById('google-sso-btn');
+        if (!ssoClientId || !ssoBox || !btnWrap) return;
+        const tryRender = () => {
+          if (window.google && google.accounts && google.accounts.id) {
+            ssoBox.classList.remove('hidden');
+            div.classList.remove('hidden');
+            btnWrap.innerHTML = '';
+            google.accounts.id.initialize({
+              client_id: ssoClientId,
+              callback: async (resp) => {
+                showAuthError('');
+                try {
+                  const r = await fetch(SHEET_WEBHOOK_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'auth_sso_login', credential: resp.credential })
+                  });
+                  const data = await r.json();
+                  if (!data.ok) { showAuthError(data.error || 'Google SSO failed'); return; }
+                  const sess = { token: data.token, username: data.username, email: data.email, role: data.role, expiresAt: data.expiresAt };
+                  setAuthSession(sess);
+                  applySessionUI(sess);
+                  showToast(`Signed in via Google SSO as ${sess.username} (${sess.role})`);
+                } catch (err) {
+                  showAuthError('SSO error: ' + err.message);
+                }
+              }
+            });
+            google.accounts.id.renderButton(btnWrap, { theme: 'outline', size: 'large', width: 320 });
+          } else {
+            setTimeout(tryRender, 250);
+          }
+        };
+        tryRender();
+      }
+
+      async function bootstrapAuth() {
+        const cached = getAuthSession();
+        if (cached) {
+          applySessionUI(cached);
+          try {
+            const res = await fetch(SHEET_WEBHOOK_URL, {
+              method: 'POST',
+              body: JSON.stringify({ action: 'auth_me', token: cached.token })
+            });
+            const data = await res.json();
+            if (data.ok && data.session) {
+              const refreshed = { ...cached, username: data.session.username, email: data.session.email, role: data.session.role };
+              setAuthSession(refreshed);
+              applySessionUI(refreshed);
+              return;
+            }
+          } catch (e) {
+            return;
+          }
+          setAuthSession(null);
+        }
+
+        try {
+          const stRes = await fetch(`${SHEET_WEBHOOK_URL}?action=auth_status&t=${Date.now()}`, { cache: 'no-store' });
+          const st = await stRes.json();
+          if (st.ok && !st.hasUsers) {
+            authMode = 'setup';
+            document.getElementById('auth-title').textContent = 'Create System Admin Account';
+            document.getElementById('auth-subtitle').textContent = 'First-time setup stored in private Users database';
+            document.getElementById('auth-submit-btn').textContent = 'Create Admin & Sign In';
+            document.getElementById('auth-email-wrap').classList.remove('hidden');
+          }
+          if (st.ssoEnabled && st.googleClientId) {
+            initGoogleSSO(st.googleClientId);
+          }
+        } catch (e) {}
+        applySessionUI(null);
+      }
+
+      document.getElementById('auth-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showAuthError('');
+        const username = document.getElementById('auth-username').value.trim();
+        const password = document.getElementById('auth-password').value;
+        const email = document.getElementById('auth-email').value.trim();
+        const totpCode = document.getElementById('auth-totp').value.trim();
+
+        try {
+          if (authMode === 'setup') {
+            const salt = randomSaltHex();
+            const hash = await pbkdf2Hex(password, salt);
+            const r = await fetch(SHEET_WEBHOOK_URL, {
+              method: 'POST',
+              body: JSON.stringify({ action: 'auth_setup', username, email, passwordHash: hash, passwordSalt: salt })
+            });
+            const d = await r.json();
+            if (!d.ok) { showAuthError(d.error || 'Setup failed'); return; }
+            const sess = { token: d.token, username: d.username, email: d.email, role: d.role, expiresAt: d.expiresAt };
+            setAuthSession(sess);
+            applySessionUI(sess);
+            showToast(`Admin account "${sess.username}" created!`);
+            return;
+          }
+
+          const saltRes = await fetch(SHEET_WEBHOOK_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'auth_get_salt', username })
+          });
+          const saltData = await saltRes.json();
+          if (!saltData.ok) { showAuthError(saltData.error || 'Invalid credentials'); return; }
+
+          const hash = await pbkdf2Hex(password, saltData.salt);
+          const loginRes = await fetch(SHEET_WEBHOOK_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'auth_login', username, passwordHash: hash, totpCode })
+          });
+          const loginData = await loginRes.json();
+          if (!loginData.ok) { showAuthError(loginData.error || 'Sign in failed'); return; }
+          if (loginData.needsTotp) {
+            document.getElementById('auth-totp-wrap').classList.remove('hidden');
+            document.getElementById('auth-totp').focus();
+            showAuthError('Enter your 6-digit 2FA code to continue.');
+            return;
+          }
+          const sess = { token: loginData.token, username: loginData.username, email: loginData.email, role: loginData.role, expiresAt: loginData.expiresAt };
+          setAuthSession(sess);
+          applySessionUI(sess);
+          showToast(`Signed in as ${sess.username} (${sess.role})`);
+        } catch (err) {
+          showAuthError('Network error: ' + err.message);
+        }
+      });
+
+      document.getElementById('btn-auth-action')?.addEventListener('click', () => {
+        const sess = getAuthSession();
+        if (sess) {
+          setAuthSession(null);
+          document.getElementById('auth-totp-wrap').classList.add('hidden');
+          document.getElementById('auth-password').value = '';
+          applySessionUI(null);
+          showToast('Signed out');
+        } else {
+          applySessionUI(null);
+        }
+      });
+
+      async function loadAdminUsers() {
+        const sess = getAuthSession();
+        if (!sess || sess.role !== 'admin') return;
+        const listEl = document.getElementById('admin-users-list');
+        listEl.innerHTML = '<div class="p-4 text-xs text-slate-500">Loading users...</div>';
+        const r = await fetch(SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'admin_list_users', token: sess.token })
+        });
+        const d = await r.json();
+        if (!d.ok) {
+          listEl.innerHTML = `<div class="p-4 text-xs text-rose-600">${d.error || 'Failed to load users'}</div>`;
+          return;
+        }
+        document.getElementById('admin-google-client-id').value = d.googleClientId || '';
+        listEl.innerHTML = (d.users || []).map(u => {
+          const isSelf = u.username.toLowerCase() === sess.username.toLowerCase();
+          const nextRole = u.role === 'admin' ? 'user' : 'admin';
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 text-xs">
+              <div>
+                <span class="font-bold text-slate-900">${u.username}</span>
+                <span class="ml-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700'}">${u.role}</span>
+                ${u.email ? `<div class="text-[11px] text-slate-500">SSO: ${u.email}</div>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${!isSelf ? `<button type="button" data-action="role" data-user="${u.username}" data-next="${nextRole}" class="rounded-lg border border-slate-200 px-2 py-1 font-semibold hover:bg-slate-100">Make ${nextRole}</button>` : ''}
+                ${!isSelf ? `<button type="button" data-action="delete" data-user="${u.username}" class="rounded-lg border border-rose-200 px-2 py-1 font-semibold text-rose-700 hover:bg-rose-50">Delete</button>` : '<span class="text-[11px] text-slate-400">Current Admin</span>'}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('btn-manage-users')?.addEventListener('click', () => {
+        const m = document.getElementById('admin-users-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        loadAdminUsers();
+      });
+      document.getElementById('close-admin-users')?.addEventListener('click', () => {
+        const m = document.getElementById('admin-users-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.getElementById('admin-users-list')?.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const sess = getAuthSession();
+        if (!sess) return;
+        const act = btn.getAttribute('data-action');
+        const uname = btn.getAttribute('data-user');
+        if (act === 'role') {
+          await fetch(SHEET_WEBHOOK_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'admin_update_role', token: sess.token, username: uname, role: btn.getAttribute('data-next') })
+          });
+          loadAdminUsers();
+        } else if (act === 'delete') {
+          if (!confirm(`Delete user "${uname}"?`)) return;
+          await fetch(SHEET_WEBHOOK_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'admin_delete_user', token: sess.token, username: uname })
+          });
+          loadAdminUsers();
+        }
+      });
+
+      document.getElementById('admin-create-user-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const sess = getAuthSession();
+        if (!sess) return;
+        const username = document.getElementById('new-user-name').value.trim();
+        const email = document.getElementById('new-user-email').value.trim();
+        const pass = document.getElementById('new-user-pass').value;
+        const role = document.getElementById('new-user-role').value;
+        let passwordHash = '', passwordSalt = '';
+        if (pass) {
+          passwordSalt = randomSaltHex();
+          passwordHash = await pbkdf2Hex(pass, passwordSalt);
+        }
+        const r = await fetch(SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'admin_create_user', token: sess.token, username, email, passwordHash, passwordSalt, role })
+        });
+        const d = await r.json();
+        const msg = document.getElementById('admin-users-msg');
+        msg.textContent = d.ok ? `User "${username}" added as ${role}.` : (d.error || 'Error');
+        msg.classList.remove('hidden');
+        if (d.ok) {
+          e.target.reset();
+          loadAdminUsers();
+        }
+      });
+
+      document.getElementById('admin-sso-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const sess = getAuthSession();
+        if (!sess) return;
+        const googleClientId = document.getElementById('admin-google-client-id').value.trim();
+        const r = await fetch(SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'admin_set_sso_config', token: sess.token, googleClientId })
+        });
+        const d = await r.json();
+        const msg = document.getElementById('admin-users-msg');
+        msg.textContent = d.ok ? 'Google SSO Client ID saved to Apps Script Properties!' : (d.error || 'Failed to save');
+        msg.classList.remove('hidden');
+        if (d.ok && googleClientId) initGoogleSSO(googleClientId);
+      });
+
+      bootstrapAuth();
     })();
   </script>
 </body>
