@@ -296,6 +296,7 @@
           class="w-full min-w-0 truncate rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:px-3.5"
         >
           <option value="All">All List</option>
+          <option value="Default">Default</option>
           <option value="Other">Other</option>
         </select>
         <select
@@ -358,14 +359,7 @@
         >Forky Deals Tracker Google Sheet</a>.
         All items, categories, notes, and price changes sync directly to the Google Sheet (no local item storage).
       </p>
-      <button
-        id="btn-reset-data"
-        type="button"
-        class="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition hover:text-indigo-600"
-      >
-        <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
-        <span>Reload from Sheet</span>
-      </button>
+
     </footer>
 
     <!-- Standard Query Criteria & AI Disclaimer -->
@@ -2413,31 +2407,33 @@
     const EXCLUDED_FORM_CATEGORIES = new Set(['apparel', 'home & office', 'kids & toys', 'tech']);
 
     function getAllCategories() {
-      const set = new Set();
+      const set = new Set(['Default']);
       state.items.forEach(i => {
         if (i.status === 'Purchased') return;
         const c = (i.category || '').trim();
         if (c && !EXCLUDED_FORM_CATEGORIES.has(c.toLowerCase())) set.add(c);
       });
-      return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+      const rest = Array.from(set).filter(c => c !== 'Default').sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+      return ['Default', ...rest];
     }
 
     function syncCategoryDropdowns() {
       const cats = getAllCategories();
       const statusItems = state.items.filter(item => {
         if ((state.statusFilter === 'Current' || state.statusFilter === 'Newest') && item.status === 'Purchased') return false;
-        if (state.statusFilter !== 'All' && state.statusFilter !== 'Current' && state.statusFilter !== 'Newest' && item.status !== state.statusFilter) return false;
+        if (state.statusFilter === 'Target Met' && !isItemTargetHit(item)) return false;
+        if (state.statusFilter !== 'All' && state.statusFilter !== 'Current' && state.statusFilter !== 'Newest' && state.statusFilter !== 'Target Met' && item.status !== state.statusFilter) return false;
         return true;
       });
       const usedCats = Array.from(new Set(
-        statusItems.map(i => (i.category || '').trim()).filter(Boolean)
+        statusItems.map(i => (i.category || '').trim()).filter(c => c && c !== 'Default')
       )).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 
       const filterSel = document.getElementById('category-select');
       const prevFilter = state.categoryFilter;
-      filterSel.innerHTML = `<option value="All">All List</option>` +
+      filterSel.innerHTML = `<option value="All">All List</option><option value="Default">Default</option>` +
         usedCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      if (prevFilter !== 'All' && !usedCats.includes(prevFilter)) {
+      if (prevFilter !== 'All' && prevFilter !== 'Default' && !usedCats.includes(prevFilter)) {
         state.categoryFilter = 'All';
       }
       filterSel.value = state.categoryFilter;
@@ -3228,7 +3224,7 @@ Return ONLY a raw JSON object with these keys:
         name: parsed.name || raw,
         modelNumber: parsed.modelNumber || '',
         config: parsed.config || '',
-        category: ['Tech', 'Home & Office', 'Apparel', 'Kids & Toys', 'Other'].includes(parsed.category) ? parsed.category : 'Other',
+        category: 'Default',
         status: 'Needs Price Check',
         msrp: 0,
         bestPrice: 0,
@@ -3347,9 +3343,7 @@ Return ONLY a raw JSON object with these keys:
         document.getElementById('ai-chat-input').focus();
       });
     });
-    document.getElementById('btn-reset-data').addEventListener('click', () => {
-      syncFromGoogleSheet(true);
-    });
+
 
     function openReportModal(id) {
       const item = state.items.find(i => i.id === id);
