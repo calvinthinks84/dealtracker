@@ -1585,7 +1585,7 @@
             const whenVerdict = item.whenToBuy || (dollar > 0 ? 'Buy Now — Promo Code Active' : 'Wait — Price Drop Expected');
             const modelStr = getItemModel(item);
             const cb = getCashbackInfo(item);
-            const targetHit = item.status !== 'Purchased' && item.targetPrice != null && Number(item.targetPrice) > 0 && Number(item.bestPrice) > 0 && Number(item.bestPrice) <= Number(item.targetPrice);
+            const targetHit = item.status !== 'Purchased' && Boolean(item.notifyEmail && item.notifyEmail.trim()) && item.targetPrice != null && Number(item.targetPrice) > 0 && Number(item.bestPrice) > 0 && Number(item.bestPrice) <= Number(item.targetPrice);
             return `
               <article class="flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border ${targetHit ? 'border-emerald-400/80 ring-2 ring-emerald-500/25' : 'border-slate-200/90'} bg-white p-5 shadow-sm transition hover:border-indigo-200 hover:shadow-md">
                 <div class="flex flex-1 min-w-0 flex-col gap-3">
@@ -1705,7 +1705,7 @@
                         type="number"
                         step="0.01"
                         min="0"
-                        value="${item.targetPrice || ''}"
+                        value="${(item.targetPrice && item.notifyEmail && item.notifyEmail.trim()) ? item.targetPrice : ''}"
                         placeholder="Set target"
                         data-target-id="${item.id}"
                         class="target-input w-full rounded-lg border border-slate-200 py-1.5 pl-6 pr-2 text-right text-xs font-semibold tabular-nums text-slate-800 focus:border-indigo-500 focus:outline-none"
