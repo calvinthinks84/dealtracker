@@ -223,10 +223,11 @@
       color: #0f172a;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
+      body.auth-logged-out .auth-only { display: none !important; }
   </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
-<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900 auth-logged-out">
 
   <!-- Pull-to-Refresh Indicator (for iOS Web App & Mobile) -->
   <div id="ptr-indicator" class="flex items-center justify-center overflow-hidden bg-indigo-50 text-xs font-semibold text-indigo-700 transition-[height] duration-150" style="height: 0px;">
@@ -258,7 +259,7 @@
             href="https://docs.google.com/spreadsheets/d/1iJrE9BQsH8HxROE_mDXM0-5zPgV2Hq8RkU6PqCI_aKA/edit"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700 sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs"
+            class="auth-only inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700 sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs"
           >
             <i data-lucide="file-spreadsheet" class="h-3.5 w-3.5 shrink-0 text-emerald-600"></i>
             <span>Google Sheet</span>
@@ -266,7 +267,7 @@
           <button
             id="btn-ai-smart-add"
             type="button"
-            class="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700 sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs"
+            class="auth-only inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700 sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs"
           >
             <i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0 text-violet-600"></i>
             <span>AI Smart Add</span>
@@ -1759,7 +1760,7 @@
                       <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
                     </a>
                   </div>
-                  <div class="flex items-center gap-1">
+                  <div class="auth-only flex items-center gap-1">
                     <button
                       type="button"
                       title="${item.status === 'Purchased' ? 'Reactivate' : 'Mark Purchased'}"
@@ -1860,9 +1861,9 @@
                         <div class="inline-flex items-center gap-1">
                           <button type="button" data-detail-id="${item.id}" class="detail-btn rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200">Graph</button>
                           <a href="${escapeHtml(getDealUrl(item))}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">Open Deal</a>
-                          <button type="button" title="Sync Live Price Now" data-sync-id="${item.id}" class="sync-item-btn rounded-lg p-1.5 ${state.recalculatingId === item.id ? 'text-emerald-600 bg-emerald-50' : 'text-slate-400 hover:bg-emerald-50 hover:text-emerald-600'}"><i data-lucide="refresh-cw" class="h-4 w-4 ${state.recalculatingId === item.id ? 'animate-spin' : ''}"></i></button>
-                          <button type="button" title="Email Deal" data-email-id="${item.id}" class="email-btn rounded-lg p-1.5 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"><i data-lucide="mail" class="h-4 w-4"></i></button>
-                          <button type="button" title="Edit Item" data-edit-id="${item.id}" class="edit-btn rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="pencil" class="h-4 w-4"></i></button>
+                          <button type="button" title="Sync Live Price Now" data-sync-id="${item.id}" class="auth-only sync-item-btn rounded-lg p-1.5 ${state.recalculatingId === item.id ? 'text-emerald-600 bg-emerald-50' : 'text-slate-400 hover:bg-emerald-50 hover:text-emerald-600'}"><i data-lucide="refresh-cw" class="h-4 w-4 ${state.recalculatingId === item.id ? 'animate-spin' : ''}"></i></button>
+                          <button type="button" title="Email Deal" data-email-id="${item.id}" class="auth-only email-btn rounded-lg p-1.5 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"><i data-lucide="mail" class="h-4 w-4"></i></button>
+                          <button type="button" title="Edit Item" data-edit-id="${item.id}" class="auth-only edit-btn rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="pencil" class="h-4 w-4"></i></button>
                         </div>
                       </td>
                     </tr>
@@ -4081,6 +4082,7 @@ Instructions:
         const manageBtn = document.getElementById('btn-manage-users');
         const label = document.getElementById('auth-user-label');
         if (sess) {
+          document.body.classList.remove('auth-logged-out');
           overlay.classList.add('hidden');
           overlay.classList.remove('flex');
           if (label) label.textContent = sess.username || sess.email;
@@ -4094,6 +4096,7 @@ Instructions:
           }
           hydrateServerGeminiKey(sess.token);
         } else {
+          document.body.classList.add('auth-logged-out');
           if (label) label.textContent = 'Sign In';
           if (manageBtn) manageBtn.classList.add('hidden');
           overlay.classList.add('hidden');
