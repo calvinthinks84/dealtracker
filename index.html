@@ -1568,7 +1568,7 @@
     }
 
     function renderSmartSearchBanner() {
-      if (typeof getAuthSession === 'function' && !getAuthSession()) return '';
+      if (document.body.classList.contains('auth-logged-out') || typeof getAuthSession !== 'function' || !getAuthSession()) return '';
       const q = state.search.trim();
       if (q.length < 2) return '';
       const exactMatch = state.items.some(i => i.name.toLowerCase() === q.toLowerCase());
@@ -2419,6 +2419,7 @@
       });
       document.querySelectorAll('.smart-search-ai-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (typeof requireAuth === 'function' && !requireAuth('add new items')) return;
           const q = btn.dataset.smartAddQuery;
           openAiModal();
           document.getElementById('ai-chat-input').value = q;
@@ -2427,6 +2428,7 @@
       });
       document.querySelectorAll('.smart-search-manual-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (typeof requireAuth === 'function' && !requireAuth('add new items')) return;
           const q = btn.dataset.manualAddQuery;
           openFormModal(null);
           document.getElementById('form-name').value = q;
@@ -4255,6 +4257,9 @@ Instructions:
           if (manageBtn) manageBtn.classList.add('hidden');
           overlay.classList.add('hidden');
           overlay.classList.remove('flex');
+        }
+        if (typeof renderAll === 'function' && Array.isArray(state?.items) && state.items.length > 0) {
+          renderAll();
         }
       }
 
