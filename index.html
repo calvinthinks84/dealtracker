@@ -1436,6 +1436,60 @@
       return list;
     }
 
+    window._imgFallbackCache = window._imgFallbackCache || {};
+    async function handleCardImgError(imgEl) {
+      const step = Number(imgEl.dataset.fbStep || '0');
+      const name = imgEl.dataset.itemName || '';
+      const dealUrl = imgEl.dataset.dealUrl || '';
+      const hideToCategory = () => {
+        imgEl.style.display = 'none';
+        if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = 'flex';
+      };
+
+      if (step === 0) {
+        imgEl.dataset.fbStep = '1';
+        const match = (typeof DEFAULT_ITEMS !== 'undefined' ? DEFAULT_ITEMS : []).find(d => d.name === name && d.imageUrl && d.imageUrl !== imgEl.src);
+        if (match && match.imageUrl) {
+          imgEl.src = match.imageUrl;
+          return;
+        }
+      }
+
+      if (step <= 1) {
+        imgEl.dataset.fbStep = '2';
+        const cacheKey = name.toLowerCase();
+        if (window._imgFallbackCache[cacheKey]) {
+          imgEl.src = window._imgFallbackCache[cacheKey];
+          return;
+        }
+        try {
+          const cleanTitle = name.replace(/\([^)]*\)/g, '').replace(/["']/g, '').trim().split(/\s+/).slice(0, 4).join('_');
+          const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanTitle)}`);
+          if (r.ok) {
+            const d = await r.json();
+            if (d && d.thumbnail && d.thumbnail.source) {
+              window._imgFallbackCache[cacheKey] = d.thumbnail.source;
+              imgEl.src = d.thumbnail.source;
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (step <= 2 && dealUrl && dealUrl.startsWith('http')) {
+        imgEl.dataset.fbStep = '3';
+        try {
+          const host = new URL(dealUrl).hostname;
+          if (host) {
+            imgEl.src = `https://www.google.com/s2/favicons?sz=128&domain=${encodeURIComponent(host)}`;
+            return;
+          }
+        } catch (e) {}
+      }
+
+      hideToCategory();
+    }
+
     function getItemThumbHTML(item) {
       const n = String(item.name || '').toLowerCase();
       const matched = PRODUCT_IMAGE_MAP.find(p => n.includes(p.match));
@@ -1457,7 +1511,7 @@
 
       const fallbackBox = `<div style="${imgUrl ? 'display:none;' : ''}" class="flex h-24 w-24 sm:h-28 sm:w-28 shrink-0 items-center justify-center rounded-2xl border bg-gradient-to-br ${bg} shadow-sm"><i data-lucide="${icon}" class="h-10 w-10"></i></div>`;
       if (imgUrl) {
-        return `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.name)}" referrerpolicy="no-referrer" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';" class="h-24 w-24 sm:h-28 sm:w-28 shrink-0 rounded-2xl object-contain border border-slate-200 bg-white p-1.5 shadow-sm" />${fallbackBox}`;
+        return `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.name)}" data-item-name="${escapeHtml(item.name)}" data-deal-url="${escapeHtml(getDealUrl(item))}" referrerpolicy="no-referrer" onerror="handleCardImgError(this)" class="h-24 w-24 sm:h-28 sm:w-28 shrink-0 rounded-2xl object-contain border border-slate-200 bg-white p-1.5 shadow-sm" />${fallbackBox}`;
       }
       return fallbackBox;
     }
