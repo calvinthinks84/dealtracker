@@ -1154,6 +1154,28 @@
       return Boolean(item && item.status !== 'Purchased' && item.targetPrice != null && Number(item.targetPrice) > 0 && Number(item.bestPrice) > 0 && Number(item.bestPrice) <= Number(item.targetPrice));
     }
 
+    function getAutoMetadataTags(item) {
+      const txt = [item.name, item.config, item.category, item.modelNumber].filter(Boolean).join(' ').toLowerCase();
+      const tags = new Set();
+      if (/\b(tv|oled|qled|bravia|s90h|b6|b6e)\b/.test(txt)) { tags.add('tv'); tags.add('television'); tags.add('oled'); tags.add('4k'); tags.add('home theater'); }
+      if (/\b(monitor|ultrawide|27us500|27u631|34u620)\b/.test(txt)) { tags.add('monitor'); tags.add('display'); tags.add('desk'); tags.add('office'); }
+      if (/\b(macbook|laptop|notebook)\b/.test(txt)) { tags.add('laptop'); tags.add('computer'); tags.add('macbook'); }
+      if (/\b(mac mini|imac|desktop)\b/.test(txt)) { tags.add('desktop'); tags.add('computer'); tags.add('mac'); }
+      if (/\b(iphone|smartphone|pixel|galaxy)\b/.test(txt)) { tags.add('phone'); tags.add('smartphone'); tags.add('mobile'); }
+      if (/\b(airpods|earbuds|headphone|wh-1000)\b/.test(txt)) { tags.add('earbuds'); tags.add('headphones'); tags.add('audio'); tags.add('wireless'); }
+      if (/\b(ssd|portable drive|external|nvme|t7|sl300)\b/.test(txt)) { tags.add('ssd'); tags.add('storage'); tags.add('drive'); tags.add('external'); }
+      if (/\b(tire|dws06|pilot sport|ion evo|235\/45r18)\b/.test(txt)) { tags.add('tires'); tags.add('car'); tags.add('automotive'); tags.add('all-season'); }
+      if (/\b(hoka|new balance|1080v15|transport|shoe|sneaker)\b/.test(txt)) { tags.add('shoes'); tags.add('sneakers'); tags.add('running'); tags.add('footwear'); }
+      if (/\b(sock|bombas|apparel|shirt)\b/.test(txt)) { tags.add('socks'); tags.add('apparel'); tags.add('clothing'); }
+      if (/\b(chair|headrest|embody|herman miller|atlas)\b/.test(txt)) { tags.add('chair'); tags.add('ergonomic'); tags.add('office'); tags.add('furniture'); }
+      if (/\b(oven|air fryer|breville|toaster)\b/.test(txt)) { tags.add('kitchen'); tags.add('appliance'); tags.add('oven'); tags.add('air fryer'); }
+      if (/\b(soap|simplehuman|vacuum|wandvac)\b/.test(txt)) { tags.add('home'); tags.add('cleaning'); }
+      if (/\b(disney|disneyland|magic key|believe key)\b/.test(txt)) { tags.add('disney'); tags.add('disneyland'); tags.add('theme park'); tags.add('travel'); }
+      if (/\b(brio|train|toy)\b/.test(txt)) { tags.add('toys'); tags.add('kids'); }
+      if (/\b(apple|macbook|mac mini|airpods|iphone)\b/.test(txt)) { tags.add('apple'); }
+      return Array.from(tags).join(', ');
+    }
+
     function getFilteredItems() {
       const q = state.search.trim().toLowerCase();
       let list = state.items.filter(item => {
@@ -1162,7 +1184,7 @@
         else if (state.statusFilter !== 'All' && state.statusFilter !== 'Current' && state.statusFilter !== 'Target Met' && item.status !== state.statusFilter) return false;
         if (state.categoryFilter !== 'All' && item.category !== state.categoryFilter) return false;
         if (q) {
-          const hay = [item.name, item.config, item.retailer, item.promoCode, item.couponDetails, item.category, item.whenToBuy]
+          const hay = [item.name, item.config, item.retailer, item.promoCode, item.couponDetails, item.category, item.whenToBuy, item.tags, item.modelNumber, getAutoMetadataTags(item)]
             .filter(Boolean).join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
@@ -2603,7 +2625,8 @@
           imageUrl: cImg !== -1 && r[cImg] && r[cImg].startsWith('http') ? r[cImg].trim() : '',
           comments: cNotes !== -1 && r[cNotes] ? r[cNotes].trim() : '',
           modelNumber: cModel !== -1 && r[cModel] ? r[cModel].trim() : '',
-          notifyEmail: cNotify !== -1 && r[cNotify] ? r[cNotify].trim() : ''
+          notifyEmail: cNotify !== -1 && r[cNotify] ? r[cNotify].trim() : '',
+          tags: (hdrs.indexOf('tags') !== -1 && r[hdrs.indexOf('tags')]) ? r[hdrs.indexOf('tags')].trim() : ''
         });
       }
       return parsed;
@@ -2699,7 +2722,8 @@
                 category: (r.category === 'Tech & Apple' ? 'Tech' : r.category) || 'Other',
                 comments: r.comments || '',
                 modelNumber: r.modelNumber || '',
-                notifyEmail: r.notifyEmail || ''
+                notifyEmail: r.notifyEmail || '',
+                tags: r.tags || ''
               })).filter(i => i.name);
             }
           }
@@ -2781,6 +2805,7 @@
               comments: si.comments !== undefined && si.comments !== '' ? si.comments : (prev.comments || ''),
               modelNumber: si.modelNumber || prev.modelNumber || '',
               notifyEmail: si.notifyEmail || prev.notifyEmail || '',
+              tags: si.tags || prev.tags || '',
               priceHistory6m: updatedHist,
               offers: []
             };
@@ -3251,6 +3276,7 @@ Return ONLY a raw JSON object with these keys:
   "config": "color, capacity, size, or key specs",
   "category": "Tech" | "Home & Office" | "Apparel" | "Kids & Toys" | "Other",
   "targetPrice": number or null (only if user explicitly specified a target price),
+  "tags": "comma-separated common metadata tags so like items group in search (e.g. 'tv, oled, 4k, television' or 'shoes, running, sneakers')",
   "imageUrl": "direct https:// product image URL if explicitly known or provided, else empty string",
   "url": "direct https:// URL if user pasted one, else empty string"
 }`;
@@ -3275,6 +3301,7 @@ Return ONLY a raw JSON object with these keys:
         modelNumber: parsed.modelNumber || '',
         config: parsed.config || '',
         category: 'Default',
+        tags: parsed.tags || getAutoMetadataTags({ name: parsed.name || raw, config: parsed.config || '' }),
         status: 'Needs Price Check',
         msrp: 0,
         bestPrice: 0,
