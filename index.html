@@ -2679,6 +2679,12 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ ...payload, action })
         });
+        if (action === 'delete' && resp && resp.ok) {
+          const resJson = await resp.json().catch(() => null);
+          if (resJson && resJson.ok === false) {
+            showToast(resJson.error || 'Sheet delete failed — re-deploy Code.gs');
+          }
+        }
         if (resp.ok) {
           const resJson = await resp.json().catch(() => null);
           if (resJson && resJson.ok === false && resJson.error) {
