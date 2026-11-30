@@ -329,6 +329,7 @@
           class="w-full min-w-0 truncate rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
         >
           <option value="Current" selected>Current</option>
+          <option value="Newest">Newest</option>
           <option value="Deal Active">Deal Active</option>
           <option value="Monitoring">Monitoring</option>
           <option value="Needs Price Check">Price Check</option>
@@ -341,6 +342,7 @@
           class="w-full min-w-0 truncate rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
         >
           <option value="nameAsc" selected>Name A-Z</option>
+          <option value="newestDesc">Newest First</option>
           <option value="savingsPctDesc">Savings (%) High-Low</option>
           <option value="savingsDollarDesc">Savings ($) High-Low</option>
           <option value="priceAsc">Price Low-High</option>
@@ -1135,8 +1137,8 @@
     function getFilteredItems() {
       const q = state.search.trim().toLowerCase();
       let list = state.items.filter(item => {
-        if (state.statusFilter === 'Current' && item.status === 'Purchased') return false;
-        else if (state.statusFilter !== 'All' && state.statusFilter !== 'Current' && item.status !== state.statusFilter) return false;
+        if ((state.statusFilter === 'Current' || state.statusFilter === 'Newest') && item.status === 'Purchased') return false;
+        else if (state.statusFilter !== 'All' && state.statusFilter !== 'Current' && state.statusFilter !== 'Newest' && item.status !== state.statusFilter) return false;
         if (state.categoryFilter !== 'All' && item.category !== state.categoryFilter) return false;
         if (q) {
           const hay = [item.name, item.config, item.retailer, item.promoCode, item.couponDetails, item.category, item.whenToBuy]
@@ -1154,6 +1156,7 @@
           case 'savingsDollarDesc': return sb.dollar - sa.dollar;
           case 'priceAsc': return (Number(a.bestPrice) || 0) - (Number(b.bestPrice) || 0);
           case 'priceDesc': return (Number(b.bestPrice) || 0) - (Number(a.bestPrice) || 0);
+          case 'newestDesc': return state.items.indexOf(b) - state.items.indexOf(a);
           case 'nameAsc': return a.name.localeCompare(b.name);
           default: return 0;
         }
@@ -1206,6 +1209,7 @@
     function renderStatusPills() {
       const counts = {
         Current: state.items.filter(i => i.status !== 'Purchased').length,
+        Newest: state.items.filter(i => i.status !== 'Purchased').length,
         'Deal Active': state.items.filter(i => i.status === 'Deal Active').length,
         Monitoring: state.items.filter(i => i.status === 'Monitoring').length,
         'Needs Price Check': state.items.filter(i => i.status === 'Needs Price Check').length,
@@ -1223,6 +1227,11 @@
 
     document.getElementById('status-select')?.addEventListener('change', (e) => {
       state.statusFilter = e.target.value;
+      if (state.statusFilter === 'Newest') {
+        state.sortBy = 'newestDesc';
+        const sortEl = document.getElementById('sort-select');
+        if (sortEl) sortEl.value = 'newestDesc';
+      }
       renderAll();
     });
 
@@ -2374,8 +2383,8 @@
     function syncCategoryDropdowns() {
       const cats = getAllCategories();
       const statusItems = state.items.filter(item => {
-        if (state.statusFilter === 'Current' && item.status === 'Purchased') return false;
-        if (state.statusFilter !== 'All' && state.statusFilter !== 'Current' && item.status !== state.statusFilter) return false;
+        if ((state.statusFilter === 'Current' || state.statusFilter === 'Newest') && item.status === 'Purchased') return false;
+        if (state.statusFilter !== 'All' && state.statusFilter !== 'Current' && state.statusFilter !== 'Newest' && item.status !== state.statusFilter) return false;
         return true;
       });
       const usedCats = Array.from(new Set(
