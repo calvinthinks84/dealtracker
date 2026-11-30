@@ -2229,6 +2229,7 @@
     }
 
     function openFormModal(editId = null) {
+      if (typeof requireAuth === 'function' && !requireAuth(editId ? 'edit items' : 'submit new items')) return;
       const form = document.getElementById('item-form');
       form.reset();
       document.getElementById('form-id').value = '';
@@ -2327,6 +2328,7 @@
       });
       document.querySelectorAll('.delete-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (typeof requireAuth === 'function' && !requireAuth('remove items')) return;
           const target = state.items.find(i => i.id === btn.dataset.deleteId);
           state.items = state.items.filter(i => i.id !== btn.dataset.deleteId);
           if (state.items.length && !state.items.some(i => i.id === state.selectedAnalyticsId)) {
@@ -2342,6 +2344,7 @@
       });
       document.querySelectorAll('.toggle-purchased-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (typeof requireAuth === 'function' && !requireAuth('update item status')) return;
           const item = state.items.find(i => i.id === btn.dataset.togglePurchased);
           if (!item) return;
           if (item.status === 'Purchased') {
@@ -2360,6 +2363,7 @@
         const commitTarget = (rerender) => {
           const item = state.items.find(i => i.id === inp.dataset.targetId);
           if (!item) return;
+          if (typeof requireAuth === 'function' && !requireAuth('set up price target alerts')) { inp.value = item.targetPrice ?? ''; return; }
           const v = parseFloat(inp.value);
           item.targetPrice = Number.isNaN(v) ? null : v;
           saveState(true);
@@ -2591,7 +2595,8 @@
     async function pushItemToGoogleSheet(item, action = 'add') {
       if (!SHEET_WEBHOOK_URL) return;
       const authSess = typeof getAuthSession === 'function' ? getAuthSession() : null;
-      let payload = { ...item, token: authSess ? authSess.token : '' };
+      if (!authSess || !authSess.token) return;
+      let payload = { ...item, token: authSess.token };
       // Guard: never let a stale $0 / Needs Price Check browser edit overwrite a live-checked sheet row
       if (action === 'update' && (Number(payload.bestPrice) <= 0 || payload.status === 'Needs Price Check')) {
         try {
@@ -2641,6 +2646,7 @@
     }
 
     async function syncFromGoogleSheet(isManual = false) {
+      if (isManual && typeof requireAuth === 'function' && !requireAuth('sync with Google Sheet')) return;
       const btn = document.getElementById('btn-sync-now');
       if (btn) btn.classList.add('opacity-60');
       try {
@@ -2985,6 +2991,7 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
     }
 
     function openAiModal() {
+      if (typeof requireAuth === 'function' && !requireAuth('submit new items')) return;
       document.getElementById('ai-modal-status').classList.add('hidden');
       const savedKey = loadGeminiKey();
       if (savedKey) document.getElementById('ai-modal-key-input').value = savedKey;
@@ -3604,6 +3611,7 @@ Instructions:
     });
 
     function openEmailModal(id) {
+      if (typeof requireAuth === 'function' && !requireAuth('set up notifications')) return;
       const item = state.items.find(i => i.id === id);
       if (!item) return;
       document.getElementById('email-item-id').value = item.id;
@@ -3651,6 +3659,7 @@ Instructions:
     });
 
     function openPurchaseModal(itemId) {
+      if (typeof requireAuth === 'function' && !requireAuth('update purchase status')) return;
       const item = state.items.find(i => i.id === itemId);
       if (!item) return;
       document.getElementById('purchase-item-id').value = item.id;
@@ -3866,12 +3875,17 @@ Instructions:
   <!-- Login / Initial Setup Overlay -->
   <div id="auth-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm overflow-y-auto">
     <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-      <div class="flex items-center gap-3">
-        <img src="logo.png?v=6" alt="Forky" class="h-11 w-11 rounded-xl object-cover shadow" />
-        <div>
-          <h2 id="auth-title" class="text-lg font-bold text-slate-900">Sign in to Forky Deals</h2>
-          <p id="auth-subtitle" class="text-xs text-slate-500">Authenticated via private Users database</p>
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="logo.png?v=6" alt="Forky" class="h-11 w-11 rounded-xl object-cover shadow" />
+          <div>
+            <h2 id="auth-title" class="text-lg font-bold text-slate-900">Sign in to Forky Deals</h2>
+            <p id="auth-subtitle" class="text-xs text-slate-500">Read-only browsing is open; sign in to add, notify, or sync</p>
+          </div>
         </div>
+        <button id="close-auth-overlay" type="button" title="Continue read-only" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
       </div>
 
       <div id="sso-box" class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
@@ -4130,10 +4144,32 @@ Instructions:
           const twoFaBtn = document.getElementById('btn-enroll-2fa');
           if (twoFaBtn) twoFaBtn.classList.add('hidden');
           if (manageBtn) manageBtn.classList.add('hidden');
-          overlay.classList.remove('hidden');
-          overlay.classList.add('flex');
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
         }
       }
+
+      window.openAuthOverlay = function(reason) {
+        const overlay = document.getElementById('auth-overlay');
+        const sub = document.getElementById('auth-subtitle');
+        if (sub && reason) sub.textContent = `Sign in required to ${reason}`;
+        else if (sub) sub.textContent = 'Read-only browsing is open; sign in to add, notify, or sync';
+        showAuthError('');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      };
+
+      window.requireAuth = function(reason) {
+        if (getAuthSession()) return true;
+        openAuthOverlay(reason);
+        return false;
+      };
+
+      document.getElementById('close-auth-overlay')?.addEventListener('click', () => {
+        const overlay = document.getElementById('auth-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      });
 
       function initGoogleSSO(clientId) {
         ssoClientId = clientId || '';
@@ -4278,7 +4314,7 @@ Instructions:
           applySessionUI(null);
           showToast('Signed out');
         } else {
-          applySessionUI(null);
+          openAuthOverlay();
         }
       });
 
