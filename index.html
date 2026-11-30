@@ -4283,13 +4283,27 @@ Instructions:
           const saltData = await saltRes.json();
           if (!saltData.ok) { showAuthError(saltData.error || 'Invalid credentials'); return; }
 
+          if (saltData.totpEnrolled && !totpCode) {
+            document.getElementById('auth-totp-wrap').classList.remove('hidden');
+            document.getElementById('auth-totp').focus();
+            showAuthError('Enter your 6-digit 2FA code from your authenticator app.');
+            return;
+          }
+
           const hash = await pbkdf2Hex(password, saltData.salt);
           const loginRes = await fetch(SHEET_WEBHOOK_URL, {
             method: 'POST',
             body: JSON.stringify({ action: 'auth_login', username, passwordHash: hash, totpCode })
           });
           const loginData = await loginRes.json();
-          if (!loginData.ok) { showAuthError(loginData.error || 'Sign in failed'); return; }
+          if (!loginData.ok) {
+            if (loginData.error && loginData.error.toLowerCase().includes('2fa')) {
+              document.getElementById('auth-totp-wrap').classList.remove('hidden');
+              document.getElementById('auth-totp').focus();
+            }
+            showAuthError(loginData.error || 'Sign in failed');
+            return;
+          }
           if (loginData.needsTotp) {
             document.getElementById('auth-totp-wrap').classList.remove('hidden');
             document.getElementById('auth-totp').focus();
