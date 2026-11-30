@@ -3953,7 +3953,7 @@ Instructions:
 
       <!-- Gemini API Key Config (Server-Side) -->
       <form id="admin-gemini-form" class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-        <label for="admin-gemini-key" class="block text-xs font-semibold text-slate-700">Gemini API Key (stored securely in Apps Script Properties for logged-in users)</label>
+        <label for="admin-gemini-key" class="flex items-center justify-between text-xs font-semibold text-slate-700"><span>Gemini API Key (stored securely in Apps Script Properties)</span><span id="admin-gemini-status" class="hidden rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Saved on Server</span></label>
         <div class="flex gap-2">
           <input id="admin-gemini-key" type="password" placeholder="Paste Gemini API key"
             class="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs" />
@@ -4240,6 +4240,8 @@ Instructions:
           return;
         }
         document.getElementById('admin-google-client-id').value = d.googleClientId || '';
+        const gkSt = document.getElementById('admin-gemini-status');
+        if (gkSt) gkSt.classList.toggle('hidden', !d.hasGeminiKey);
         listEl.innerHTML = (d.users || []).map(u => {
           const isSelf = u.username.toLowerCase() === sess.username.toLowerCase();
           const nextRole = u.role === 'admin' ? 'user' : 'admin';
