@@ -2446,7 +2446,7 @@
     }
 
     function renderAll() {
-      document.getElementById('sync-timestamp').textContent = `Synced ${state.lastSyncedAt}`;
+      (() => { const _el = document.getElementById('sync-timestamp'); if (_el) _el.textContent = `Synced ${state.lastSyncedAt}`; })();
       syncCategoryDropdowns();
       const filtered = getFilteredItems();
       renderKPIs(filtered);
