@@ -373,19 +373,7 @@
     <section id="kpi-strip" class="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 xl:grid-cols-5">
       <!-- Rendered dynamically -->
     </section>
-    <footer class="flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-4 pb-8 text-xs text-slate-500 sm:flex-row">
-      <p>
-        Data synced from your
-        <a
-          href="https://docs.google.com/spreadsheets/d/1iJrE9BQsH8HxROE_mDXM0-5zPgV2Hq8RkU6PqCI_aKA/edit"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="font-medium text-indigo-600 hover:underline"
-        >Forky Deals Tracker Google Sheet</a>.
-        All items, categories, notes, and price changes sync directly to the Google Sheet (no local item storage).
-      </p>
 
-    </footer>
 
     <!-- Standard Query Criteria & AI Disclaimer -->
     <section class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-4">
@@ -4335,6 +4323,11 @@ Instructions:
                   return;
                 }
                 showAuthError('');
+                const origBtnHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-wait');
+                btn.innerHTML = '<span class="inline-flex items-center gap-2"><span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600"></span>Completing Google Sign-In...</span>';
+                if (noteEl) noteEl.textContent = 'Verifying your authorized Google account...';
                 try {
                   const r = await fetch(SHEET_WEBHOOK_URL, {
                     method: 'POST',
@@ -4348,6 +4341,11 @@ Instructions:
                   showToast(`Signed in via Google as ${sess.username} (${sess.role})`);
                 } catch (err) {
                   showAuthError('SSO error: ' + err.message);
+                } finally {
+                  btn.disabled = false;
+                  btn.classList.remove('opacity-70', 'cursor-wait');
+                  btn.innerHTML = origBtnHtml;
+                  if (noteEl) noteEl.textContent = 'Single Sign-On with your authorized Google account';
                 }
               }
             });
