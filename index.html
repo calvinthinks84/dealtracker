@@ -3028,25 +3028,29 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
 
     const _geminiModelPromiseCache = new Map();
     const _exhaustedGeminiModels = new Set();
-    function getPinnedGeminiChoice(apiKey) {
-      if (window._workingGeminiChoice && window._workingGeminiChoice.key === apiKey) return window._workingGeminiChoice;
+    function getPinnedGeminiChoice(apiKey, fastOnly = false) {
+      const slot = fastOnly ? '_workingGeminiFastChoice' : '_workingGeminiChoice';
+      const storageKey = fastOnly ? 'gemini_working_fast_model_v1' : 'gemini_working_model_v1';
+      if (window[slot] && window[slot].key === apiKey) return window[slot];
       try {
-        const raw = sessionStorage.getItem('gemini_working_model_v1');
+        const raw = sessionStorage.getItem(storageKey);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.key === apiKey) {
-            window._workingGeminiChoice = parsed;
+            window[slot] = parsed;
             return parsed;
           }
         }
       } catch (e) {}
       return null;
     }
-    function setPinnedGeminiChoice(choice) {
-      window._workingGeminiChoice = choice;
+    function setPinnedGeminiChoice(choice, fastOnly = false) {
+      const slot = fastOnly ? '_workingGeminiFastChoice' : '_workingGeminiChoice';
+      const storageKey = fastOnly ? 'gemini_working_fast_model_v1' : 'gemini_working_model_v1';
+      window[slot] = choice;
       try {
-        if (choice) sessionStorage.setItem('gemini_working_model_v1', JSON.stringify(choice));
-        else sessionStorage.removeItem('gemini_working_model_v1');
+        if (choice) sessionStorage.setItem(storageKey, JSON.stringify(choice));
+        else sessionStorage.removeItem(storageKey);
       } catch (e) {}
     }
 
@@ -3075,38 +3079,34 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
       const noSearch = Boolean(options.noSearch);
       const expectArray = Boolean(options.expectArray);
       const apiKey = String(rawKey || '').replace(/\s+/g, '');
-      const discovered = await discoverActiveGeminiModels(apiKey);
-      // Prioritize full Flash models (which support live Google Search grounding) over flash-lite
-      const preferred = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
-      const ordered = [];
-      for (const p of preferred) {
-        if (discovered.length === 0 || discovered.includes(p)) ordered.push(p);
-      }
-      for (const d of discovered) {
-        if (!ordered.includes(d)) ordered.push(d);
-      }
-      const candidateModels = ordered.slice(0, 8);
       let lastErr = '';
 
       const tryModel = async (modelId, useSearch) => {
         const exKey = `${apiKey}::${modelId}`;
         if (_exhaustedGeminiModels.has(exKey)) return null;
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const genCfg = { responseMimeType: 'application/json' };
+        if (!useSearch && /(2\.5|3\.)/.test(modelId)) {
+          genCfg.thinkingConfig = { thinkingBudget: 0 };
+        }
         const payload = useSearch
           ? { contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }
-          : { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } };
+          : { contents: [{ parts: [{ text: prompt }] }], generationConfig: genCfg };
 
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), useSearch ? 20000 : 8000) : null;
         try {
           let resp = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
+            signal: ctrl ? ctrl.signal : undefined
           });
           if (resp.status === 429) {
             const peekBody = await resp.clone().text().catch(() => '');
             if (/limit:\s*0/i.test(peekBody)) {
               _exhaustedGeminiModels.add(exKey);
-            } else if (!/exceeded your current quota/i.test(peekBody)) {
+            } else if (!noSearch && !/exceeded your current quota/i.test(peekBody)) {
               await new Promise(r => setTimeout(r, 2500));
               resp = await fetch(endpoint, {
                 method: 'POST',
@@ -3136,26 +3136,67 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
             lastErr = `Gemini API error (${resp.status}): ${errBody.slice(0, 140)}`;
           }
         } catch (e) {
-          lastErr = `Network error (${e.message || 'Load failed'}) — check internet or Safari Content Blockers.`;
+          lastErr = e.name === 'AbortError'
+            ? 'Request timed out — trying next model.'
+            : `Network error (${e.message || 'Load failed'}) — check internet or Safari Content Blockers.`;
+        } finally {
+          if (timer) clearTimeout(timer);
         }
         return null;
       };
 
-      const pinned = getPinnedGeminiChoice(apiKey);
-      if (pinned && (!requireSearch || pinned.useSearch) && (!noSearch || !pinned.useSearch)) {
-        const fastRes = await tryModel(pinned.model, pinned.useSearch);
-        if (fastRes && (!requireSearch || fastRes._groundedCount > 0)) return fastRes;
-        setPinnedGeminiChoice(null);
-      }
-
-      if (!noSearch) {
-        // Pass 1: Require live Google Search grounding first across candidate models
-        for (const m of candidateModels) {
-          const res = await tryModel(m, true);
-          if (res && res._groundedCount > 0) {
-            setPinnedGeminiChoice({ key: apiKey, model: m, useSearch: true });
+      // Fast path for noSearch (AI Smart Add metadata extraction): cheapest flash-lite first, zero extra /models call
+      if (noSearch) {
+        const fastPinned = getPinnedGeminiChoice(apiKey, true);
+        if (fastPinned) {
+          const fastRes = await tryModel(fastPinned.model, false);
+          if (fastRes) return fastRes;
+          setPinnedGeminiChoice(null, true);
+        }
+        const fastCandidates = ['gemini-2.5-flash-lite', 'gemini-2.0-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+        for (const m of fastCandidates) {
+          const res = await tryModel(m, false);
+          if (res) {
+            setPinnedGeminiChoice({ key: apiKey, model: m, useSearch: false }, true);
             return res;
           }
+        }
+        const discovered = await discoverActiveGeminiModels(apiKey);
+        for (const m of discovered.slice(0, 4)) {
+          if (fastCandidates.includes(m)) continue;
+          const res = await tryModel(m, false);
+          if (res) {
+            setPinnedGeminiChoice({ key: apiKey, model: m, useSearch: false }, true);
+            return res;
+          }
+        }
+        throw new Error(lastErr || 'No available Gemini Flash model found for this API key.');
+      }
+
+      const pinned = getPinnedGeminiChoice(apiKey, false);
+      if (pinned && (!requireSearch || pinned.useSearch)) {
+        const fastRes = await tryModel(pinned.model, pinned.useSearch);
+        if (fastRes && (!requireSearch || fastRes._groundedCount > 0)) return fastRes;
+        setPinnedGeminiChoice(null, false);
+      }
+
+      const discovered = await discoverActiveGeminiModels(apiKey);
+      const preferred = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
+      const ordered = [];
+      for (const p of preferred) {
+        if (discovered.length === 0 || discovered.includes(p)) ordered.push(p);
+      }
+      for (const d of discovered) {
+        if (!ordered.includes(d)) ordered.push(d);
+      }
+      const candidateModels = ordered.slice(0, 8);
+
+      // Pass 1: Require live Google Search grounding first across candidate models
+      for (const m of candidateModels) {
+        const res = await tryModel(m, true);
+        if (res && res._groundedCount > 0) {
+          setPinnedGeminiChoice({ key: apiKey, model: m, useSearch: true }, false);
+          return res;
         }
       }
 
@@ -3167,7 +3208,7 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
       for (const m of candidateModels) {
         const res = await tryModel(m, false);
         if (res) {
-          setPinnedGeminiChoice({ key: apiKey, model: m, useSearch: false });
+          setPinnedGeminiChoice({ key: apiKey, model: m, useSearch: false }, false);
           return res;
         }
       }
@@ -3258,8 +3299,7 @@ Return ONLY a raw JSON object with these keys:
       btn.classList.remove('opacity-60');
       document.getElementById('ai-chat-input').value = '';
       closeModal('ai-modal');
-      const verifiedNote = parsed._groundedCount ? ` (verified via ${parsed._groundedCount} live web sources)` : ' (ungrounded estimate — verify price)';
-      showToast(`Added "${newItem.name}" & synced to Google Sheet${verifiedNote}`);
+      showToast(`Added "${newItem.name}" to Default (Needs Price Check)`);
     }
 
     // Voice recognition for talking directly to AI Smart Add
