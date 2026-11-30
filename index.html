@@ -854,6 +854,35 @@
     </div>
   </div>
 
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+            <i data-lucide="trash-2" class="h-4 w-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Remove Item</h3>
+            <p class="text-[11px] text-slate-500">This will also remove it from your Google Sheet</p>
+          </div>
+        </div>
+        <button id="close-delete-confirm-modal" type="button" aria-label="Close" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="space-y-4 p-5">
+        <p class="text-xs leading-relaxed text-slate-600">
+          Are you sure you want to remove <span id="delete-confirm-name" class="font-bold text-slate-900">this item</span>?
+        </p>
+        <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+          <button id="btn-cancel-delete" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button id="btn-confirm-delete" type="button" class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-700">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 transition-all duration-200">
     <div class="flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
@@ -2335,17 +2364,7 @@
       document.querySelectorAll('.delete-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           if (typeof requireAuth === 'function' && !requireAuth('remove items')) return;
-          const target = state.items.find(i => i.id === btn.dataset.deleteId);
-          state.items = state.items.filter(i => i.id !== btn.dataset.deleteId);
-          if (state.items.length && !state.items.some(i => i.id === state.selectedAnalyticsId)) {
-            state.selectedAnalyticsId = state.items[0].id;
-          }
-          saveState(true);
-          renderAll();
-          if (target) {
-            pushItemToGoogleSheet(target, 'delete');
-            showToast(`Removed "${target.name}" & synced to Google Sheet`);
-          }
+          openDeleteConfirmModal(btn.dataset.deleteId);
         });
       });
       document.querySelectorAll('.toggle-purchased-btn').forEach(btn => {
@@ -3710,6 +3729,52 @@ Instructions:
     document.getElementById('cancel-form-modal').addEventListener('click', () => closeModal('form-modal'));
     document.getElementById('form-modal').addEventListener('click', e => {
       if (e.target.id === 'form-modal') closeModal('form-modal');
+    });
+
+    let _pendingDeleteId = null;
+
+    function openDeleteConfirmModal(id) {
+      const target = state.items.find(i => i.id === id);
+      if (!target) return;
+      _pendingDeleteId = id;
+      const nameEl = document.getElementById('delete-confirm-name');
+      if (nameEl) nameEl.textContent = target.name || 'this item';
+      const modal = document.getElementById('delete-confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('close-delete-confirm-modal')?.addEventListener('click', () => {
+      _pendingDeleteId = null;
+      closeModal('delete-confirm-modal');
+    });
+    document.getElementById('btn-cancel-delete')?.addEventListener('click', () => {
+      _pendingDeleteId = null;
+      closeModal('delete-confirm-modal');
+    });
+    document.getElementById('delete-confirm-modal')?.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'delete-confirm-modal') {
+        _pendingDeleteId = null;
+        closeModal('delete-confirm-modal');
+      }
+    });
+    document.getElementById('btn-confirm-delete')?.addEventListener('click', () => {
+      const id = _pendingDeleteId;
+      _pendingDeleteId = null;
+      closeModal('delete-confirm-modal');
+      if (!id) return;
+      const target = state.items.find(i => i.id === id);
+      state.items = state.items.filter(i => i.id !== id);
+      if (state.items.length && !state.items.some(i => i.id === state.selectedAnalyticsId)) {
+        state.selectedAnalyticsId = state.items[0].id;
+      }
+      saveState(true);
+      renderAll();
+      if (target) {
+        pushItemToGoogleSheet(target, 'delete');
+        showToast(`Removed "${target.name}" & synced to Google Sheet`);
+      }
     });
 
     function openPurchaseModal(itemId) {
