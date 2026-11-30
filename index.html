@@ -3857,7 +3857,7 @@ Instructions:
       </div>
 
       <div id="sso-box" class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
-        <div id="google-sso-btn" class="flex justify-center"></div>
+        <div class="flex justify-center"><div id="google-sso-btn" class="inline-flex overflow-hidden rounded-lg" style="color-scheme: normal;"></div></div>
         <p id="sso-status-note" class="text-xs text-slate-500">Loading Google Sign-In...</p>
       </div>
 
@@ -4112,7 +4112,7 @@ Instructions:
           type: 'standard',
           theme: isDark ? 'filled_black' : 'outline',
           size: 'large',
-          shape: 'pill',
+          shape: 'rectangular',
           text: 'signin_with',
           width: 300
         });
