@@ -250,11 +250,29 @@
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                 <span id="sync-timestamp">Synced Nov 26, 2026 · 7:41 PM</span>
               </span>
+              <button
+                id="theme-toggle-btn"
+                type="button"
+                aria-label="Toggle dark mode"
+                title="Toggle appearance"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700"
+              >
+                <i id="theme-toggle-icon" data-lucide="moon" class="h-4 w-4 shrink-0"></i>
+              </button>
+              <button
+                id="btn-auth-action"
+                type="button"
+                title="Sign In"
+                class="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700"
+              >
+                <i data-lucide="user-circle" class="h-4 w-4 shrink-0 text-indigo-600"></i>
+                <span id="auth-user-label">Sign In</span>
+              </button>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5 sm:flex sm:flex-nowrap sm:items-center sm:gap-2">
+        <div class="auth-only grid grid-cols-2 gap-1.5 sm:flex sm:flex-nowrap sm:items-center sm:gap-2">
           <a
             href="https://docs.google.com/spreadsheets/d/1iJrE9BQsH8HxROE_mDXM0-5zPgV2Hq8RkU6PqCI_aKA/edit"
             target="_blank"
@@ -271,24 +289,6 @@
           >
             <i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0 text-violet-600"></i>
             <span>AI Smart Add</span>
-          </button>
-          <button
-            id="theme-toggle-btn"
-            type="button"
-            aria-label="Toggle dark mode"
-            title="Toggle appearance"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700 sm:h-9 sm:w-9"
-          >
-            <i id="theme-toggle-icon" data-lucide="moon" class="h-4 w-4 shrink-0"></i>
-          </button>
-          <button
-            id="btn-auth-action"
-            type="button"
-            title="Account"
-            class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700 sm:px-3 sm:py-2 sm:text-xs"
-          >
-            <i data-lucide="user-circle" class="h-3.5 w-3.5 shrink-0 text-indigo-600"></i>
-            <span id="auth-user-label">Sign In</span>
           </button>
         </div>
       </div>
@@ -4126,7 +4126,9 @@ Instructions:
           document.body.classList.remove('auth-logged-out');
           overlay.classList.add('hidden');
           overlay.classList.remove('flex');
-          if (label) label.textContent = sess.username || sess.email;
+          const authBtnEl = document.getElementById('btn-auth-action');
+          if (label) { label.textContent = ''; label.classList.add('hidden'); }
+          if (authBtnEl) { authBtnEl.classList.add('w-8', 'px-0'); authBtnEl.classList.remove('px-2.5'); authBtnEl.title = `Account (${sess.username || sess.email})`; }
           const accUser = document.getElementById('account-username');
           const accRole = document.getElementById('account-role-sub');
           if (accUser) accUser.textContent = sess.username || sess.email;
@@ -4138,7 +4140,9 @@ Instructions:
           hydrateServerGeminiKey(sess.token);
         } else {
           document.body.classList.add('auth-logged-out');
-          if (label) label.textContent = 'Sign In';
+          const authBtnEl = document.getElementById('btn-auth-action');
+          if (label) { label.textContent = 'Sign In'; label.classList.remove('hidden'); }
+          if (authBtnEl) { authBtnEl.classList.remove('w-8', 'px-0'); authBtnEl.classList.add('px-2.5'); authBtnEl.title = 'Sign In'; }
           if (manageBtn) manageBtn.classList.add('hidden');
           overlay.classList.add('hidden');
           overlay.classList.remove('flex');
