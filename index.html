@@ -305,7 +305,7 @@
         >
           <option value="Current" selected>Current</option>
           <option value="Newest">Newest</option>
-          <option value="Target Hit">Target Hit</option>
+          <option value="Target Met">Target Met</option>
           <option value="Deal Active">Deal Active</option>
           <option value="Monitoring">Monitoring</option>
           <option value="Needs Price Check">Price Check</option>
@@ -1118,8 +1118,8 @@
       const q = state.search.trim().toLowerCase();
       let list = state.items.filter(item => {
         if ((state.statusFilter === 'Current' || state.statusFilter === 'Newest') && item.status === 'Purchased') return false;
-        else if (state.statusFilter === 'Target Hit' && !isItemTargetHit(item)) return false;
-        else if (state.statusFilter !== 'All' && state.statusFilter !== 'Current' && state.statusFilter !== 'Newest' && state.statusFilter !== 'Target Hit' && item.status !== state.statusFilter) return false;
+        else if (state.statusFilter === 'Target Met' && !isItemTargetHit(item)) return false;
+        else if (state.statusFilter !== 'All' && state.statusFilter !== 'Current' && state.statusFilter !== 'Newest' && state.statusFilter !== 'Target Met' && item.status !== state.statusFilter) return false;
         if (state.categoryFilter !== 'All' && item.category !== state.categoryFilter) return false;
         if (q) {
           const hay = [item.name, item.config, item.retailer, item.promoCode, item.couponDetails, item.category, item.whenToBuy]
@@ -1169,7 +1169,7 @@
         { label: 'Current Best Value', value: fmtCurrency(totalBest), sub: `${avgPct.toFixed(1)}% below MSRP`, icon: 'sparkles', tone: 'text-indigo-700', bg: 'bg-indigo-50 text-indigo-600' },
         { label: 'Total Savings ($)', value: fmtCurrency(totalSaved + totalCashback), sub: totalCashback > 0 ? `Includes ${fmtCurrency(totalCashback)} cashback` : 'Across tracked deals', icon: 'piggy-bank', tone: 'text-emerald-700', bg: 'bg-emerald-50 text-emerald-600' },
         { label: 'Max Savings Rate', value: `${maxPct.toFixed(1)}%`, sub: 'Highest item discount', icon: 'percent', tone: 'text-amber-700', bg: 'bg-amber-50 text-amber-600' },
-        { label: 'Active Deals', value: `${activeDealsCount}`, sub: `${targetHitsCount} target price hit${targetHitsCount === 1 ? '' : 's'}`, icon: 'flame', tone: 'text-rose-700', bg: 'bg-rose-50 text-rose-600' }
+        { label: 'Active Deals', value: `${activeDealsCount}`, sub: `${targetHitsCount} target price met${targetHitsCount === 1 ? '' : 's'}`, icon: 'flame', tone: 'text-rose-700', bg: 'bg-rose-50 text-rose-600' }
       ];
 
       const strip = document.getElementById('kpi-strip');
@@ -1191,7 +1191,7 @@
       const counts = {
         Current: state.items.filter(i => i.status !== 'Purchased').length,
         Newest: state.items.filter(i => i.status !== 'Purchased').length,
-        'Target Hit': state.items.filter(isItemTargetHit).length,
+        'Target Met': state.items.filter(isItemTargetHit).length,
         'Deal Active': state.items.filter(i => i.status === 'Deal Active').length,
         Monitoring: state.items.filter(i => i.status === 'Monitoring').length,
         'Needs Price Check': state.items.filter(i => i.status === 'Needs Price Check').length,
@@ -1526,7 +1526,7 @@
             <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
               <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Deal Active
             </span>
-            ${isTargetHit ? `<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20"><i data-lucide="bell-ring" class="h-3 w-3"></i> Target Hit</span>` : ''}
+            ${isTargetHit ? `<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20"><i data-lucide="bell-ring" class="h-3 w-3"></i> Target Met</span>` : ''}
           </div>
         `;
       }
