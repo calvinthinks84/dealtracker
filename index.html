@@ -4009,6 +4009,7 @@ Instructions:
           Chart.defaults.borderColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)';
         }
 
+        if (typeof window.renderThemeMatchedGoogleBtn === 'function') window.renderThemeMatchedGoogleBtn();
         if (reRenderCharts && typeof render === 'function' && typeof state !== 'undefined' && state.view === 'analytics') {
           render();
         }
@@ -4126,6 +4127,22 @@ Instructions:
         overlay.classList.remove('flex');
       });
 
+      function renderThemeMatchedGoogleBtn() {
+        const btnWrap = document.getElementById('google-sso-btn');
+        if (!btnWrap || !ssoClientId || !(window.google && google.accounts && google.accounts.id)) return;
+        const isDark = document.documentElement.classList.contains('dark');
+        btnWrap.innerHTML = '';
+        google.accounts.id.renderButton(btnWrap, {
+          type: 'standard',
+          theme: isDark ? 'filled_black' : 'outline',
+          size: 'large',
+          shape: 'pill',
+          text: 'signin_with',
+          width: 300
+        });
+      }
+      window.renderThemeMatchedGoogleBtn = renderThemeMatchedGoogleBtn;
+
       function initGoogleSSO(clientId) {
         ssoClientId = clientId || '';
         const ssoBox = document.getElementById('sso-box');
@@ -4138,9 +4155,10 @@ Instructions:
         const tryRender = () => {
           if (window.google && google.accounts && google.accounts.id) {
             if (noteEl) noteEl.textContent = 'Single Sign-On with your authorized Google account';
-            btnWrap.innerHTML = '';
             google.accounts.id.initialize({
               client_id: ssoClientId,
+              auto_select: false,
+              use_fedcm_for_button: false,
               callback: async (resp) => {
                 showAuthError('');
                 try {
@@ -4159,7 +4177,8 @@ Instructions:
                 }
               }
             });
-            google.accounts.id.renderButton(btnWrap, { theme: 'outline', size: 'large', width: 320 });
+            google.accounts.id.disableAutoSelect();
+            renderThemeMatchedGoogleBtn();
           } else {
             setTimeout(tryRender, 250);
           }
@@ -4218,6 +4237,7 @@ Instructions:
 
       document.getElementById('btn-sign-out')?.addEventListener('click', () => {
         setAuthSession(null);
+        if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
         if (typeof saveGeminiKey === 'function') saveGeminiKey('');
         document.getElementById('account-modal').classList.add('hidden');
         document.getElementById('account-modal').classList.remove('flex');
