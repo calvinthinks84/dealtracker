@@ -430,6 +430,29 @@
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
+            <label for="em-depart-time" class="block font-semibold text-slate-700">Depart Time / Window</label>
+            <input id="em-depart-time" type="text" list="em-time-presets" placeholder="e.g. Red-eye (8 PM - 12 AM) or 5:35 PM" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+          </div>
+          <div>
+            <label for="em-arrival-time" class="block font-semibold text-slate-700">Arrival Time / Window</label>
+            <input id="em-arrival-time" type="text" list="em-arrival-presets" placeholder="e.g. Before 9:00 AM+1 or Evening" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+          </div>
+          <datalist id="em-time-presets">
+            <option value="Red-eye (8:00 PM - 11:59 PM)"></option>
+            <option value="Early Morning (5:00 AM - 8:59 AM)"></option>
+            <option value="Morning (6:00 AM - 11:59 AM)"></option>
+            <option value="Afternoon (12:00 PM - 4:59 PM)"></option>
+            <option value="Evening (5:00 PM - 8:59 PM)"></option>
+          </datalist>
+          <datalist id="em-arrival-presets">
+            <option value="Morning (Before 12:00 PM)"></option>
+            <option value="Afternoon (12:00 PM - 4:59 PM)"></option>
+            <option value="Evening (5:00 PM - 9:59 PM)"></option>
+            <option value="Next Morning (+1 AM)"></option>
+          </datalist>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
             <label for="em-target" class="block font-semibold text-slate-700">Target Price ($)</label>
             <input id="em-target" type="number" step="1" placeholder="Optional" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs tabular-nums text-slate-900" />
           </div>
@@ -528,6 +551,18 @@
         localStorage.setItem(CATEGORY_OVERRIDES_KEY, JSON.stringify(map));
       } catch (e) {}
     }
+    const META_OVERRIDES_KEY = 'forky_travel_meta_v1';
+    function loadMetaOverrides() {
+      try { return JSON.parse(localStorage.getItem(META_OVERRIDES_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function saveMetaOverride(tripId, meta) {
+      try {
+        const map = loadMetaOverrides();
+        map[tripId] = { ...(map[tripId] || {}), ...meta };
+        localStorage.setItem(META_OVERRIDES_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
     function getTripCategory(t) {
       const overrides = loadCategoryOverrides();
       const raw = (t && t.category) || (t && overrides[t.id]) || '';
@@ -584,7 +619,13 @@
         const data = await res.json();
         if (data.ok && Array.isArray(data.trips)) {
           const catMap = loadCategoryOverrides();
-          state.trips = data.trips.map(t => ({ ...t, category: t.category || catMap[t.id] || getTripCategory(t) }));
+          const metaMap = loadMetaOverrides();
+          state.trips = data.trips.map(t => ({
+            ...t,
+            category: t.category || catMap[t.id] || getTripCategory(t),
+            departTime: t.departTime || (metaMap[t.id] && metaMap[t.id].departTime) || '',
+            arrivalTime: t.arrivalTime || (metaMap[t.id] && metaMap[t.id].arrivalTime) || ''
+          }));
           saveTrips();
           renderTrips();
           if (badge) badge.textContent = `Synced with Travel Tracker (${data.trips.length})`;
@@ -1070,6 +1111,10 @@ Return ONLY valid JSON:
                 </button>
               </div>
               <p class="text-xs text-slate-500">${escapeHtml(t.subtitle)} · ${escapeHtml(t.depart || 'Flexible')}${t.ret ? ' → ' + escapeHtml(t.ret) : ''}</p>
+              ${(t.departTime || t.arrivalTime) ? `<div class="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
+                ${t.departTime ? `<span class="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-medium text-slate-700">Depart Time: <strong class="text-slate-900">${escapeHtml(t.departTime)}</strong></span>` : ''}
+                ${t.arrivalTime ? `<span class="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-medium text-slate-700">Arrive Time: <strong class="text-slate-900">${escapeHtml(t.arrivalTime)}</strong></span>` : ''}
+              </div>` : ''}
 
               <!-- TL;DR Summary -->
               <div class="mt-3 rounded-xl border border-indigo-200/70 bg-indigo-50/50 p-3 text-xs">
@@ -1270,6 +1315,8 @@ Return ONLY valid JSON:
       document.getElementById('em-dest').value = t.dest || '';
       document.getElementById('em-depart').value = t.depart || '';
       document.getElementById('em-ret').value = t.ret || '';
+      document.getElementById('em-depart-time').value = t.departTime || '';
+      document.getElementById('em-arrival-time').value = t.arrivalTime || '';
       document.getElementById('em-target').value = t.targetPrice !== null && t.targetPrice !== undefined ? t.targetPrice : '';
       document.getElementById('em-url').value = t.url || '';
       document.getElementById('em-promo').value = t.promo || '';
@@ -1307,6 +1354,15 @@ Return ONLY valid JSON:
       trip.dest = document.getElementById('em-dest').value.trim().toUpperCase();
       trip.depart = document.getElementById('em-depart').value.trim();
       trip.ret = document.getElementById('em-ret').value.trim();
+      trip.departTime = document.getElementById('em-depart-time').value.trim();
+      trip.arrivalTime = document.getElementById('em-arrival-time').value.trim();
+      saveMetaOverride(trip.id, { departTime: trip.departTime, arrivalTime: trip.arrivalTime });
+      // Keep subtitle synced with updated time criteria so Travel Tracker sheet reflects it
+      const baseSub = String(trip.subtitle || '').replace(/\s*·\s*(?:Depart|Arrive):[^·]+/gi, '').trim();
+      const timeParts = [];
+      if (trip.departTime) timeParts.push('Depart: ' + trip.departTime);
+      if (trip.arrivalTime) timeParts.push('Arrive: ' + trip.arrivalTime);
+      trip.subtitle = [baseSub, ...timeParts].filter(Boolean).join(' · ');
       const targRaw = document.getElementById('em-target').value.trim();
       trip.targetPrice = targRaw !== '' ? Number(targRaw) : null;
       const urlRaw = document.getElementById('em-url').value.trim();
