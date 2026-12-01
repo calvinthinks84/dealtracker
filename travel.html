@@ -258,7 +258,7 @@
           <i data-lucide="plus" class="h-3.5 w-3.5"></i> Add Manually
         </button>
       </div>
-      <div id="trips-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+      <div id="trips-grid" class="space-y-5"></div>
     </section>
   </main>
 
@@ -781,6 +781,13 @@ Return ONLY valid JSON:
         return;
       }
 
+      const stopRank = o => {
+        const s = String(o.stops || o.note || '').toLowerCase();
+        if (s.includes('nonstop') || s.includes('direct') || s.includes('0 stop')) return 0;
+        const m = s.match(/(\d+)\s*stop/);
+        return m ? Number(m[1]) : 9;
+      };
+
       grid.innerHTML = list.map(t => {
         const sav = Math.max(0, Number(t.avg1y || 0) - Number(t.bestPrice || 0));
         const pct = t.avg1y > 0 ? Math.round((sav / t.avg1y) * 100) : 0;
@@ -788,69 +795,122 @@ Return ONLY valid JSON:
         const span = Math.max(1, Number(t.high1y || t.avg1y) - Number(t.low1y || t.bestPrice));
         const posPct = Math.min(100, Math.max(0, Math.round(((Number(t.bestPrice) - Number(t.low1y || t.bestPrice)) / span) * 100)));
         const safeUrl = sanitizeHttpUrl(t.url) || '#';
+        const pax = getTripTravelers(t);
+        const perTicket = pax > 1 && t.bestPrice > 0 ? (Number(t.bestPrice) / pax) : Number(t.bestPrice || 0);
 
-        return `<article class="card-surface flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:shadow-md">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">${escapeHtml(t.type)}</span>
-              <div class="flex items-center gap-1.5">
-                ${targetHit ? `<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">Target Met</span>` : ''}
+        const sortedOffers = (Array.isArray(t.offers) ? [...t.offers] : []).sort((a, b) => {
+          const sa = stopRank(a), sb = stopRank(b);
+          if (sa !== sb) return sa - sb;
+          return Number(a.price || 999999) - Number(b.price || 999999);
+        });
+
+        // Group offers by airline/provider with NO max limit on sub-cards
+        const airlineGroups = new Map();
+        sortedOffers.forEach(o => {
+          const airline = String(o.site || 'Other').split('(')[0].trim();
+          if (!airlineGroups.has(airline)) airlineGroups.set(airline, []);
+          airlineGroups.get(airline).push(o);
+        });
+
+        const subCardsHtml = Array.from(airlineGroups.entries()).map(([airline, opts]) => {
+          const bestOpt = opts[0];
+          const oTotal = Number(bestOpt.price || 0);
+          const oPerTkt = bestOpt.perTicket ? Number(bestOpt.perTicket) : (pax > 1 && oTotal > 0 ? (oTotal / pax) : oTotal);
+          const oUrl = sanitizeHttpUrl(bestOpt.url) || safeUrl;
+          const isNonstop = stopRank(bestOpt) === 0;
+          return `<div class="flex flex-col justify-between rounded-xl border ${isNonstop ? 'border-emerald-300 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-slate-200 bg-slate-50/70'} p-3">
+            <div>
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="truncate text-xs font-bold text-slate-900">${escapeHtml(airline)}</span>
+                <span class="shrink-0 rounded-full ${isNonstop ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'} px-2 py-0.5 text-[10px] font-bold">${escapeHtml(bestOpt.stops || 'Flight')}</span>
+              </div>
+              <div class="mt-1.5 flex items-baseline gap-1">
+                <span class="text-lg font-extrabold tabular-nums text-slate-900">${oPerTkt > 0 ? fmtTicketMoney(oPerTkt) : 'Check'}</span>
+                <span class="text-[11px] font-medium text-slate-500">/ tkt</span>
+                ${oTotal > 0 && pax > 1 ? `<span class="ml-auto text-[11px] font-semibold text-slate-600 tabular-nums">${fmtMoney(oTotal)} total</span>` : ''}
+              </div>
+              <div class="mt-1 text-[11px] font-medium text-slate-700">
+                ${bestOpt.flightNumber ? `<span class="font-bold text-indigo-700">${escapeHtml(bestOpt.flightNumber)}</span> · ` : ''}${escapeHtml(bestOpt.times || bestOpt.note || '')}
+              </div>
+            </div>
+            <div class="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2">
+              <span class="text-[10px] font-semibold text-slate-500">${opts.length} ${opts.length === 1 ? 'option' : 'options'}</span>
+              <a href="${escapeHtml(oUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-indigo-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-indigo-700">Book / View</a>
+            </div>
+          </div>`;
+        }).join('');
+
+        return `<article class="card-surface rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
+          <!-- Main Destination Card Header & Best Offer -->
+          <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">${escapeHtml(t.type)}</span>
+                ${targetHit ? `<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">Target Met</span>` : ''}
                 <span class="rounded-full ${t.status === 'Book Now' ? 'bg-emerald-600 text-white' : 'bg-indigo-50 text-indigo-700'} px-2.5 py-0.5 text-[11px] font-semibold">${escapeHtml(t.status)}</span>
+                <span class="text-[11px] text-slate-400">${escapeHtml(t.lastChecked || '')}</span>
+              </div>
+              <h3 class="mt-2 text-lg font-extrabold text-slate-900 sm:text-xl">${escapeHtml(t.title)}</h3>
+              <p class="text-xs text-slate-500">${escapeHtml(t.subtitle)} · ${escapeHtml(t.depart || 'Flexible')}${t.ret ? ' → ' + escapeHtml(t.ret) : ''}</p>
+
+              <!-- TL;DR Summary -->
+              <div class="mt-3 rounded-xl border border-indigo-200/70 bg-indigo-50/50 p-3 text-xs">
+                <div class="font-bold uppercase tracking-wide text-indigo-800 text-[10px]">TL;DR Summary</div>
+                <p class="mt-0.5 font-medium text-slate-800">
+                  Best Offer: <span class="font-bold text-indigo-700">${escapeHtml(t.bestSite)}</span> at <span class="font-bold">${fmtTicketMoney(perTicket)}/tkt</span> (${fmtMoney(t.bestPrice)} total for ${pax}).
+                  ${escapeHtml(t.whenToBook || '')}. ${sortedOffers.length} pricing options tracked across ${airlineGroups.size} airlines/sites.
+                </p>
               </div>
             </div>
 
-            <h3 class="mt-2 text-base font-bold text-slate-900">${escapeHtml(t.title)}</h3>
-            <p class="text-xs text-slate-500">${escapeHtml(t.subtitle)} · ${escapeHtml(t.depart)} → ${escapeHtml(t.ret)}</p>
-
-            <div class="mt-3 flex items-baseline justify-between gap-2">
+            <!-- Main Card Best Offer & Controls -->
+            <div class="flex shrink-0 flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 lg:w-72">
               <div>
-                ${(() => {
-                  const pax = getTripTravelers(t);
-                  const perTicket = pax > 1 && t.bestPrice > 0 ? (Number(t.bestPrice) / pax) : Number(t.bestPrice || 0);
-                  return `<div class="flex items-baseline gap-1.5">
-                    <span class="text-2xl font-extrabold tabular-nums text-slate-900">${fmtTicketMoney(perTicket)}</span>
-                    <span class="text-xs font-semibold text-slate-500">/ ticket</span>
+                <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Best Overall Offer</div>
+                <div class="mt-0.5 flex items-baseline gap-1.5">
+                  <span class="text-2xl font-extrabold tabular-nums text-slate-900">${fmtTicketMoney(perTicket)}</span>
+                  <span class="text-xs font-semibold text-slate-500">/ ticket</span>
+                  ${pct > 0 ? `<span class="ml-auto rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">-${pct}%</span>` : ''}
+                </div>
+                <div class="text-xs font-semibold text-slate-700 tabular-nums">
+                  Total (${pax} pax): <span class="text-slate-900">${fmtMoney(t.bestPrice)}</span>
+                  <span class="ml-1 text-slate-400 line-through font-normal">${fmtMoney(t.avg1y)} avg</span>
+                </div>
+                <div class="mt-2">
+                  <div class="mb-1 flex justify-between text-[10px] font-medium text-slate-500 tabular-nums">
+                    <span>1-Yr Low: ${fmtMoney(t.low1y)}</span>
+                    <span>High: ${fmtMoney(t.high1y)}</span>
                   </div>
-                  <div class="text-xs font-semibold text-slate-700 tabular-nums">
-                    Total (${pax} ${pax === 1 ? 'traveler' : 'travelers'}): <span class="text-slate-900">${fmtMoney(t.bestPrice)}</span>
-                    <span class="ml-1 text-slate-400 line-through font-normal">${fmtMoney(t.avg1y)} 1-yr avg</span>
-                  </div>`;
-                })()}
+                  <div class="relative h-1.5 w-full rounded-full bg-slate-200">
+                    <div class="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-indigo-600 shadow" style="left:${posPct}%"></div>
+                  </div>
+                </div>
               </div>
-              ${pct > 0 ? `<span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">-${pct}% (${fmtMoney(sav)})</span>` : ''}
-            </div>
-            <div class="mt-1 text-xs font-medium text-indigo-600">Best on ${escapeHtml(t.bestSite)}</div>
-
-            <div class="mt-3 rounded-xl bg-slate-50 p-2.5">
-              <div class="mb-1 flex justify-between text-[11px] font-medium text-slate-500 tabular-nums">
-                <span>1-Yr Low: ${fmtMoney(t.low1y)}</span>
-                <span>1-Yr High: ${fmtMoney(t.high1y)}</span>
+              <div class="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-2.5">
+                <button type="button" data-briefing-id="${escapeHtml(t.id)}" class="btn-open-briefing rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">Detail Briefing</button>
+                <button type="button" data-detail-id="${escapeHtml(t.id)}" class="btn-open-detail rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">1yr Graph &amp; Offer</button>
+                <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">Book</a>
+                <button type="button" data-del-id="${escapeHtml(t.id)}" title="Delete trip" class="btn-del-trip ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                  <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                </button>
               </div>
-              <div class="relative h-2 w-full rounded-full bg-slate-200">
-                <div class="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-indigo-600 shadow" style="left:${posPct}%"></div>
-              </div>
-            </div>
-
-            <div class="mt-2.5 rounded-xl border border-amber-200/70 bg-amber-50/70 p-2.5 text-xs">
-              <div class="font-bold text-amber-900">${escapeHtml(t.whenToBook)}</div>
-              <p class="mt-0.5 text-[11px] text-amber-800">${escapeHtml(t.forecast)}</p>
             </div>
           </div>
 
-          <div class="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] text-slate-500">Target $</span>
-              <input type="number" data-target-id="${escapeHtml(t.id)}" value="${t.targetPrice || ''}" placeholder="Any" class="trip-target-input w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold tabular-nums" />
+          <!-- Airline & Travel Site Sub-Cards (Unlimited, Sorted Nonstop -> Fewest Stops -> Lowest Price) -->
+          ${airlineGroups.size > 0 ? `
+          <div class="mt-4 border-t border-slate-100 pt-3.5">
+            <div class="mb-2 flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wide text-slate-600">Best Price by Airline &amp; Travel Site (${airlineGroups.size} Sub-Cards · ${sortedOffers.length} Total Options)</h4>
+              <div class="flex items-center gap-1.5 text-[11px]">
+                <span class="text-slate-500">Target $</span>
+                <input type="number" data-target-id="${escapeHtml(t.id)}" value="${t.targetPrice || ''}" placeholder="Any" class="trip-target-input w-20 rounded-lg border border-slate-200 px-2 py-0.5 text-xs font-semibold tabular-nums" />
+              </div>
             </div>
-            <div class="flex items-center gap-1">
-              <button type="button" data-briefing-id="${escapeHtml(t.id)}" class="btn-open-briefing rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">Detail Briefing</button>
-              <button type="button" data-detail-id="${escapeHtml(t.id)}" class="btn-open-detail rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">1yr Graph &amp; Offer</button>
-              <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">Book</a>
-              <button type="button" data-del-id="${escapeHtml(t.id)}" title="Delete trip" class="btn-del-trip rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
-                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
-              </button>
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              ${subCardsHtml}
             </div>
-          </div>
+          </div>` : ''}
         </article>`;
       }).join('');
 
