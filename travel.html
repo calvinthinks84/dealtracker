@@ -181,8 +181,11 @@
           <input id="filter-search" type="search" placeholder="Filter tracked trips, routes, airlines, hotels..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
         </div>
         <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-        <select id="filter-category" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
-          <option value="All">All Categories</option>
+        <select id="filter-bucket" aria-label="Filter by bucket" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+          <option value="All">All Buckets</option>
+        </select>
+        <select id="filter-category" aria-label="Filter by owner" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+          <option value="All">All Owners</option>
         </select>
         <select id="filter-type" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
           <option value="All">All Trip Types</option>
@@ -237,7 +240,7 @@
             <i data-lucide="message-square-sparkles" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500"></i>
             <input id="q-ai-prompt" type="text" placeholder="e.g. '6/17/27 red-eye flight from LAX to Buffalo for 6 people' or 'Maui 5-night resort in April'" class="w-full rounded-xl border border-indigo-200 bg-indigo-50/30 py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
           </div>
-          <input id="q-category" type="text" list="category-suggestions" placeholder="Bucket / Category (optional)" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none sm:w-48" />
+          <input id="q-category" type="text" list="category-suggestions" placeholder="Bucket (e.g. East Coast 2027)" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none sm:w-48" />
           <datalist id="category-suggestions">
             <option value="Summer 2027 East Coast"></option>
             <option value="Family Vacations"></option>
@@ -396,12 +399,19 @@
           <label for="em-subtitle" class="block font-semibold text-slate-700">Subtitle / Details</label>
           <input id="em-subtitle" type="text" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800" />
         </div>
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label for="em-category" class="block font-semibold text-slate-700">Bucket / Category</label>
-            <input id="em-category" type="text" list="em-category-list" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-900" />
-            <datalist id="em-category-list"></datalist>
+            <label for="em-category" class="block font-semibold text-slate-700">Category (Owner)</label>
+            <select id="em-category" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-900"></select>
+            <input id="em-new-category" type="text" placeholder="Enter new owner / category name" class="mt-1.5 hidden w-full rounded-xl border border-indigo-300 bg-indigo-50/40 px-3 py-2 text-xs font-semibold text-slate-900" />
           </div>
+          <div>
+            <label for="em-bucket" class="block font-semibold text-slate-700">Bucket (Trip Group)</label>
+            <select id="em-bucket" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-900"></select>
+            <input id="em-new-bucket" type="text" placeholder="Enter new bucket name" class="mt-1.5 hidden w-full rounded-xl border border-indigo-300 bg-indigo-50/40 px-3 py-2 text-xs font-semibold text-slate-900" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label for="em-type" class="block font-semibold text-slate-700">Trip Type</label>
             <select id="em-type" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-900">
@@ -630,9 +640,28 @@
       } catch (e) {}
     }
 
+    const BUCKET_OVERRIDES_KEY = 'forky_travel_buckets_v1';
+    function loadBucketOverrides() {
+      try { return JSON.parse(localStorage.getItem(BUCKET_OVERRIDES_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function saveBucketOverride(tripId, bkt) {
+      try {
+        const map = loadBucketOverrides();
+        map[tripId] = bkt;
+        localStorage.setItem(BUCKET_OVERRIDES_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
     function getTripCategory(t) {
       const overrides = loadCategoryOverrides();
       const raw = (t && t.category) || (t && overrides[t.id]) || '';
+      const clean = String(raw || '').trim();
+      // If legacy category held a trip group like "East Coast 2027", default owner to Calvin unless explicitly set
+      if (clean && !/east coast|vacation|getaway/i.test(clean)) return clean;
+      return 'Calvin';
+    }
+    function getTripBucket(t) {
+      const overrides = loadBucketOverrides();
+      const raw = (t && t.bucket) || (t && overrides[t.id]) || '';
       const clean = String(raw || '').trim();
       if (clean) return clean;
       const route = `${t?.origin || ''} ${t?.dest || ''} ${t?.title || ''}`.toUpperCase();
@@ -687,9 +716,11 @@
         if (data.ok && Array.isArray(data.trips)) {
           const catMap = loadCategoryOverrides();
           const metaMap = loadMetaOverrides();
+          const bktMap = loadBucketOverrides();
           state.trips = data.trips.map(t => ({
             ...t,
             category: t.category || catMap[t.id] || getTripCategory(t),
+            bucket: t.bucket || bktMap[t.id] || getTripBucket(t),
             departTime: t.departTime || (metaMap[t.id] && metaMap[t.id].departTime) || '',
             arrivalTime: t.arrivalTime || (metaMap[t.id] && metaMap[t.id].arrivalTime) || ''
           }));
@@ -969,10 +1000,11 @@ Return ONLY valid JSON:
         parsed = localParseTravelPrompt(raw, q);
       }
 
-      const chosenCategory = (document.getElementById('q-category')?.value || '').trim() || getTripCategory({ type: parsed.type || q.type, origin: parsed.origin || q.origin, dest: parsed.dest || q.dest, title: parsed.title });
+      const chosenBucket = (document.getElementById('q-category')?.value || '').trim() || getTripBucket({ type: parsed.type || q.type, origin: parsed.origin || q.origin, dest: parsed.dest || q.dest, title: parsed.title });
       const queuedTrip = {
         id: 'trip-' + Date.now(),
-        category: chosenCategory,
+        category: (sess && sess.username) ? (sess.username.charAt(0).toUpperCase() + sess.username.slice(1)) : 'Calvin',
+        bucket: chosenBucket,
         type: parsed.type || q.type,
         title: parsed.title || `${q.origin} → ${q.dest}`,
         subtitle: parsed.subtitle || `${q.travelers} Travelers`,
@@ -1009,11 +1041,19 @@ Return ONLY valid JSON:
     }
 
     function populateCategoryDropdown() {
+      const bSel = document.getElementById('filter-bucket');
+      if (bSel) {
+        const prevB = bSel.value || 'All';
+        const bkts = Array.from(new Set(state.trips.map(t => getTripBucket(t)).filter(Boolean))).sort();
+        bSel.innerHTML = `<option value="All">All Buckets (${bkts.length})</option>` +
+          bkts.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+        if (bkts.includes(prevB) || prevB === 'All') bSel.value = prevB;
+      }
       const sel = document.getElementById('filter-category');
       if (!sel) return;
       const prev = sel.value || 'All';
       const cats = Array.from(new Set(state.trips.map(t => getTripCategory(t)).filter(Boolean))).sort();
-      sel.innerHTML = `<option value="All">All Categories (${cats.length})</option>` +
+      sel.innerHTML = `<option value="All">All Owners (${cats.length})</option>` +
         cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       if (cats.includes(prev) || prev === 'All') sel.value = prev;
     }
@@ -1021,13 +1061,16 @@ Return ONLY valid JSON:
     function renderTrips() {
       populateCategoryDropdown();
       const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const bucketFilter = document.getElementById('filter-bucket')?.value || 'All';
       const categoryFilter = document.getElementById('filter-category')?.value || 'All';
       const typeFilter = document.getElementById('filter-type').value;
       const statusFilter = document.getElementById('filter-status').value;
       const sortBy = document.getElementById('filter-sort').value;
 
       let list = state.trips.filter(t => {
+        const tBkt = getTripBucket(t);
         const tCat = getTripCategory(t);
+        if (bucketFilter !== 'All' && tBkt !== bucketFilter) return false;
         if (categoryFilter !== 'All' && tCat !== categoryFilter) return false;
         if (typeFilter !== 'All' && t.type !== typeFilter) return false;
         const targetHit = t.targetPrice && Number(t.bestPrice) <= Number(t.targetPrice);
@@ -1035,7 +1078,7 @@ Return ONLY valid JSON:
         else if (statusFilter === 'Target Met' && !targetHit) return false;
         else if (!['All', 'Current', 'Target Met'].includes(statusFilter) && t.status !== statusFilter) return false;
         if (search) {
-          const hay = [t.title, t.subtitle, t.origin, t.dest, t.bestSite, t.whenToBook, t.promo, tCat].join(' ').toLowerCase();
+          const hay = [t.title, t.subtitle, t.origin, t.dest, t.bestSite, t.whenToBook, t.promo, tCat, tBkt].join(' ').toLowerCase();
           if (!hay.includes(search)) return false;
         }
         return true;
@@ -1097,8 +1140,10 @@ Return ONLY valid JSON:
           airlineGroups.get(airline).push(o);
         });
 
-        const allCats = Array.from(new Set([...state.trips.map(x => getTripCategory(x)), 'East Coast 2027', 'Family Vacations', 'Weekend Getaways', 'Business Travel'])).filter(Boolean).sort();
+        const allCats = Array.from(new Set([...state.trips.map(x => getTripCategory(x)), 'Calvin', 'Mabel', 'Tiffany', 'Jennifer', 'Maikhanh'])).filter(Boolean).sort();
+        const allBuckets = Array.from(new Set([...state.trips.map(x => getTripBucket(x)), 'East Coast 2027', 'Family Vacations', 'Weekend Getaways', 'Business Travel'])).filter(Boolean).sort();
         const tripCat = getTripCategory(t);
+        const tripBucket = getTripBucket(t);
 
         const subCardsHtml = Array.from(airlineGroups.entries()).map(([airline, opts], gIdx) => {
           const bestOpt = opts[0];
@@ -1167,11 +1212,12 @@ Return ONLY valid JSON:
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">${escapeHtml(t.type)}</span>
-                <span class="logged-out-only rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">${escapeHtml(tripCat)}</span>
-                <select data-cat-trip-id="${escapeHtml(t.id)}" aria-label="Trip category" class="auth-only trip-category-select rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
-                  ${allCats.map(c => `<option value="${escapeHtml(c)}" ${c === tripCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
-                  <option value="__new__">+ New Bucket / Category...</option>
-                  <option value="__rename__">✎ Rename "${escapeHtml(tripCat)}"...</option>
+                <span class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700">${escapeHtml(tripCat)}</span>
+                <span class="logged-out-only rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">${escapeHtml(tripBucket)}</span>
+                <select data-bkt-trip-id="${escapeHtml(t.id)}" aria-label="Trip bucket" class="auth-only trip-bucket-select rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
+                  ${allBuckets.map(b => `<option value="${escapeHtml(b)}" ${b === tripBucket ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}
+                  <option value="__new__">+ New Bucket...</option>
+                  <option value="__rename__">✎ Rename "${escapeHtml(tripBucket)}"...</option>
                 </select>
                 ${targetHit ? `<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">Target Met</span>` : ''}
                 <span class="rounded-full ${t.status === 'Book Now' ? 'bg-emerald-600 text-white' : 'bg-indigo-50 text-indigo-700'} px-2.5 py-0.5 text-[11px] font-semibold">${escapeHtml(t.status)}</span>
@@ -1249,7 +1295,7 @@ Return ONLY valid JSON:
             </div>
           </div>` : ''}
         </article>`;
-        return { trip: t, category: tripCat, html: cardHtml };
+        return { trip: t, category: tripBucket, html: cardHtml };
       });
 
       if (state.groupByCategory) {
@@ -1294,24 +1340,24 @@ Return ONLY valid JSON:
         });
       });
 
-      document.querySelectorAll('.trip-category-select').forEach(sel => {
+      document.querySelectorAll('.trip-bucket-select').forEach(sel => {
         sel.addEventListener('change', e => {
-          const trip = state.trips.find(x => x.id === e.target.dataset.catTripId);
+          const trip = state.trips.find(x => x.id === e.target.dataset.bktTripId);
           if (!trip) return;
-          let nextCat = e.target.value;
-          if (nextCat === '__new__') {
-            const custom = window.prompt('Enter new trip bucket / category name:');
+          let nextBkt = e.target.value;
+          if (nextBkt === '__new__') {
+            const custom = window.prompt('Enter new bucket name:');
             if (!custom || !custom.trim()) { renderTrips(); return; }
-            nextCat = custom.trim();
-          } else if (nextCat === '__rename__') {
-            const oldCat = getTripCategory(trip);
-            const renamed = window.prompt(`Rename bucket "${oldCat}" for all trips in this bucket:`, oldCat);
-            if (!renamed || !renamed.trim() || renamed.trim() === oldCat) { renderTrips(); return; }
-            renameBucket(oldCat, renamed.trim());
+            nextBkt = custom.trim();
+          } else if (nextBkt === '__rename__') {
+            const oldBkt = getTripBucket(trip);
+            const renamed = window.prompt(`Rename bucket "${oldBkt}" for all trips in this bucket:`, oldBkt);
+            if (!renamed || !renamed.trim() || renamed.trim() === oldBkt) { renderTrips(); return; }
+            renameBucket(oldBkt, renamed.trim());
             return;
           }
-          trip.category = nextCat;
-          saveCategoryOverride(trip.id, nextCat);
+          trip.bucket = nextBkt;
+          saveBucketOverride(trip.id, nextBkt);
           saveTrips();
           syncTripToSheet(trip);
           renderTrips();
@@ -1364,9 +1410,9 @@ Return ONLY valid JSON:
     function renameBucket(oldName, newName) {
       const updated = [];
       state.trips.forEach(t => {
-        if (getTripCategory(t) === oldName) {
-          t.category = newName;
-          saveCategoryOverride(t.id, newName);
+        if (getTripBucket(t) === oldName) {
+          t.bucket = newName;
+          saveBucketOverride(t.id, newName);
           updated.push(t);
         }
       });
@@ -1434,7 +1480,19 @@ Return ONLY valid JSON:
       document.getElementById('em-id').value = t.id;
       document.getElementById('em-title').value = t.title || '';
       document.getElementById('em-subtitle').value = t.subtitle || '';
-      document.getElementById('em-category').value = getTripCategory(t);
+      const catsList = Array.from(new Set([...state.trips.map(x => getTripCategory(x)), 'Calvin', 'Mabel', 'Tiffany', 'Jennifer', 'Maikhanh'])).filter(Boolean).sort();
+      const catSel = document.getElementById('em-category');
+      catSel.innerHTML = catsList.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') + '<option value="__new__">+ Add New Category...</option>';
+      catSel.value = getTripCategory(t);
+      document.getElementById('em-new-category').classList.add('hidden');
+      document.getElementById('em-new-category').value = '';
+
+      const bktList = Array.from(new Set([...state.trips.map(x => getTripBucket(x)), 'East Coast 2027', 'Family Vacations', 'Weekend Getaways', 'Business Travel'])).filter(Boolean).sort();
+      const bktSel = document.getElementById('em-bucket');
+      bktSel.innerHTML = bktList.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('') + '<option value="__new__">+ Add New Bucket...</option>';
+      bktSel.value = getTripBucket(t);
+      document.getElementById('em-new-bucket').classList.add('hidden');
+      document.getElementById('em-new-bucket').value = '';
       document.getElementById('em-type').value = t.type || 'Flight';
       document.getElementById('em-status').value = t.status || 'Monitoring';
       document.getElementById('em-origin').value = t.origin || '';
@@ -1453,9 +1511,7 @@ Return ONLY valid JSON:
       document.getElementById('em-url').value = t.url || '';
       document.getElementById('em-promo').value = t.promo || '';
 
-      const cats = Array.from(new Set([...state.trips.map(x => getTripCategory(x)), 'East Coast 2027', 'Family Vacations', 'Weekend Getaways', 'Business Travel'])).filter(Boolean).sort();
-      const dl = document.getElementById('em-category-list');
-      if (dl) dl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+
 
       const m = document.getElementById('edit-trip-modal');
       m.classList.remove('hidden');
@@ -1469,6 +1525,18 @@ Return ONLY valid JSON:
       m.classList.remove('flex');
     }
 
+    document.getElementById('em-category')?.addEventListener('change', (e) => {
+      const inp = document.getElementById('em-new-category');
+      if (!inp) return;
+      inp.classList.toggle('hidden', e.target.value !== '__new__');
+      if (e.target.value === '__new__') inp.focus();
+    });
+    document.getElementById('em-bucket')?.addEventListener('change', (e) => {
+      const inp = document.getElementById('em-new-bucket');
+      if (!inp) return;
+      inp.classList.toggle('hidden', e.target.value !== '__new__');
+      if (e.target.value === '__new__') inp.focus();
+    });
     document.getElementById('close-edit-modal').addEventListener('click', closeEditModal);
     document.getElementById('cancel-edit-modal').addEventListener('click', closeEditModal);
     document.getElementById('edit-trip-form').addEventListener('submit', async (e) => {
@@ -1476,10 +1544,19 @@ Return ONLY valid JSON:
       const id = document.getElementById('em-id').value;
       const trip = state.trips.find(x => x.id === id);
       if (!trip) return;
-      const nextCat = document.getElementById('em-category').value.trim() || 'General';
+      let nextCat = document.getElementById('em-category').value;
+      if (nextCat === '__new__') {
+        nextCat = document.getElementById('em-new-category').value.trim() || 'Calvin';
+      }
+      let nextBkt = document.getElementById('em-bucket').value;
+      if (nextBkt === '__new__') {
+        nextBkt = document.getElementById('em-new-bucket').value.trim() || 'General';
+      }
       trip.title = document.getElementById('em-title').value.trim() || trip.title;
       trip.subtitle = document.getElementById('em-subtitle').value.trim();
       trip.category = nextCat;
+      trip.bucket = nextBkt;
+      saveBucketOverride(trip.id, nextBkt);
       trip.type = document.getElementById('em-type').value;
       trip.status = document.getElementById('em-status').value;
       trip.origin = document.getElementById('em-origin').value.trim().toUpperCase();
@@ -1781,7 +1858,7 @@ Return ONLY valid JSON:
       renderTrips();
     });
 
-    ['filter-search', 'filter-category', 'filter-type', 'filter-status', 'filter-sort'].forEach(id => {
+    ['filter-search', 'filter-bucket', 'filter-category', 'filter-type', 'filter-status', 'filter-sort'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderTrips);
       document.getElementById(id).addEventListener('change', renderTrips);
     });
