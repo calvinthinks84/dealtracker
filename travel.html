@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Forky Travel Tracker</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6" />
+  <link rel="icon" type="image/png" href="apple-touch-icon.png?v=6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Forky Travel Tracker" />
+  <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
+  <script>
+    (function() {
+      try {
+        var mode = localStorage.getItem('forky_theme_mode') || 'system';
+        var isDark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.classList.add('dark');
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', isDark ? '#0b1120' : '#ffffff');
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    html.dark body { background-color: #0b1120; color: #f1f5f9; }
+    html.dark header, html.dark #desktop-top-dock, html.dark .card-surface, html.dark .modal-surface {
+      background-color: #0f172a !important;
+      border-color: #1e293b !important;
+    }
+    html.dark input, html.dark select, html.dark textarea {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+    html.dark .text-slate-900 { color: #f8fafc !important; }
+    html.dark .text-slate-700 { color: #cbd5e1 !important; }
+    html.dark .text-slate-600 { color: #94a3b8 !important; }
+    html.dark .text-slate-500 { color: #94a3b8 !important; }
+    html.dark .bg-slate-50 { background-color: #1e293b !important; }
+    html.dark .bg-slate-100 { background-color: #1e293b !important; }
+    html.dark .bg-white { background-color: #0f172a !important; }
+    html.dark .border-slate-200, html.dark .border-slate-200\/80 { border-color: #1e293b !important; }
+    @media (min-width: 768px) {
+      #desktop-top-dock {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(248, 250, 252, 0.94);
+        backdrop-filter: blur(10px);
+      }
+      html.dark #desktop-top-dock {
+        background: rgba(11, 17, 32, 0.94) !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <div id="desktop-top-dock" class="border-b border-slate-200/80 bg-white">
+    <header class="border-b border-slate-200/60 bg-white">
+      <div class="mx-auto max-w-7xl px-3 py-2.5 sm:px-6 sm:py-3 lg:px-8">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <img src="logo.png?v=6" alt="Forky Travel Tracker" class="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-xl object-cover shadow-md ring-1 ring-indigo-500/20" />
+            <div class="min-w-0">
+              <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-xl">Forky Travel Tracker</h1>
+              <p class="hidden text-[11px] text-slate-500 sm:block">1-Year Price History · Booking Predictions · Multi-Site Fare &amp; Hotel Comparison</p>
+            </div>
+          </div>
+
+          <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <a href="./index.html" class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700 sm:h-9 sm:px-3">
+              <i data-lucide="tag" class="h-3.5 w-3.5 text-indigo-600"></i>
+              <span>Deals</span>
+            </a>
+            <span class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-indigo-600 px-2.5 text-xs font-semibold text-white shadow-sm sm:h-9 sm:px-3">
+              <i data-lucide="plane" class="h-3.5 w-3.5"></i>
+              <span>Travel</span>
+            </span>
+            <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-indigo-300 sm:h-9 sm:w-9">
+              <i id="theme-toggle-icon" data-lucide="moon" class="h-4 w-4"></i>
+            </button>
+            <a href="./index.html" id="auth-pill" class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 sm:h-9">
+              <i data-lucide="user-circle" class="h-4 w-4 text-indigo-600"></i>
+              <span id="auth-user-label">Sign In</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="mx-auto max-w-7xl px-3 py-3 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative min-w-[220px] flex-1">
+          <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+          <input id="filter-search" type="search" placeholder="Filter tracked trips, routes, airports, hotels, airlines..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+        </div>
+        <select id="filter-type" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+          <option value="All">All Trip Types</option>
+          <option value="Flight">Flights</option>
+          <option value="Hotel">Hotels</option>
+          <option value="Package">Packages</option>
+          <option value="Car">Car Rental</option>
+        </select>
+        <select id="filter-status" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+          <option value="Current">Current (Active)</option>
+          <option value="Target Met">Target Met</option>
+          <option value="Book Now">Book Now</option>
+          <option value="Monitoring">Monitoring</option>
+          <option value="Booked">Booked</option>
+          <option value="All">All Statuses</option>
+        </select>
+        <select id="filter-sort" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+          <option value="savingsPct">Sort: Highest Savings %</option>
+          <option value="priceAsc">Sort: Lowest Price</option>
+          <option value="targetFirst">Sort: Target Met First</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <main class="mx-auto max-w-7xl space-y-5 px-3 py-5 sm:px-6 lg:px-8">
+    <!-- Travel Search & AI Compare Builder -->
+    <section class="card-surface rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900 sm:text-base">Search &amp; Compare Travel Across 14+ Sites</h2>
+          <p class="text-xs text-slate-500">Launch pre-filled searches or run AI price comparison with 1-year history &amp; booking prediction.</p>
+        </div>
+        <span id="last-sync-badge" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">Synced locally</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Trip Type</label>
+          <select id="q-type" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-800">
+            <option value="Flight">Flight</option>
+            <option value="Hotel">Hotel</option>
+            <option value="Package">Flight + Hotel Package</option>
+            <option value="Car">Car Rental</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Origin</label>
+          <input id="q-origin" type="text" value="LAX" placeholder="e.g. LAX or Los Angeles" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+        </div>
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Destination</label>
+          <input id="q-dest" type="text" value="HNL" placeholder="e.g. HNL, Tokyo, Maui" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+        </div>
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Depart / Check-In</label>
+          <input id="q-depart" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+        </div>
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Return / Check-Out</label>
+          <input id="q-return" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+        </div>
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Travelers &amp; Target ($)</label>
+          <div class="flex gap-1.5">
+            <input id="q-travelers" type="number" min="1" max="9" value="2" title="Travelers" class="w-16 rounded-xl border border-slate-200 px-2.5 py-2 text-xs text-slate-900" />
+            <input id="q-target" type="number" min="0" step="10" placeholder="Target $" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs text-slate-900" />
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <button id="btn-ai-compare" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-indigo-700 hover:to-violet-700">
+          <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+          <span>AI Compare &amp; Track (1-Yr History + Prediction)</span>
+        </button>
+        <button id="btn-open-top-sites" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700">
+          <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+          <span>Launch Top 5 Sites</span>
+        </button>
+        <button id="btn-add-manual" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700">
+          <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+          <span>Add Trip Manually</span>
+        </button>
+      </div>
+
+      <div id="ai-status-banner" class="mt-3 hidden rounded-xl px-3 py-2 text-xs font-medium"></div>
+
+      <!-- Direct Deep-Search Site Grid -->
+      <div class="mt-4 border-t border-slate-100 pt-3">
+        <div class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Direct Search Links (Pre-filled from your query above)</div>
+        <div id="site-links-grid" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- KPI Summary Row -->
+    <section class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="card-surface rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
+        <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Tracked Trips</div>
+        <div id="kpi-count" class="mt-1 text-2xl font-bold tabular-nums text-slate-900">0</div>
+      </div>
+      <div class="card-surface rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
+        <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Book Now Signals</div>
+        <div id="kpi-book-now" class="mt-1 text-2xl font-bold tabular-nums text-emerald-600">0</div>
+      </div>
+      <div class="card-surface rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
+        <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Target Met</div>
+        <div id="kpi-target-met" class="mt-1 text-2xl font-bold tabular-nums text-indigo-600">0</div>
+      </div>
+      <div class="card-surface rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
+        <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Est. Total Savings</div>
+        <div id="kpi-savings" class="mt-1 text-2xl font-bold tabular-nums text-emerald-600">$0</div>
+      </div>
+    </section>
+
+    <!-- Tracked Travel Cards -->
+    <section id="trips-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></section>
+  </main>
+
+  <!-- Detail Modal (1-Year Chart + Multi-Site Comparison) -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm">
+    <div class="modal-surface max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span id="dm-badge" class="inline-block rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700"></span>
+          <h3 id="dm-title" class="mt-1 text-lg font-bold text-slate-900"></h3>
+          <p id="dm-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="close-detail-modal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="rounded-xl bg-slate-50 p-3">
+          <div class="text-[11px] font-semibold text-slate-500">Best Current Price</div>
+          <div id="dm-best-price" class="mt-0.5 text-xl font-bold tabular-nums text-slate-900"></div>
+          <div id="dm-best-site" class="text-xs font-medium text-indigo-600"></div>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3">
+          <div class="text-[11px] font-semibold text-slate-500">1-Year Price Range</div>
+          <div id="dm-range" class="mt-0.5 text-sm font-bold tabular-nums text-slate-900"></div>
+          <div id="dm-avg" class="text-xs text-slate-500"></div>
+        </div>
+        <div class="rounded-xl bg-emerald-50/70 p-3">
+          <div class="text-[11px] font-semibold text-emerald-700">Booking Prediction</div>
+          <div id="dm-signal" class="mt-0.5 text-sm font-bold text-emerald-800"></div>
+          <div id="dm-forecast" class="text-[11px] text-emerald-700"></div>
+        </div>
+      </div>
+
+      <div class="mt-4 rounded-xl border border-slate-200 p-3.5">
+        <div class="mb-2 flex items-center justify-between">
+          <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">1-Year (12-Month) Price History</h4>
+          <span class="text-[11px] text-slate-500">Monthly low-to-avg trend</span>
+        </div>
+        <div class="h-48 w-full">
+          <canvas id="dm-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-700">Multi-Site Comparison</h4>
+        <div id="dm-offers" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw_yzLQVh1VKSQip9gL4dbTNxBksP_RREwhI9R5sJiXp50SonEG1PZRAqCrZnwvADTPoA/exec';
+    const AUTH_SESSION_KEY = 'forky_auth_session_v1';
+    const TRAVEL_STORAGE_KEY = 'forky_travel_tracker_v1';
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function sanitizeHttpUrl(url) {
+      const u = String(url || '').trim();
+      return /^https?:\/\//i.test(u) ? u : '';
+    }
+
+    function fmtMoney(n) {
+      const num = Number(n || 0);
+      return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+
+    function getAuthSession() {
+      try {
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
+        if (!raw) return null;
+        const s = JSON.parse(raw);
+        if (!s || !s.token || (s.expiresAt && s.expiresAt < Date.now())) return null;
+        return s;
+      } catch (e) { return null; }
+    }
+
+    const TRAVEL_SITES = [
+      { id: 'google_flights', name: 'Google Flights', cat: 'Aggregators', url: q => `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${q.origin} to ${q.dest} ${q.depart ? 'on ' + q.depart : ''} ${q.ret ? 'returning ' + q.ret : ''}`)}` },
+      { id: 'kayak', name: 'Kayak', cat: 'Aggregators', url: q => q.type === 'Hotel' ? `https://www.kayak.com/hotels/${encodeURIComponent(q.dest)}/${q.depart || ''}/${q.ret || ''}/${q.travelers}adults` : `https://www.kayak.com/flights/${encodeURIComponent(q.origin)}-${encodeURIComponent(q.dest)}/${q.depart || ''}${q.ret ? '/' + q.ret : ''}/${q.travelers}adults` },
+      { id: 'expedia', name: 'Expedia', cat: 'Aggregators', url: q => q.type === 'Hotel' ? `https://www.expedia.com/Hotel-Search?destination=${encodeURIComponent(q.dest)}&startDate=${q.depart}&endDate=${q.ret}&adults=${q.travelers}` : `https://www.expedia.com/Flights-Search?leg1=from:${encodeURIComponent(q.origin)},to:${encodeURIComponent(q.dest)},departure:${q.depart}TANYT&mode=search&trip=${q.ret ? 'roundtrip' : 'oneway'}` },
+      { id: 'hotels', name: 'Hotels.com', cat: 'Hotels', url: q => `https://www.hotels.com/Hotel-Search?destination=${encodeURIComponent(q.dest)}&startDate=${q.depart}&endDate=${q.ret}&adults=${q.travelers}` },
+      { id: 'priceline', name: 'Priceline', cat: 'Aggregators', url: q => q.type === 'Hotel' ? `https://www.priceline.com/relax/in/${encodeURIComponent(q.dest)}/from/${q.depart}/to/${q.ret}/rooms/1/adults/${q.travelers}` : `https://www.priceline.com/m/fly/search/${encodeURIComponent(q.origin)}-${encodeURIComponent(q.dest)}-${q.depart.replace(/-/g,'')}/` },
+      { id: 'booking', name: 'Booking.com', cat: 'Hotels', url: q => `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q.dest)}&checkin=${q.depart}&checkout=${q.ret}&group_adults=${q.travelers}` },
+      { id: 'costco', name: 'Costco Travel', cat: 'Clubs', url: () => `https://www.costcotravel.com/` },
+      { id: 'aaa', name: 'AAA Travel', cat: 'Clubs', url: () => `https://travel.aaa.com/` },
+      { id: 'united', name: 'United Airlines', cat: 'Airlines', url: q => `https://www.united.com/en/us/fsr/choose-flights?f=${encodeURIComponent(q.origin)}&t=${encodeURIComponent(q.dest)}&d=${q.depart}&r=${q.ret}&px=${q.travelers}` },
+      { id: 'southwest', name: 'Southwest Airlines', cat: 'Airlines', url: () => `https://www.southwest.com/air/booking/` },
+      { id: 'delta', name: 'Delta Air Lines', cat: 'Airlines', url: () => `https://www.delta.com/flight-search/book-a-flight` },
+      { id: 'alaska', name: 'Alaska Airlines', cat: 'Airlines', url: q => `https://www.alaskaair.com/planbook?O=${encodeURIComponent(q.origin)}&D=${encodeURIComponent(q.dest)}&OD=${q.depart}&RD=${q.ret}&A=${q.travelers}` },
+      { id: 'hawaiian', name: 'Hawaiian Airlines', cat: 'Airlines', url: () => `https://www.hawaiianairlines.com/book/flights` },
+      { id: 'aa', name: 'American & Major Airlines', cat: 'Airlines', url: () => `https://www.aa.com/booking/find-flights` }
+    ];
+
+    const DEFAULT_TRIPS = [
+      {
+        id: 'trip-1',
+        type: 'Flight',
+        title: 'LAX → Honolulu (HNL) Roundtrip',
+        subtitle: 'Nonstop · 2 Adults · Economy',
+        origin: 'LAX',
+        dest: 'HNL',
+        depart: '2027-02-12',
+        ret: '2027-02-19',
+        bestPrice: 318,
+        avg1y: 445,
+        low1y: 289,
+        high1y: 690,
+        bestSite: 'Hawaiian Airlines / Alaska',
+        status: 'Book Now',
+        targetPrice: 340,
+        whenToBook: 'Book Now — 28% below 1-year average',
+        forecast: 'Lowest Feb fares typically disappear 35–45 days pre-departure; expected to climb to $420–$490 in Jan.',
+        promo: 'Alaska & Hawaiian Cyber Week fare match ($318 RT); Costco Travel packages bundle 5 nights from $1,190/pp.',
+        lastChecked: '2026-11-30 7:25 PM PST · Seats Available',
+        url: 'https://www.google.com/travel/flights?q=Flights+from+LAX+to+HNL',
+        monthlyHistory1y: [465, 420, 398, 430, 485, 560, 620, 540, 410, 385, 345, 318],
+        offers: [
+          { site: 'Hawaiian Airlines', price: 318, note: 'Main Cabin · Nonstop', url: 'https://www.hawaiianairlines.com/book/flights' },
+          { site: 'Alaska Airlines', price: 318, note: 'Saver/Main · Nonstop', url: 'https://www.alaskaair.com/planbook' },
+          { site: 'Google Flights', price: 318, note: 'All major carriers compared', url: 'https://www.google.com/travel/flights?q=Flights+from+LAX+to+HNL' },
+          { site: 'Southwest Airlines', price: 339, note: '2 free checked bags incl.', url: 'https://www.southwest.com/air/booking/' },
+          { site: 'United Airlines', price: 358, note: 'Basic Economy', url: 'https://www.united.com/en/us/fsr/choose-flights' }
+        ]
+      },
+      {
+        id: 'trip-2',
+        type: 'Package',
+        title: 'Maui (OGG) 5-Night Resort + Flight',
+        subtitle: 'LAX → OGG · 2 Adults · Wailea Resort',
+        origin: 'LAX',
+        dest: 'OGG',
+        depart: '2027-04-10',
+        ret: '2027-04-15',
+        bestPrice: 2490,
+        avg1y: 3120,
+        low1y: 2350,
+        high1y: 3980,
+        bestSite: 'Costco Travel',
+        status: 'Deal Active',
+        targetPrice: 2400,
+        whenToBook: 'Monitor Sweet Spot (4–8 wks out)',
+        forecast: 'Spring break shoulder rates dip ~8–12% in mid-Jan; Costco Shop Card promo ($200–$300) offsets resort fees.',
+        promo: 'Costco Travel includes $250 Costco Shop Card + waived resort parking on select packages; AAA offers 10% hotel discount.',
+        lastChecked: '2026-11-30 7:25 PM PST · Available',
+        url: 'https://www.costcotravel.com/',
+        monthlyHistory1y: [3150, 2980, 3290, 3450, 3050, 3380, 3720, 3490, 2890, 2740, 2580, 2490],
+        offers: [
+          { site: 'Costco Travel', price: 2490, note: 'Includes $250 Costco Shop Card + transfers', url: 'https://www.costcotravel.com/' },
+          { site: 'Expedia', price: 2680, note: 'Flight + Hotel bundle savings', url: 'https://www.expedia.com/' },
+          { site: 'Booking.com', price: 2745, note: 'Genius Level 2 member rate', url: 'https://www.booking.com/' },
+          { site: 'AAA Travel', price: 2710, note: 'AAA Member hotel perk', url: 'https://travel.aaa.com/' }
+        ]
+      }
+    ];
+
+    let state = {
+      trips: [],
+      chartInstance: null
+    };
+
+    function loadTrips() {
+      try {
+        const raw = localStorage.getItem(TRAVEL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_TRIPS;
+    }
+
+    function saveTrips() {
+      try { localStorage.setItem(TRAVEL_STORAGE_KEY, JSON.stringify(state.trips)); } catch (e) {}
+    }
+
+    function getQueryParams() {
+      return {
+        type: document.getElementById('q-type').value,
+        origin: (document.getElementById('q-origin').value || 'LAX').trim().toUpperCase(),
+        dest: (document.getElementById('q-dest').value || 'HNL').trim(),
+        depart: document.getElementById('q-depart').value || '2027-02-12',
+        ret: document.getElementById('q-return').value || '2027-02-19',
+        travelers: Math.max(1, Number(document.getElementById('q-travelers').value || 2)),
+        target: Number(document.getElementById('q-target').value || 0) || null
+      };
+    }
+
+    function renderSiteLinks() {
+      const q = getQueryParams();
+      const box = document.getElementById('site-links-grid');
+      box.innerHTML = TRAVEL_SITES.map(s => {
+        const href = sanitizeHttpUrl(s.url(q)) || '#';
+        return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">
+          <span>${escapeHtml(s.name)}</span>
+          <i data-lucide="arrow-up-right" class="h-3 w-3 opacity-60"></i>
+        </a>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderTrips() {
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('filter-type').value;
+      const statusFilter = document.getElementById('filter-status').value;
+      const sortBy = document.getElementById('filter-sort').value;
+
+      let list = state.trips.filter(t => {
+        if (typeFilter !== 'All' && t.type !== typeFilter) return false;
+        const targetHit = t.targetPrice && Number(t.bestPrice) <= Number(t.targetPrice);
+        if (statusFilter === 'Current' && t.status === 'Booked') return false;
+        else if (statusFilter === 'Target Met' && !targetHit) return false;
+        else if (!['All', 'Current', 'Target Met'].includes(statusFilter) && t.status !== statusFilter) return false;
+        if (search) {
+          const hay = [t.title, t.subtitle, t.origin, t.dest, t.bestSite, t.whenToBook, t.promo].join(' ').toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sortBy === 'priceAsc') return Number(a.bestPrice) - Number(b.bestPrice);
+        if (sortBy === 'targetFirst') {
+          const ah = a.targetPrice && a.bestPrice <= a.targetPrice ? 1 : 0;
+          const bh = b.targetPrice && b.bestPrice <= b.targetPrice ? 1 : 0;
+          if (ah !== bh) return bh - ah;
+        }
+        const sa = a.avg1y > 0 ? (a.avg1y - a.bestPrice) / a.avg1y : 0;
+        const sb = b.avg1y > 0 ? (b.avg1y - b.bestPrice) / b.avg1y : 0;
+        return sb - sa;
+      });
+
+      // KPIs
+      const active = state.trips.filter(t => t.status !== 'Booked');
+      document.getElementById('kpi-count').textContent = active.length;
+      document.getElementById('kpi-book-now').textContent = active.filter(t => t.status === 'Book Now' || /book now/i.test(t.whenToBook || '')).length;
+      document.getElementById('kpi-target-met').textContent = active.filter(t => t.targetPrice && t.bestPrice <= t.targetPrice).length;
+      const totSav = active.reduce((sum, t) => sum + Math.max(0, Number(t.avg1y || 0) - Number(t.bestPrice || 0)), 0);
+      document.getElementById('kpi-savings').textContent = fmtMoney(totSav);
+
+      const grid = document.getElementById('trips-grid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No tracked trips match your filters. Use the search bar above to add a route or hotel!</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(t => {
+        const sav = Math.max(0, Number(t.avg1y || 0) - Number(t.bestPrice || 0));
+        const pct = t.avg1y > 0 ? Math.round((sav / t.avg1y) * 100) : 0;
+        const targetHit = t.targetPrice && Number(t.bestPrice) <= Number(t.targetPrice);
+        const span = Math.max(1, Number(t.high1y || t.avg1y) - Number(t.low1y || t.bestPrice));
+        const posPct = Math.min(100, Math.max(0, Math.round(((Number(t.bestPrice) - Number(t.low1y || t.bestPrice)) / span) * 100)));
+        const safeUrl = sanitizeHttpUrl(t.url) || '#';
+
+        return `<article class="card-surface flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:shadow-md">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">${escapeHtml(t.type)}</span>
+              <div class="flex items-center gap-1.5">
+                ${targetHit ? `<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">Target Met</span>` : ''}
+                <span class="rounded-full ${t.status === 'Book Now' ? 'bg-emerald-600 text-white' : 'bg-indigo-50 text-indigo-700'} px-2.5 py-0.5 text-[11px] font-semibold">${escapeHtml(t.status)}</span>
+              </div>
+            </div>
+
+            <h3 class="mt-2 text-base font-bold text-slate-900">${escapeHtml(t.title)}</h3>
+            <p class="text-xs text-slate-500">${escapeHtml(t.subtitle)} · ${escapeHtml(t.depart)} → ${escapeHtml(t.ret)}</p>
+
+            <div class="mt-3 flex items-baseline justify-between gap-2">
+              <div>
+                <span class="text-2xl font-extrabold tabular-nums text-slate-900">${fmtMoney(t.bestPrice)}</span>
+                <span class="ml-1.5 text-xs text-slate-400 line-through tabular-nums">${fmtMoney(t.avg1y)} 1-yr avg</span>
+              </div>
+              ${pct > 0 ? `<span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">-${pct}% (${fmtMoney(sav)})</span>` : ''}
+            </div>
+            <div class="mt-1 text-xs font-medium text-indigo-600">Best on ${escapeHtml(t.bestSite)}</div>
+
+            <!-- 1-Year Price Range Bar -->
+            <div class="mt-3 rounded-xl bg-slate-50 p-2.5">
+              <div class="mb-1 flex justify-between text-[11px] font-medium text-slate-500 tabular-nums">
+                <span>1-Yr Low: ${fmtMoney(t.low1y)}</span>
+                <span>1-Yr High: ${fmtMoney(t.high1y)}</span>
+              </div>
+              <div class="relative h-2 w-full rounded-full bg-slate-200">
+                <div class="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-indigo-600 shadow" style="left:${posPct}%"></div>
+              </div>
+            </div>
+
+            <!-- Prediction -->
+            <div class="mt-2.5 rounded-xl border border-amber-200/70 bg-amber-50/70 p-2.5 text-xs">
+              <div class="font-bold text-amber-900">${escapeHtml(t.whenToBook)}</div>
+              <p class="mt-0.5 text-[11px] text-amber-800">${escapeHtml(t.forecast)}</p>
+            </div>
+          </div>
+
+          <div class="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-slate-500">Target $</span>
+              <input type="number" data-target-id="${escapeHtml(t.id)}" value="${t.targetPrice || ''}" placeholder="Any" class="trip-target-input w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold tabular-nums" />
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-detail-id="${escapeHtml(t.id)}" class="btn-open-detail rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">1-Yr Chart &amp; Sites</button>
+              <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">Book</a>
+              <button type="button" data-del-id="${escapeHtml(t.id)}" title="Delete trip" class="btn-del-trip rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+
+      document.querySelectorAll('.trip-target-input').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const trip = state.trips.find(x => x.id === e.target.dataset.targetId);
+          if (trip) {
+            trip.targetPrice = Number(e.target.value || 0) || null;
+            saveTrips();
+            renderTrips();
+          }
+        });
+      });
+
+      document.querySelectorAll('.btn-open-detail').forEach(btn => {
+        btn.addEventListener('click', () => openDetailModal(btn.dataset.detailId));
+      });
+
+      document.querySelectorAll('.btn-del-trip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.trips = state.trips.filter(x => x.id !== btn.dataset.delId);
+          saveTrips();
+          renderTrips();
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openDetailModal(id) {
+      const t = state.trips.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('dm-badge').textContent = `${t.type} · ${t.status}`;
+      document.getElementById('dm-title').textContent = t.title;
+      document.getElementById('dm-subtitle').textContent = `${t.subtitle} · ${t.depart} to ${t.ret}`;
+      document.getElementById('dm-best-price').textContent = fmtMoney(t.bestPrice);
+      document.getElementById('dm-best-site').textContent = t.bestSite;
+      document.getElementById('dm-range').textContent = `${fmtMoney(t.low1y)} – ${fmtMoney(t.high1y)}`;
+      document.getElementById('dm-avg').textContent = `1-Yr Avg: ${fmtMoney(t.avg1y)}`;
+      document.getElementById('dm-signal').textContent = t.whenToBook;
+      document.getElementById('dm-forecast').textContent = t.forecast;
+
+      const offersBox = document.getElementById('dm-offers');
+      const offers = Array.isArray(t.offers) ? t.offers : [];
+      offersBox.innerHTML = offers.map(o => {
+        const href = sanitizeHttpUrl(o.url) || '#';
+        return `<div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-xs">
+          <div>
+            <div class="font-bold text-slate-900">${escapeHtml(o.site)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(o.note || '')}</div>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="text-sm font-bold tabular-nums text-slate-900">${fmtMoney(o.price)}</span>
+            <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-700 hover:bg-indigo-100">View</a>
+          </div>
+        </div>`;
+      }).join('');
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const ctx = document.getElementById('dm-chart').getContext('2d');
+      if (state.chartInstance) state.chartInstance.destroy();
+      const months = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+      const series = Array.isArray(t.monthlyHistory1y) && t.monthlyHistory1y.length === 12
+        ? t.monthlyHistory1y
+        : Array(12).fill(t.avg1y || t.bestPrice);
+      state.chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [{
+            label: 'Price ($)',
+            data: series,
+            borderColor: '#4f46e5',
+            backgroundColor: 'rgba(79, 70, 229, 0.12)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { ticks: { callback: v => '$' + v } } }
+        }
+      });
+    }
+
+    document.getElementById('close-detail-modal').addEventListener('click', () => {
+      const m = document.getElementById('detail-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+
+    async function runAiTravelCompare() {
+      const sess = getAuthSession();
+      const banner = document.getElementById('ai-status-banner');
+      if (!sess || !sess.token) {
+        banner.textContent = 'Sign in on the Deals page first to use AI Compare & Track (server-side Gemini proxy).';
+        banner.className = 'mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900';
+        banner.classList.remove('hidden');
+        return;
+      }
+
+      const q = getQueryParams();
+      const btn = document.getElementById('btn-ai-compare');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      banner.textContent = `Comparing ${q.type} prices for ${q.origin} → ${q.dest} across Google Flights, Kayak, Expedia, Hotels.com, Priceline, Booking.com, Costco Travel, AAA, United, Southwest, Delta, Alaska & Hawaiian...`;
+      banner.className = 'mt-3 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-900';
+      banner.classList.remove('hidden');
+
+      const prompt = `Compare live travel prices, 1-year (12-month) price history, and booking-window predictions for:
+Type: ${q.type}
+Origin: ${q.origin}
+Destination: ${q.dest}
+Dates: ${q.depart} to ${q.ret}
+Travelers: ${q.travelers}
+
+Check across: Google Flights, Kayak, Expedia, Hotels.com, Priceline, Booking.com, Costco Travel, AAA Travel, United Airlines, Southwest Airlines, Delta Air Lines, Alaska Airlines, Hawaiian Airlines, and other major airlines.
+
+Return ONLY valid JSON:
+{
+  "title": "short title e.g. LAX -> HNL Roundtrip",
+  "subtitle": "concise details",
+  "bestPrice": 350,
+  "avg1y": 460,
+  "low1y": 299,
+  "high1y": 680,
+  "bestSite": "Best site or airline name",
+  "status": "Book Now" or "Deal Active" or "Monitoring",
+  "whenToBook": "Book Now — ... or Wait — ...",
+  "forecast": "1-2 sentence booking prediction",
+  "promo": "Costco Travel / AAA / airline promo perks",
+  "url": "https://...",
+  "monthlyHistory1y": [12 numbers representing monthly avg prices over the past year],
+  "offers": [{"site": "Site Name", "price": 350, "note": "notes", "url": "https://..."}]
+}`;
+
+      const models = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+      let parsed = null;
+      let lastErr = '';
+
+      for (const modelId of models) {
+        try {
+          const resp = await fetch(SHEET_WEBHOOK_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'gemini_generate',
+              token: sess.token,
+              modelId,
+              payload: { contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }
+            })
+          });
+          const resJson = await resp.json();
+          if (resJson.ok && resJson.data) {
+            const text = (resJson.data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n');
+            const m = text.match(/\{[\s\S]*\}/);
+            if (m) {
+              parsed = JSON.parse(m[0]);
+              break;
+            }
+          } else {
+            lastErr = resJson.error || `HTTP ${resJson.status}`;
+          }
+        } catch (e) {
+          lastErr = e.message;
+        }
+      }
+
+      btn.disabled = false;
+      btn.classList.remove('opacity-60');
+
+      if (!parsed) {
+        banner.textContent = `Could not complete AI travel check (${lastErr || 'no model response'}). Try again in a moment.`;
+        banner.className = 'mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800';
+        return;
+      }
+
+      const newTrip = {
+        id: 'trip-' + Date.now(),
+        type: q.type,
+        title: parsed.title || `${q.origin} → ${q.dest}`,
+        subtitle: parsed.subtitle || `${q.travelers} Travelers`,
+        origin: q.origin,
+        dest: q.dest,
+        depart: q.depart,
+        ret: q.ret,
+        bestPrice: Number(parsed.bestPrice || 0),
+        avg1y: Number(parsed.avg1y || parsed.bestPrice || 0),
+        low1y: Number(parsed.low1y || parsed.bestPrice || 0),
+        high1y: Number(parsed.high1y || parsed.avg1y || 0),
+        bestSite: parsed.bestSite || 'Google Flights',
+        status: parsed.status || 'Monitoring',
+        targetPrice: q.target,
+        whenToBook: parsed.whenToBook || 'Monitor',
+        forecast: parsed.forecast || '',
+        promo: parsed.promo || '',
+        lastChecked: new Date().toLocaleString() + ' · Available',
+        url: sanitizeHttpUrl(parsed.url) || TRAVEL_SITES[0].url(q),
+        monthlyHistory1y: Array.isArray(parsed.monthlyHistory1y) && parsed.monthlyHistory1y.length === 12 ? parsed.monthlyHistory1y : Array(12).fill(Number(parsed.avg1y || parsed.bestPrice || 0)),
+        offers: Array.isArray(parsed.offers) ? parsed.offers.map(o => ({ ...o, url: sanitizeHttpUrl(o.url) || TRAVEL_SITES[0].url(q) })) : []
+      };
+
+      state.trips.unshift(newTrip);
+      saveTrips();
+      renderTrips();
+      banner.textContent = `Added "${newTrip.title}" (${fmtMoney(newTrip.bestPrice)} on ${newTrip.bestSite}) with 1-year history & booking prediction.`;
+      banner.className = 'mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800';
+    }
+
+    // Event bindings
+    ['q-type', 'q-origin', 'q-dest', 'q-depart', 'q-return', 'q-travelers'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderSiteLinks);
+      document.getElementById(id).addEventListener('change', renderSiteLinks);
+    });
+    ['filter-search', 'filter-type', 'filter-status', 'filter-sort'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderTrips);
+      document.getElementById(id).addEventListener('change', renderTrips);
+    });
+
+    document.getElementById('btn-ai-compare').addEventListener('click', runAiTravelCompare);
+    document.getElementById('btn-open-top-sites').addEventListener('click', () => {
+      const q = getQueryParams();
+      TRAVEL_SITES.slice(0, 5).forEach(s => {
+        const u = sanitizeHttpUrl(s.url(q));
+        if (u) window.open(u, '_blank', 'noopener,noreferrer');
+      });
+    });
+    document.getElementById('btn-add-manual').addEventListener('click', () => {
+      const q = getQueryParams();
+      const price = Number(prompt('Current best price ($):', '350') || 0);
+      if (!price) return;
+      state.trips.unshift({
+        id: 'trip-' + Date.now(),
+        type: q.type,
+        title: `${q.origin} → ${q.dest}`,
+        subtitle: `${q.travelers} Travelers`,
+        origin: q.origin,
+        dest: q.dest,
+        depart: q.depart,
+        ret: q.ret,
+        bestPrice: price,
+        avg1y: Math.round(price * 1.2),
+        low1y: Math.round(price * 0.9),
+        high1y: Math.round(price * 1.45),
+        bestSite: 'Manual Entry',
+        status: 'Monitoring',
+        targetPrice: q.target,
+        whenToBook: 'Monitoring Manually',
+        forecast: 'Use AI Compare & Track to populate live prediction.',
+        promo: '',
+        lastChecked: new Date().toLocaleString(),
+        url: TRAVEL_SITES[0].url(q),
+        monthlyHistory1y: Array(12).fill(Math.round(price * 1.15)),
+        offers: TRAVEL_SITES.slice(0, 4).map(s => ({ site: s.name, price, note: 'Check live rate', url: s.url(q) }))
+      });
+      saveTrips();
+      renderTrips();
+    });
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('forky_theme_mode', isDark ? 'dark' : 'light');
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    });
+
+    (function init() {
+      const sess = getAuthSession();
+      if (sess && sess.username) {
+        document.getElementById('auth-user-label').textContent = sess.username;
+      }
+      state.trips = loadTrips();
+      renderSiteLinks();
+      renderTrips();
+    })();
+  </script>
+</body>
+</html>
