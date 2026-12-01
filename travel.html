@@ -181,9 +181,6 @@
           <input id="filter-search" type="search" placeholder="Filter tracked trips, routes, airlines, hotels..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
         </div>
         <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-        <select id="filter-bucket" aria-label="Filter by bucket" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
-          <option value="All">All List</option>
-        </select>
         <select id="filter-category" aria-label="Filter by owner" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
           <option value="All">All Owners</option>
         </select>
@@ -1041,14 +1038,6 @@ Return ONLY valid JSON:
     }
 
     function populateCategoryDropdown() {
-      const bSel = document.getElementById('filter-bucket');
-      if (bSel) {
-        const prevB = bSel.value || 'All';
-        const bkts = Array.from(new Set(state.trips.map(t => getTripBucket(t)).filter(Boolean))).sort();
-        bSel.innerHTML = `<option value="All">All List (${bkts.length})</option>` +
-          bkts.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
-        if (bkts.includes(prevB) || prevB === 'All') bSel.value = prevB;
-      }
       const sel = document.getElementById('filter-category');
       if (!sel) return;
       const prev = sel.value || 'All';
@@ -1061,7 +1050,6 @@ Return ONLY valid JSON:
     function renderTrips() {
       populateCategoryDropdown();
       const search = document.getElementById('filter-search').value.trim().toLowerCase();
-      const bucketFilter = document.getElementById('filter-bucket')?.value || 'All';
       const categoryFilter = document.getElementById('filter-category')?.value || 'All';
       const typeFilter = document.getElementById('filter-type').value;
       const statusFilter = document.getElementById('filter-status').value;
@@ -1070,7 +1058,6 @@ Return ONLY valid JSON:
       let list = state.trips.filter(t => {
         const tBkt = getTripBucket(t);
         const tCat = getTripCategory(t);
-        if (bucketFilter !== 'All' && tBkt !== bucketFilter) return false;
         if (categoryFilter !== 'All' && tCat !== categoryFilter) return false;
         if (typeFilter !== 'All' && t.type !== typeFilter) return false;
         const targetHit = t.targetPrice && Number(t.bestPrice) <= Number(t.targetPrice);
@@ -1857,7 +1844,7 @@ Return ONLY valid JSON:
       renderTrips();
     });
 
-    ['filter-search', 'filter-bucket', 'filter-category', 'filter-type', 'filter-status', 'filter-sort'].forEach(id => {
+    ['filter-search', 'filter-category', 'filter-type', 'filter-status', 'filter-sort'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderTrips);
       document.getElementById(id).addEventListener('change', renderTrips);
     });
