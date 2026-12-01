@@ -2712,7 +2712,6 @@
     }
 
     async function syncFromGoogleSheet(isManual = false) {
-      if (isManual && typeof requireAuth === 'function' && !requireAuth('sync with Google Sheet')) return;
       const btn = document.getElementById('btn-sync-now');
       if (btn) btn.classList.add('opacity-60');
       try {
