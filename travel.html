@@ -134,6 +134,13 @@
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900 auth-logged-out">
+  <!-- Pull-to-Refresh Indicator (for iOS Web App & Mobile) -->
+  <div id="ptr-indicator" class="flex items-center justify-center overflow-hidden bg-indigo-50 text-xs font-semibold text-indigo-700 transition-[height] duration-150" style="height: 0px;">
+    <div class="flex items-center gap-2 py-2">
+      <i id="ptr-icon" data-lucide="arrow-down" class="h-4 w-4 transition-transform duration-150"></i>
+      <span id="ptr-text">Pull down to sync</span>
+    </div>
+  </div>
   <div id="desktop-top-dock" class="border-b border-slate-200/80 bg-white">
     <header class="border-b border-slate-200/60 bg-white">
       <div class="mx-auto max-w-7xl px-3 py-2.5 sm:px-6 sm:py-3 lg:px-8">
@@ -147,20 +154,15 @@
           </div>
 
           <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <a href="./index.html" class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700 sm:h-9 sm:px-3">
-              <i data-lucide="tag" class="h-3.5 w-3.5 text-indigo-600"></i>
-              <span>Deals</span>
+            <a href="./index.html" title="Deals Tracker" aria-label="Deals Tracker" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700 sm:h-9 sm:w-9">
+              <i data-lucide="tag" class="h-4 w-4 shrink-0 text-indigo-600"></i>
             </a>
-            <span class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-indigo-600 px-2.5 text-xs font-semibold text-white shadow-sm sm:h-9 sm:px-3">
-              <i data-lucide="plane" class="h-3.5 w-3.5"></i>
-              <span>Travel</span>
-            </span>
-            <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-indigo-300 sm:h-9 sm:w-9">
-              <i id="theme-toggle-icon" data-lucide="moon" class="h-4 w-4"></i>
+            <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" title="Toggle appearance" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-indigo-300 sm:h-9 sm:w-9">
+              <i id="theme-toggle-icon" data-lucide="moon" class="h-4 w-4 shrink-0"></i>
             </button>
-            <button id="btn-auth-action" type="button" title="Account" aria-label="Account" class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 sm:h-9">
+            <button id="btn-auth-action" type="button" title="Account" aria-label="Account" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-indigo-300 sm:h-9 sm:w-9">
               <i data-lucide="user-circle" class="h-4 w-4 shrink-0 text-indigo-600"></i>
-              <span id="auth-user-label">Sign In</span>
+              <span id="auth-user-label" class="hidden">Sign In</span>
             </button>
           </div>
         </div>
@@ -1961,6 +1963,65 @@ Return ONLY valid JSON:
         }, { passive: true });
         topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
       }
+      // Pull-to-Refresh for iOS Home Screen Web App & Mobile
+      (function initPullToRefresh() {
+        let startY = 0;
+        let pulling = false;
+        let currentPull = 0;
+        const ptr = document.getElementById('ptr-indicator');
+        const ptrText = document.getElementById('ptr-text');
+        const ptrIcon = document.getElementById('ptr-icon');
+        if (!ptr || !ptrText || !ptrIcon) return;
+        const THRESHOLD = 60;
+        function isAnyModalOpen() {
+          return ['briefing-modal', 'detail-modal', 'edit-trip-modal', 'auth-overlay', 'account-modal'].some(id => {
+            const el = document.getElementById(id);
+            return el && !el.classList.contains('hidden');
+          });
+        }
+        document.addEventListener('touchstart', e => {
+          if (window.scrollY <= 0 && !isAnyModalOpen() && e.touches.length === 1) {
+            startY = e.touches[0].clientY;
+            pulling = true;
+            currentPull = 0;
+            ptr.style.transition = 'none';
+          }
+        }, { passive: true });
+        document.addEventListener('touchmove', e => {
+          if (!pulling || e.touches.length !== 1) return;
+          const dy = e.touches[0].clientY - startY;
+          if (dy > 8 && window.scrollY <= 0) {
+            currentPull = Math.min(76, (dy - 8) * 0.55);
+            ptr.style.height = currentPull + 'px';
+            if (currentPull >= THRESHOLD) {
+              ptrText.textContent = 'Release to sync with Travel Tracker';
+              ptrIcon.style.transform = 'rotate(180deg)';
+            } else {
+              ptrText.textContent = 'Pull down to sync';
+              ptrIcon.style.transform = 'rotate(0deg)';
+            }
+          } else if (dy <= 0) {
+            currentPull = 0;
+            ptr.style.height = '0px';
+          }
+        }, { passive: true });
+        document.addEventListener('touchend', async () => {
+          if (!pulling) return;
+          pulling = false;
+          ptr.style.transition = 'height 180ms ease';
+          if (currentPull >= THRESHOLD) {
+            ptr.style.height = '44px';
+            ptrText.textContent = 'Syncing with Travel Tracker...';
+            ptrIcon.classList.add('animate-spin');
+            await syncTravelFromSheet();
+            ptrIcon.classList.remove('animate-spin');
+          }
+          ptr.style.height = '0px';
+          ptrIcon.style.transform = 'rotate(0deg)';
+          currentPull = 0;
+        });
+      })();
+
       renderSiteLinks();
       renderTrips();
       syncTravelFromSheet();
