@@ -362,6 +362,94 @@
     </div>
   </div>
 
+  <!-- Edit Trip Modal (Login Users Only) -->
+  <div id="edit-trip-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm">
+    <div class="modal-surface max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">Edit Tracked Trip</span>
+          <h3 id="em-heading" class="mt-1 text-base font-bold text-slate-900">Edit Trip Details</h3>
+        </div>
+        <button id="close-edit-modal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <form id="edit-trip-form" class="mt-4 space-y-3 text-xs">
+        <input type="hidden" id="em-id" />
+        <div>
+          <label for="em-title" class="block font-semibold text-slate-700">Trip Title</label>
+          <input id="em-title" type="text" required class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-900" />
+        </div>
+        <div>
+          <label for="em-subtitle" class="block font-semibold text-slate-700">Subtitle / Details</label>
+          <input id="em-subtitle" type="text" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800" />
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <label for="em-category" class="block font-semibold text-slate-700">Bucket / Category</label>
+            <input id="em-category" type="text" list="em-category-list" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-900" />
+            <datalist id="em-category-list"></datalist>
+          </div>
+          <div>
+            <label for="em-type" class="block font-semibold text-slate-700">Trip Type</label>
+            <select id="em-type" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-900">
+              <option value="Flight">Flight</option>
+              <option value="Hotel">Hotel</option>
+              <option value="Package">Package</option>
+              <option value="Car">Car Rental</option>
+            </select>
+          </div>
+          <div>
+            <label for="em-status" class="block font-semibold text-slate-700">Status</label>
+            <select id="em-status" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-900">
+              <option value="Deal Active">Deal Active</option>
+              <option value="Book Now">Book Now</option>
+              <option value="Monitoring">Monitoring</option>
+              <option value="Needs Price Check">Needs Price Check</option>
+              <option value="Booked">Booked</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div>
+            <label for="em-origin" class="block font-semibold text-slate-700">Origin</label>
+            <input id="em-origin" type="text" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs uppercase text-slate-900" />
+          </div>
+          <div>
+            <label for="em-dest" class="block font-semibold text-slate-700">Destination</label>
+            <input id="em-dest" type="text" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs uppercase text-slate-900" />
+          </div>
+          <div>
+            <label for="em-depart" class="block font-semibold text-slate-700">Depart</label>
+            <input id="em-depart" type="text" placeholder="YYYY-MM-DD" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+          </div>
+          <div>
+            <label for="em-ret" class="block font-semibold text-slate-700">Return</label>
+            <input id="em-ret" type="text" placeholder="YYYY-MM-DD" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label for="em-target" class="block font-semibold text-slate-700">Target Price ($)</label>
+            <input id="em-target" type="number" step="1" placeholder="Optional" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs tabular-nums text-slate-900" />
+          </div>
+          <div>
+            <label for="em-url" class="block font-semibold text-slate-700">Booking URL</label>
+            <input id="em-url" type="url" placeholder="https://..." class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+          </div>
+        </div>
+        <div>
+          <label for="em-promo" class="block font-semibold text-slate-700">Promo / Bag &amp; Fare Notes</label>
+          <textarea id="em-promo" rows="2" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+          <button id="cancel-edit-modal" type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw_yzLQVh1VKSQip9gL4dbTNxBksP_RREwhI9R5sJiXp50SonEG1PZRAqCrZnwvADTPoA/exec';
     const AUTH_SESSION_KEY = 'forky_auth_session_v1';
@@ -968,13 +1056,19 @@ Return ONLY valid JSON:
                 <span class="logged-out-only rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">${escapeHtml(tripCat)}</span>
                 <select data-cat-trip-id="${escapeHtml(t.id)}" aria-label="Trip category" class="auth-only trip-category-select rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
                   ${allCats.map(c => `<option value="${escapeHtml(c)}" ${c === tripCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
-                  <option value="__new__">+ New Bucket...</option>
+                  <option value="__new__">+ New Bucket / Category...</option>
+                  <option value="__rename__">✎ Rename "${escapeHtml(tripCat)}"...</option>
                 </select>
                 ${targetHit ? `<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">Target Met</span>` : ''}
                 <span class="rounded-full ${t.status === 'Book Now' ? 'bg-emerald-600 text-white' : 'bg-indigo-50 text-indigo-700'} px-2.5 py-0.5 text-[11px] font-semibold">${escapeHtml(t.status)}</span>
                 <span class="text-[11px] text-slate-400">${escapeHtml(t.lastChecked || '')}</span>
               </div>
-              <h3 class="mt-2 text-lg font-extrabold text-slate-900 sm:text-xl">${escapeHtml(t.title)}</h3>
+              <div class="mt-2 flex items-center gap-2">
+                <h3 class="text-lg font-extrabold text-slate-900 sm:text-xl">${escapeHtml(t.title)}</h3>
+                <button type="button" data-edit-id="${escapeHtml(t.id)}" title="Edit trip title, bucket &amp; details" class="auth-only btn-edit-trip rounded-lg p-1 text-slate-400 hover:bg-indigo-50 hover:text-indigo-700">
+                  <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+                </button>
+              </div>
               <p class="text-xs text-slate-500">${escapeHtml(t.subtitle)} · ${escapeHtml(t.depart || 'Flexible')}${t.ret ? ' → ' + escapeHtml(t.ret) : ''}</p>
 
               <!-- TL;DR Summary -->
@@ -1014,6 +1108,7 @@ Return ONLY valid JSON:
                 <button type="button" data-briefing-id="${escapeHtml(t.id)}" class="btn-open-briefing rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">Detail Briefing</button>
                 <button type="button" data-detail-id="${escapeHtml(t.id)}" class="btn-open-detail rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">1yr Graph &amp; Offer</button>
                 <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">Book</a>
+                <button type="button" data-edit-id="${escapeHtml(t.id)}" class="auth-only btn-edit-trip rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">Edit</button>
                 <button type="button" data-del-id="${escapeHtml(t.id)}" title="Delete trip" class="auth-only btn-del-trip ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
                   <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
                 </button>
@@ -1053,6 +1148,10 @@ Return ONLY valid JSON:
                 <i data-lucide="folder-open" class="h-4 w-4 text-indigo-600"></i>
                 <h3 class="text-xs font-extrabold uppercase tracking-wide text-indigo-900">${escapeHtml(catName)}</h3>
                 <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700">${entries.length} ${entries.length === 1 ? 'trip' : 'trips'}</span>
+                <button type="button" data-rename-bucket="${escapeHtml(catName)}" title="Rename bucket" class="auth-only btn-rename-bucket inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-100">
+                  <i data-lucide="pencil" class="h-3 w-3"></i>
+                  <span>Rename</span>
+                </button>
               </div>
               <div class="text-xs font-bold text-slate-700 tabular-nums">
                 Bucket Best Total: <span class="text-indigo-700">${fmtMoney(bucketTotal)}</span>
@@ -1086,6 +1185,12 @@ Return ONLY valid JSON:
             const custom = window.prompt('Enter new trip bucket / category name:');
             if (!custom || !custom.trim()) { renderTrips(); return; }
             nextCat = custom.trim();
+          } else if (nextCat === '__rename__') {
+            const oldCat = getTripCategory(trip);
+            const renamed = window.prompt(`Rename bucket "${oldCat}" for all trips in this bucket:`, oldCat);
+            if (!renamed || !renamed.trim() || renamed.trim() === oldCat) { renderTrips(); return; }
+            renameBucket(oldCat, renamed.trim());
+            return;
           }
           trip.category = nextCat;
           saveCategoryOverride(trip.id, nextCat);
@@ -1102,6 +1207,19 @@ Return ONLY valid JSON:
           const isHidden = target.classList.toggle('hidden');
           const extra = btn.dataset.extraCount || '';
           btn.textContent = isHidden ? `+ Show ${extra} more offers` : 'Show fewer offers';
+        });
+      });
+
+      document.querySelectorAll('.btn-edit-trip').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal(btn.dataset.editId));
+      });
+      document.querySelectorAll('.btn-rename-bucket').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const oldName = btn.dataset.renameBucket;
+          const nextName = window.prompt(`Rename bucket "${oldName}" to:`, oldName);
+          if (nextName && nextName.trim() && nextName.trim() !== oldName) {
+            renameBucket(oldName, nextName.trim());
+          }
         });
       });
 
@@ -1124,6 +1242,83 @@ Return ONLY valid JSON:
 
       if (window.lucide) lucide.createIcons();
     }
+
+    function renameBucket(oldName, newName) {
+      const updated = [];
+      state.trips.forEach(t => {
+        if (getTripCategory(t) === oldName) {
+          t.category = newName;
+          saveCategoryOverride(t.id, newName);
+          updated.push(t);
+        }
+      });
+      saveTrips();
+      updated.forEach(t => syncTripToSheet(t));
+      renderTrips();
+    }
+
+    function openEditModal(id) {
+      const t = state.trips.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('em-id').value = t.id;
+      document.getElementById('em-title').value = t.title || '';
+      document.getElementById('em-subtitle').value = t.subtitle || '';
+      document.getElementById('em-category').value = getTripCategory(t);
+      document.getElementById('em-type').value = t.type || 'Flight';
+      document.getElementById('em-status').value = t.status || 'Monitoring';
+      document.getElementById('em-origin').value = t.origin || '';
+      document.getElementById('em-dest').value = t.dest || '';
+      document.getElementById('em-depart').value = t.depart || '';
+      document.getElementById('em-ret').value = t.ret || '';
+      document.getElementById('em-target').value = t.targetPrice !== null && t.targetPrice !== undefined ? t.targetPrice : '';
+      document.getElementById('em-url').value = t.url || '';
+      document.getElementById('em-promo').value = t.promo || '';
+
+      const cats = Array.from(new Set([...state.trips.map(x => getTripCategory(x)), 'East Coast 2027', 'Family Vacations', 'Weekend Getaways', 'Business Travel'])).filter(Boolean).sort();
+      const dl = document.getElementById('em-category-list');
+      if (dl) dl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+
+      const m = document.getElementById('edit-trip-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeEditModal() {
+      const m = document.getElementById('edit-trip-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    document.getElementById('close-edit-modal').addEventListener('click', closeEditModal);
+    document.getElementById('cancel-edit-modal').addEventListener('click', closeEditModal);
+    document.getElementById('edit-trip-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('em-id').value;
+      const trip = state.trips.find(x => x.id === id);
+      if (!trip) return;
+      const nextCat = document.getElementById('em-category').value.trim() || 'General';
+      trip.title = document.getElementById('em-title').value.trim() || trip.title;
+      trip.subtitle = document.getElementById('em-subtitle').value.trim();
+      trip.category = nextCat;
+      trip.type = document.getElementById('em-type').value;
+      trip.status = document.getElementById('em-status').value;
+      trip.origin = document.getElementById('em-origin').value.trim().toUpperCase();
+      trip.dest = document.getElementById('em-dest').value.trim().toUpperCase();
+      trip.depart = document.getElementById('em-depart').value.trim();
+      trip.ret = document.getElementById('em-ret').value.trim();
+      const targRaw = document.getElementById('em-target').value.trim();
+      trip.targetPrice = targRaw !== '' ? Number(targRaw) : null;
+      const urlRaw = document.getElementById('em-url').value.trim();
+      if (urlRaw) trip.url = sanitizeHttpUrl(urlRaw) || trip.url;
+      trip.promo = document.getElementById('em-promo').value.trim();
+
+      saveCategoryOverride(trip.id, nextCat);
+      saveTrips();
+      closeEditModal();
+      renderTrips();
+      await syncTripToSheet(trip);
+    });
 
     function openDetailModal(id) {
       const t = state.trips.find(x => x.id === id);
