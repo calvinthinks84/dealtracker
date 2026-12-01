@@ -670,20 +670,30 @@ Return ONLY valid JSON:
   ]
 }`;
 
-      const models = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+      const attempts = [
+        { modelId: 'gemini-2.5-flash-lite', useSearch: true },
+        { modelId: 'gemini-2.5-flash', useSearch: true },
+        { modelId: 'gemini-2.5-flash-lite', useSearch: false },
+        { modelId: 'gemini-2.5-flash', useSearch: false },
+        { modelId: 'gemini-3.5-flash-lite', useSearch: false },
+        { modelId: 'gemini-3.1-flash-lite', useSearch: false }
+      ];
       let parsed = null;
       let groundedSources = [];
       let lastErr = '';
 
-      for (const modelId of models) {
+      for (const att of attempts) {
         try {
+          const payload = att.useSearch
+            ? { contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }
+            : { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } } };
           const resp = await fetch(SHEET_WEBHOOK_URL, {
             method: 'POST',
             body: JSON.stringify({
               action: 'gemini_generate',
               token: sess.token,
-              modelId,
-              payload: { contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }
+              modelId: att.modelId,
+              payload
             })
           });
           const resJson = await resp.json();
