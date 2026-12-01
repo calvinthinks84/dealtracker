@@ -358,7 +358,7 @@
 
       <div class="mt-4 rounded-xl border border-slate-200 p-3.5">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">1-Year (12-Month) Price History</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">1-Year (12-Month) Price Per Ticket History</h4>
           <span id="dm-chart-summary" class="text-[11px] font-medium text-slate-500">Monthly trend</span>
         </div>
         <div id="dm-airline-pills" class="mb-2.5 flex flex-wrap gap-1.5"></div>
@@ -1529,8 +1529,11 @@ Return ONLY valid JSON:
       const perTicket = pax > 1 && t.bestPrice > 0 ? (Number(t.bestPrice) / pax) : Number(t.bestPrice || 0);
       document.getElementById('dm-best-price').textContent = `${fmtTicketMoney(perTicket)} / ticket (${fmtMoney(t.bestPrice)} total · ${pax} pax)`;
       document.getElementById('dm-best-site').textContent = t.bestSite;
-      document.getElementById('dm-range').textContent = `${fmtMoney(t.low1y)} – ${fmtMoney(t.high1y)}`;
-      document.getElementById('dm-avg').textContent = `1-Yr Avg: ${fmtMoney(t.avg1y)}`;
+      const lowTkt = pax > 1 && t.low1y > 0 ? (Number(t.low1y) / pax) : Number(t.low1y || 0);
+      const highTkt = pax > 1 && t.high1y > 0 ? (Number(t.high1y) / pax) : Number(t.high1y || 0);
+      const avgTkt = pax > 1 && t.avg1y > 0 ? (Number(t.avg1y) / pax) : Number(t.avg1y || 0);
+      document.getElementById('dm-range').textContent = `${fmtTicketMoney(lowTkt)} – ${fmtTicketMoney(highTkt)} / tkt`;
+      document.getElementById('dm-avg').textContent = `1-Yr Avg: ${fmtTicketMoney(avgTkt)} / tkt${pax > 1 ? ' (' + fmtMoney(t.avg1y) + ' total)' : ''}`;
       document.getElementById('dm-signal').textContent = t.whenToBook;
       document.getElementById('dm-forecast').textContent = t.forecast;
 
@@ -1574,17 +1577,19 @@ Return ONLY valid JSON:
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
-      const baseSeries = Array.isArray(t.monthlyHistory1y) && t.monthlyHistory1y.length === 12
+      const rawSeries = Array.isArray(t.monthlyHistory1y) && t.monthlyHistory1y.length === 12
         ? t.monthlyHistory1y.map(Number)
         : Array(12).fill(Number(t.avg1y || t.bestPrice || 0));
+      const baseSeries = rawSeries.map(v => pax > 1 ? Math.round((Number(v) / pax) * 100) / 100 : Number(v));
 
       const airlineBestMap = new Map();
       offers.forEach(o => {
         const rawSite = String(o.site || '').split('(')[0].trim();
         if (!rawSite || /kayak|expedia|multi-carrier/i.test(rawSite)) return;
-        const p = Number(o.price || 0);
-        if (p > 0 && (!airlineBestMap.has(rawSite) || p < airlineBestMap.get(rawSite))) {
-          airlineBestMap.set(rawSite, p);
+        const pTot = Number(o.price || 0);
+        const pTkt = o.perTicket ? Number(o.perTicket) : (pax > 1 && pTot > 0 ? Math.round((pTot / pax) * 100) / 100 : pTot);
+        if (pTkt > 0 && (!airlineBestMap.has(rawSite) || pTkt < airlineBestMap.get(rawSite))) {
+          airlineBestMap.set(rawSite, pTkt);
         }
       });
 
@@ -1603,7 +1608,7 @@ Return ONLY valid JSON:
       };
 
       const renderModalChart = (selectedLabel, airlinePrice) => {
-        const refBase = Number(t.bestPrice || baseSeries[11] || 1);
+        const refBase = Number(perTicket || baseSeries[11] || 1);
         const fallbackPalette = ['#0284c7', '#d97706', '#dc2626', '#2563eb', '#7c3aed', '#059669', '#db2777'];
         let datasets = [];
         let allVals = [];
@@ -1612,12 +1617,12 @@ Return ONLY valid JSON:
           let cIdx = 0;
           airlineBestMap.forEach((p, name) => {
             const ratio = refBase > 0 ? (p / refBase) : 1;
-            const series = baseSeries.map(v => Math.round(v * ratio));
+            const series = baseSeries.map(v => Math.round(v * ratio * 100) / 100);
             const color = palette[name] || fallbackPalette[cIdx % fallbackPalette.length];
             cIdx++;
             allVals.push(...series);
             datasets.push({
-              label: `${name} (${fmtMoney(p)})`,
+              label: `${name} (${fmtTicketMoney(p)}/tkt)`,
               data: series,
               borderColor: color,
               backgroundColor: color + '18',
@@ -1631,11 +1636,11 @@ Return ONLY valid JSON:
           const ratio = (airlinePrice && refBase > 0) ? (airlinePrice / refBase) : 1;
           const series = (selectedLabel === 'All Airlines' || !airlinePrice)
             ? baseSeries
-            : baseSeries.map(v => Math.round(v * ratio));
+            : baseSeries.map(v => Math.round(v * ratio * 100) / 100);
           const color = palette[selectedLabel] || '#4f46e5';
           allVals = series;
           datasets.push({
-            label: `${selectedLabel} (${fmtMoney(airlinePrice || refBase)})`,
+            label: `${selectedLabel} (${fmtTicketMoney(airlinePrice || refBase)}/tkt)`,
             data: series,
             borderColor: color,
             backgroundColor: color + '22',
@@ -1648,11 +1653,11 @@ Return ONLY valid JSON:
 
         const minV = allVals.length ? Math.min(...allVals) : 0;
         const maxV = allVals.length ? Math.max(...allVals) : 0;
-        const avgV = allVals.length ? Math.round(allVals.reduce((a, b) => a + b, 0) / allVals.length) : 0;
+        const avgV = allVals.length ? Math.round((allVals.reduce((a, b) => a + b, 0) / allVals.length) * 100) / 100 : 0;
 
         const sumEl = document.getElementById('dm-chart-summary');
         if (sumEl) {
-          sumEl.textContent = `${selectedLabel}: Low ${fmtMoney(minV)} · Avg ${fmtMoney(avgV)} · High ${fmtMoney(maxV)}`;
+          sumEl.textContent = `${selectedLabel}: Low ${fmtTicketMoney(minV)} · Avg ${fmtTicketMoney(avgV)} · High ${fmtTicketMoney(maxV)} / tkt`;
         }
 
         const ctx = document.getElementById('dm-chart').getContext('2d');
@@ -1694,7 +1699,7 @@ Return ONLY valid JSON:
 
       if (pillsBox) {
         pillsBox.innerHTML = airlineEntries.map(([name, price], idx) => {
-          return `<button type="button" data-air-idx="${idx}" class="dm-air-pill rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${idx === 0 ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300'}">${escapeHtml(name)}${price ? ' (' + fmtMoney(price) + ')' : ''}</button>`;
+          return `<button type="button" data-air-idx="${idx}" class="dm-air-pill rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${idx === 0 ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300'}">${escapeHtml(name)}${price ? ' (' + fmtTicketMoney(price) + '/tkt)' : ''}</button>`;
         }).join('');
 
         pillsBox.querySelectorAll('.dm-air-pill').forEach(btn => {
