@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Forky Travel — Google AI Travel Search &amp; Tracker</title>
+  <title>Forky Travel Tracker</title>
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6" />
   <link rel="icon" type="image/png" href="apple-touch-icon.png?v=6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Forky Travel" />
+  <meta name="apple-mobile-web-app-title" content="Forky Travel Tracker" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" id="meta-apple-status-bar" />
   <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -146,9 +146,9 @@
       <div class="mx-auto max-w-7xl px-3 py-2.5 sm:px-6 sm:py-3 lg:px-8">
         <div class="flex items-center justify-between gap-2">
           <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <img src="logo.png?v=6" alt="Forky Travel" class="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-xl object-cover shadow-md ring-1 ring-indigo-500/20" />
+            <img src="logo.png?v=6" alt="Forky Travel Tracker" class="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-xl object-cover shadow-md ring-1 ring-indigo-500/20" />
             <div class="min-w-0">
-              <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-xl">Forky Travel · Google AI Travel</h1>
+              <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-xl">Forky Travel Tracker</h1>
               <p class="hidden text-[11px] text-slate-500 sm:block">Trip Buckets · Multi-Offer Airline Cards · 1-Year History · Booking Predictions</p>
             </div>
           </div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-3">
           <img src="logo.png?v=6" alt="Forky" class="h-11 w-11 rounded-xl object-cover shadow" />
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Sign in to Forky Travel</h2>
+            <h2 class="text-lg font-bold text-slate-900">Sign in to Forky Travel Tracker</h2>
             <p id="auth-subtitle" class="text-xs text-slate-500">Read-only browsing is open; sign in with Google to queue, edit, or sync</p>
           </div>
         </div>
@@ -587,7 +587,7 @@
       { id: 'costco', name: 'Costco Travel', url: () => `https://www.costcotravel.com/` },
       { id: 'aaa', name: 'AAA Travel', url: () => `https://travel.aaa.com/` },
       { id: 'united', name: 'United Airlines', url: q => `https://www.united.com/en/us/fsr/choose-flights?f=${encodeURIComponent(q.origin)}&t=${encodeURIComponent(q.dest)}&d=${q.depart}&r=${q.ret}&px=${q.travelers}` },
-      { id: 'southwest', name: 'Southwest Airlines', url: () => `https://www.southwest.com/air/booking/` },
+      { id: 'southwest', name: 'Southwest Airlines', url: q => `https://www.southwest.com/air/booking/select-depart.html?originationAirportCode=${encodeURIComponent(q.origin)}&destinationAirportCode=${encodeURIComponent(q.dest)}&departureDate=${encodeURIComponent(q.depart || '')}${q.ret ? '&returnDate=' + encodeURIComponent(q.ret) + '&tripType=roundtrip' : '&tripType=oneway'}&adultPassengersCount=${encodeURIComponent(q.travelers || 1)}&fareType=USD&passengerType=ADULT` },
       { id: 'delta', name: 'Delta Air Lines', url: () => `https://www.delta.com/flight-search/book-a-flight` },
       { id: 'alaska', name: 'Alaska Airlines', url: q => `https://www.alaskaair.com/planbook?O=${encodeURIComponent(q.origin)}&D=${encodeURIComponent(q.dest)}&OD=${q.depart}&RD=${q.ret}&A=${q.travelers}` },
       { id: 'hawaiian', name: 'Hawaiian Airlines', url: () => `https://www.hawaiianairlines.com/book/flights` },
