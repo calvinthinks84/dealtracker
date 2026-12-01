@@ -278,10 +278,11 @@
       </div>
 
       <div class="mt-4 rounded-xl border border-slate-200 p-3.5">
-        <div class="mb-2 flex items-center justify-between">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">1-Year (12-Month) Price History</h4>
-          <span class="text-[11px] text-slate-500">Monthly trend</span>
+          <span id="dm-chart-summary" class="text-[11px] font-medium text-slate-500">Monthly trend</span>
         </div>
+        <div id="dm-airline-pills" class="mb-2.5 flex flex-wrap gap-1.5"></div>
         <div class="h-48 w-full">
           <canvas id="dm-chart"></canvas>
         </div>
@@ -919,33 +920,93 @@ Return ONLY valid JSON:
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
-      const ctx = document.getElementById('dm-chart').getContext('2d');
-      if (state.modalChart) state.modalChart.destroy();
-      const months = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
-      const series = Array.isArray(t.monthlyHistory1y) && t.monthlyHistory1y.length === 12
-        ? t.monthlyHistory1y
-        : Array(12).fill(t.avg1y || t.bestPrice);
-      state.modalChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: months,
-          datasets: [{
-            label: 'Price ($)',
-            data: series,
-            borderColor: '#4f46e5',
-            backgroundColor: 'rgba(79, 70, 229, 0.12)',
-            fill: true,
-            tension: 0.35,
-            pointRadius: 3
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { ticks: { callback: v => '$' + v } } }
+      const baseSeries = Array.isArray(t.monthlyHistory1y) && t.monthlyHistory1y.length === 12
+        ? t.monthlyHistory1y.map(Number)
+        : Array(12).fill(Number(t.avg1y || t.bestPrice || 0));
+
+      const airlineBestMap = new Map();
+      offers.forEach(o => {
+        const rawSite = String(o.site || '').split('(')[0].trim();
+        if (!rawSite || /kayak|expedia|multi-carrier/i.test(rawSite)) return;
+        const p = Number(o.price || 0);
+        if (p > 0 && (!airlineBestMap.has(rawSite) || p < airlineBestMap.get(rawSite))) {
+          airlineBestMap.set(rawSite, p);
         }
       });
+
+      const airlineEntries = [['All Airlines', null], ...Array.from(airlineBestMap.entries())];
+      const pillsBox = document.getElementById('dm-airline-pills');
+      const months = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+      const palette = {
+        'All Airlines': '#4f46e5',
+        'JetBlue': '#0284c7',
+        'Southwest Airlines': '#d97706',
+        'American Airlines': '#dc2626',
+        'United Airlines': '#2563eb',
+        'Delta Air Lines': '#7c3aed',
+        'Alaska Airlines': '#059669',
+        'Hawaiian Airlines': '#db2777'
+      };
+
+      const renderModalChart = (selectedLabel, airlinePrice) => {
+        const refBase = Number(t.bestPrice || baseSeries[11] || 1);
+        const ratio = (airlinePrice && refBase > 0) ? (airlinePrice / refBase) : 1;
+        const series = (selectedLabel === 'All Airlines' || !airlinePrice)
+          ? baseSeries
+          : baseSeries.map(v => Math.round(v * ratio));
+        const minV = Math.min(...series);
+        const maxV = Math.max(...series);
+        const avgV = Math.round(series.reduce((a, b) => a + b, 0) / series.length);
+        const color = palette[selectedLabel] || '#4f46e5';
+
+        const sumEl = document.getElementById('dm-chart-summary');
+        if (sumEl) {
+          sumEl.textContent = `${selectedLabel}: Low ${fmtMoney(minV)} · Avg ${fmtMoney(avgV)} · High ${fmtMoney(maxV)}`;
+        }
+
+        const ctx = document.getElementById('dm-chart').getContext('2d');
+        if (state.modalChart) state.modalChart.destroy();
+        state.modalChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: months,
+            datasets: [{
+              label: `${selectedLabel} ($)`,
+              data: series,
+              borderColor: color,
+              backgroundColor: color + '22',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { ticks: { callback: v => '$' + v } } }
+          }
+        });
+      };
+
+      if (pillsBox) {
+        pillsBox.innerHTML = airlineEntries.map(([name, price], idx) => {
+          return `<button type="button" data-air-idx="${idx}" class="dm-air-pill rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${idx === 0 ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300'}">${escapeHtml(name)}${price ? ' (' + fmtMoney(price) + ')' : ''}</button>`;
+        }).join('');
+
+        pillsBox.querySelectorAll('.dm-air-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.airIdx);
+            const [name, price] = airlineEntries[idx];
+            pillsBox.querySelectorAll('.dm-air-pill').forEach((b, bIdx) => {
+              b.className = `dm-air-pill rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${bIdx === idx ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300'}`;
+            });
+            renderModalChart(name, price);
+          });
+        });
+      }
+
+      renderModalChart('All Airlines', null);
     }
 
     document.getElementById('close-detail-modal').addEventListener('click', () => {
