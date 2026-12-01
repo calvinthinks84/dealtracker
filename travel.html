@@ -140,6 +140,29 @@
         <span id="last-sync-badge" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">Synced locally</span>
       </div>
 
+      <!-- Google AI Travel Natural-Language Bar -->
+      <div class="mb-3 rounded-xl border border-indigo-200/80 bg-indigo-50/50 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+        <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-800 dark:text-indigo-300">
+            <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+            Google AI Travel &amp; Flight Deals
+          </span>
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+            <a href="https://www.google.com/travel/flights/deals" target="_blank" rel="noopener noreferrer" class="rounded-md bg-white px-2 py-0.5 text-indigo-700 shadow-sm hover:bg-indigo-50">AI Flight Deals</a>
+            <a href="https://www.google.com/travel/explore" target="_blank" rel="noopener noreferrer" class="rounded-md bg-white px-2 py-0.5 text-indigo-700 shadow-sm hover:bg-indigo-50">Explore Map</a>
+            <a href="https://www.google.com/travel/hotels" target="_blank" rel="noopener noreferrer" class="rounded-md bg-white px-2 py-0.5 text-indigo-700 shadow-sm hover:bg-indigo-50">Google Hotels</a>
+            <a href="https://www.google.com/travel/flights/saves" target="_blank" rel="noopener noreferrer" class="rounded-md bg-white px-2 py-0.5 text-indigo-700 shadow-sm hover:bg-indigo-50">Tracked Flights</a>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 sm:flex-row">
+          <input id="q-ai-prompt" type="text" placeholder="Describe your ideal trip (e.g. 'Nonstop beach trip from LAX in Feb under $400' or '5-night Maui Costco package in April')..." class="flex-1 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+          <button id="btn-google-ai-deals" type="button" class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50">
+            <i data-lucide="compass" class="h-3.5 w-3.5"></i>
+            <span>Open Google AI Flight Deals</span>
+          </button>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
         <div>
           <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Trip Type</label>
@@ -304,6 +327,9 @@
     }
 
     const TRAVEL_SITES = [
+      { id: 'google_ai_deals', name: 'Google AI Flight Deals', cat: 'Google AI', url: q => `https://www.google.com/travel/flights/deals?q=${encodeURIComponent(q.aiPrompt || `Cheap ${q.type} from ${q.origin} to ${q.dest} ${q.depart ? 'around ' + q.depart : ''}`)}` },
+      { id: 'google_explore', name: 'Google Travel Explore', cat: 'Google AI', url: q => `https://www.google.com/travel/explore?q=${encodeURIComponent(`Flights from ${q.origin} to ${q.dest}`)}` },
+      { id: 'google_hotels', name: 'Google Hotels', cat: 'Google AI', url: q => `https://www.google.com/travel/hotels/${encodeURIComponent(q.dest)}?dates=${q.depart},${q.ret}` },
       { id: 'google_flights', name: 'Google Flights', cat: 'Aggregators', url: q => `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${q.origin} to ${q.dest} ${q.depart ? 'on ' + q.depart : ''} ${q.ret ? 'returning ' + q.ret : ''}`)}` },
       { id: 'kayak', name: 'Kayak', cat: 'Aggregators', url: q => q.type === 'Hotel' ? `https://www.kayak.com/hotels/${encodeURIComponent(q.dest)}/${q.depart || ''}/${q.ret || ''}/${q.travelers}adults` : `https://www.kayak.com/flights/${encodeURIComponent(q.origin)}-${encodeURIComponent(q.dest)}/${q.depart || ''}${q.ret ? '/' + q.ret : ''}/${q.travelers}adults` },
       { id: 'expedia', name: 'Expedia', cat: 'Aggregators', url: q => q.type === 'Hotel' ? `https://www.expedia.com/Hotel-Search?destination=${encodeURIComponent(q.dest)}&startDate=${q.depart}&endDate=${q.ret}&adults=${q.travelers}` : `https://www.expedia.com/Flights-Search?leg1=from:${encodeURIComponent(q.origin)},to:${encodeURIComponent(q.dest)},departure:${q.depart}TANYT&mode=search&trip=${q.ret ? 'roundtrip' : 'oneway'}` },
@@ -404,6 +430,7 @@
 
     function getQueryParams() {
       return {
+        aiPrompt: (document.getElementById('q-ai-prompt')?.value || '').trim(),
         type: document.getElementById('q-type').value,
         origin: (document.getElementById('q-origin').value || 'LAX').trim().toUpperCase(),
         dest: (document.getElementById('q-dest').value || 'HNL').trim(),
@@ -648,7 +675,8 @@
       banner.className = 'mt-3 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-900';
       banner.classList.remove('hidden');
 
-      const prompt = `Compare live travel prices, 1-year (12-month) price history, and booking-window predictions for:
+      const prompt = `Compare live travel prices, 1-year (12-month) price history, and booking-window predictions (flagging deals >=20% below 12-month median like Google AI Flight Deals) for:
+Natural Language Request: ${q.aiPrompt || 'N/A'}
 Type: ${q.type}
 Origin: ${q.origin}
 Destination: ${q.dest}
@@ -748,7 +776,7 @@ Return ONLY valid JSON:
     }
 
     // Event bindings
-    ['q-type', 'q-origin', 'q-dest', 'q-depart', 'q-return', 'q-travelers'].forEach(id => {
+    ['q-ai-prompt', 'q-type', 'q-origin', 'q-dest', 'q-depart', 'q-return', 'q-travelers'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderSiteLinks);
       document.getElementById(id).addEventListener('change', renderSiteLinks);
     });
@@ -758,6 +786,11 @@ Return ONLY valid JSON:
     });
 
     document.getElementById('btn-ai-compare').addEventListener('click', runAiTravelCompare);
+    document.getElementById('btn-google-ai-deals').addEventListener('click', () => {
+      const q = getQueryParams();
+      const query = q.aiPrompt || `Cheap ${q.type} from ${q.origin} to ${q.dest} ${q.depart ? 'on ' + q.depart : ''}`;
+      window.open(`https://www.google.com/travel/flights/deals?q=${encodeURIComponent(query)}`, '_blank', 'noopener,noreferrer');
+    });
     document.getElementById('btn-open-top-sites').addEventListener('click', () => {
       const q = getQueryParams();
       TRAVEL_SITES.slice(0, 5).forEach(s => {
