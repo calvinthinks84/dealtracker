@@ -114,6 +114,7 @@
         </select>
         <select id="filter-status" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
           <option value="Current">Current (Active)</option>
+          <option value="Needs Price Check">Needs Price Check</option>
           <option value="Target Met">Target Met</option>
           <option value="Book Now">Book Now</option>
           <option value="Monitoring">Monitoring</option>
@@ -154,7 +155,7 @@
           </div>
           <button id="btn-ai-search" type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:from-indigo-700 hover:to-violet-700">
             <i data-lucide="search" class="h-4 w-4"></i>
-            <span>Search with Google AI</span>
+            <span>Parse &amp; Queue Trip</span>
           </button>
         </div>
 
@@ -613,119 +614,135 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function localParseTravelPrompt(raw, q) {
+      const text = String(raw || '').trim();
+      const lower = text.toLowerCase();
+      let type = q.type || 'Flight';
+      if (/\b(hotel|resort|stay|room|inn)\b/.test(lower) && !/\b(flight|fly|package)\b/.test(lower)) type = 'Hotel';
+      else if (/\b(package|bundle|flight\s*\+\s*hotel|costco)\b/.test(lower)) type = 'Package';
+      else if (/\b(car|rental|suv)\b/.test(lower)) type = 'Car';
+
+      const dateMatch = text.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+      let depart = q.depart || '';
+      if (dateMatch) {
+        const mm = dateMatch[1].padStart(2, '0');
+        const dd = dateMatch[2].padStart(2, '0');
+        const yy = dateMatch[3].length === 2 ? ('20' + dateMatch[3]) : dateMatch[3];
+        depart = `${yy}-${mm}-${dd}`;
+      }
+
+      const paxMatch = text.match(/(\d+)\s*(people|person|pax|adults|travelers|guests)/i);
+      const travelers = paxMatch ? Number(paxMatch[1]) : (q.travelers || 2);
+
+      const routeMatch = text.match(/from\s+([A-Za-z\s]{2,20}?)\s+to\s+([A-Za-z\s]{2,24}?)(?:\s+(?:for|on|in|under|red|depart|return|\d)|$)/i);
+      const origin = routeMatch ? routeMatch[1].trim().toUpperCase() : (q.origin || 'LAX');
+      const dest = routeMatch ? routeMatch[2].trim() : (q.dest || 'HNL');
+
+      const notes = [];
+      if (/red[-\s]?eye/i.test(text)) notes.push('Red-eye');
+      if (/nonstop|direct/i.test(text)) notes.push('Nonstop');
+      const underMatch = text.match(/under\s*\$?(\d+)/i);
+      const targetPrice = underMatch ? Number(underMatch[1]) : q.target;
+
+      return {
+        type,
+        title: `${origin} → ${dest}${notes.length ? ' (' + notes.join(', ') + ')' : ''}`,
+        subtitle: `${travelers} ${travelers === 1 ? 'Traveler' : 'Travelers'}${notes.length ? ' · ' + notes.join(' · ') : ''}`,
+        origin,
+        dest,
+        depart,
+        ret: q.ret || '',
+        targetPrice
+      };
+    }
+
     async function runGoogleAiTravelSearch(e) {
       if (e) e.preventDefault();
       const sess = getAuthSession();
       const banner = document.getElementById('ai-status-banner');
       if (!sess || !sess.token) {
-        banner.textContent = 'Sign in on the Deals page first to run in-page Google AI Travel searches.';
+        banner.textContent = 'Sign in on the Deals page first to queue trips into Travel Tracker.';
         banner.className = 'mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900';
         banner.classList.remove('hidden');
         return;
       }
 
       const q = getQueryParams();
+      const raw = q.aiPrompt || `${q.type} from ${q.origin} to ${q.dest} ${q.depart ? 'on ' + q.depart : ''} for ${q.travelers} travelers`;
       const btn = document.getElementById('btn-ai-search');
       btn.disabled = true;
       btn.classList.add('opacity-60');
-      banner.textContent = 'Searching Google Flights, Kayak, Expedia, Hotels.com, Priceline, Booking.com, Costco Travel, AAA & major airlines via Google AI Travel...';
+      banner.textContent = 'Parsing trip details & saving to Travel Tracker as "Needs Price Check"...';
       banner.className = 'mt-3 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-900';
       banner.classList.remove('hidden');
 
-      const prompt = `You are Google AI Travel integrated inside Forky Travel.
-Search live US travel pricing, 1-year (12-month) price history, and booking-window predictions for:
-User Natural-Language Query: ${q.aiPrompt || `${q.type} from ${q.origin} to ${q.dest}`}
-Structured Filters: Type=${q.type}, Origin=${q.origin}, Destination=${q.dest}, Dates=${q.depart} to ${q.ret}, Travelers=${q.travelers}
-
-Compare across: Google Flights / Google AI Flight Deals, Kayak, Expedia, Hotels.com, Priceline, Booking.com, Costco Travel, AAA Travel, United Airlines, Southwest Airlines, Delta Air Lines, Alaska Airlines, Hawaiian Airlines, and American Airlines.
-
-Return ONLY valid JSON:
-{
-  "headline": "concise search result title",
-  "summary": "1-2 sentence overview of best options found",
-  "avg1y": 460,
-  "low1y": 299,
-  "high1y": 680,
-  "whenToBook": "Book Now — ... or Wait — ...",
-  "forecast": "1-2 sentence booking timing prediction",
-  "monthlyHistory1y": [12 numbers representing monthly avg prices over past 12 months],
-  "options": [
-    {
-      "badge": "Best Deal" or "Cheapest Nonstop" or "Club / Package",
-      "type": "${q.type}",
-      "title": "option title",
-      "subtitle": "route/hotel/dates/cabin",
-      "bestPrice": 318,
-      "bestSite": "Airline or Site",
-      "promo": "Costco/AAA/promo perks if any",
-      "url": "https://..."
-    }
-  ],
-  "siteComparisons": [
-    {"site": "Google Flights", "price": 318, "note": "All carriers compared", "url": "https://www.google.com/travel/flights"},
-    {"site": "Kayak", "price": 324, "note": "...", "url": "https://www.kayak.com/"},
-    {"site": "Expedia", "price": 335, "note": "...", "url": "https://www.expedia.com/"},
-    {"site": "Costco Travel", "price": 0, "note": "Package / member perks", "url": "https://www.costcotravel.com/"},
-    {"site": "United / Delta / Southwest / Alaska / Hawaiian", "price": 318, "note": "Direct carrier fare", "url": "https://..."}
-  ]
-}`;
-
-      const attempts = [
-        { modelId: 'gemini-2.5-flash-lite', useSearch: true },
-        { modelId: 'gemini-2.5-flash', useSearch: true },
-        { modelId: 'gemini-2.5-flash-lite', useSearch: false },
-        { modelId: 'gemini-2.5-flash', useSearch: false },
-        { modelId: 'gemini-3.5-flash-lite', useSearch: false },
-        { modelId: 'gemini-3.1-flash-lite', useSearch: false }
-      ];
       let parsed = null;
-      let groundedSources = [];
-      let lastErr = '';
+      const parsePrompt = `Extract structured travel metadata ONLY from this request (do NOT search for prices): "${raw}"
+Return ONLY valid JSON:
+{"type":"Flight|Hotel|Package|Car","title":"short title e.g. LAX -> BUF (Red-eye)","subtitle":"travelers & preferences","origin":"airport/city","dest":"destination/airport","depart":"YYYY-MM-DD or empty","ret":"YYYY-MM-DD or empty","targetPrice":null}`;
 
-      for (const att of attempts) {
+      const fastModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+      for (const modelId of fastModels) {
         try {
-          const payload = att.useSearch
-            ? { contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }
-            : { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } } };
           const resp = await fetch(SHEET_WEBHOOK_URL, {
             method: 'POST',
             body: JSON.stringify({
               action: 'gemini_generate',
               token: sess.token,
-              modelId: att.modelId,
-              payload
+              modelId,
+              payload: { contents: [{ parts: [{ text: parsePrompt }] }], generationConfig: { responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } } }
             })
           });
           const resJson = await resp.json();
           if (resJson.ok && resJson.data) {
-            const cand = resJson.data?.candidates?.[0];
-            const text = (cand?.content?.parts || []).map(p => p.text || '').join('\n');
-            const chunks = cand?.groundingMetadata?.groundingChunks || [];
-            groundedSources = chunks.map(c => sanitizeHttpUrl(c?.web?.uri)).filter(Boolean);
+            const text = (resJson.data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n');
             const m = text.match(/\{[\s\S]*\}/);
             if (m) {
               parsed = JSON.parse(m[0]);
               break;
             }
-          } else {
-            lastErr = resJson.error || `HTTP ${resJson.status}`;
           }
-        } catch (err) {
-          lastErr = err.message;
-        }
+        } catch (err) {}
       }
+
+      if (!parsed) {
+        parsed = localParseTravelPrompt(raw, q);
+      }
+
+      const queuedTrip = {
+        id: 'trip-' + Date.now(),
+        type: parsed.type || q.type,
+        title: parsed.title || `${q.origin} → ${q.dest}`,
+        subtitle: parsed.subtitle || `${q.travelers} Travelers`,
+        origin: parsed.origin || q.origin,
+        dest: parsed.dest || q.dest,
+        depart: parsed.depart || q.depart,
+        ret: parsed.ret || q.ret,
+        bestPrice: 0,
+        avg1y: 0,
+        low1y: 0,
+        high1y: 0,
+        bestSite: 'Pending Check',
+        status: 'Needs Price Check',
+        targetPrice: parsed.targetPrice !== undefined ? parsed.targetPrice : q.target,
+        whenToBook: 'Needs Price Check',
+        forecast: 'Queued for live multi-site price check — run /checktravel in chat to populate fares, 1-yr history & booking prediction.',
+        promo: '',
+        lastChecked: new Date().toLocaleString(),
+        url: TRAVEL_SITES[0].url({ ...q, origin: parsed.origin || q.origin, dest: parsed.dest || q.dest, depart: parsed.depart || q.depart, ret: parsed.ret || q.ret }),
+        monthlyHistory1y: [],
+        offers: []
+      };
+
+      state.trips.unshift(queuedTrip);
+      saveTrips();
+      await syncTripToSheet(queuedTrip);
+      renderTrips();
 
       btn.disabled = false;
       btn.classList.remove('opacity-60');
-
-      if (!parsed) {
-        banner.textContent = `Could not complete Google AI Travel search (${lastErr || 'no model response'}).`;
-        banner.className = 'mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800';
-        return;
-      }
-
-      banner.classList.add('hidden');
-      renderAiResultsInPage(parsed, groundedSources, q);
+      banner.innerHTML = `Saved <strong>${escapeHtml(queuedTrip.title)}</strong> to Travel Tracker as <strong>Needs Price Check</strong>. Run <code>/checktravel</code> in chat to populate live multi-site prices, 1-year history &amp; booking prediction.`;
+      banner.className = 'mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800';
     }
 
     function renderTrips() {
