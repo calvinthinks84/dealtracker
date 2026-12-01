@@ -880,7 +880,17 @@ Return ONLY valid JSON:
       document.getElementById('dm-forecast').textContent = t.forecast;
 
       const offersBox = document.getElementById('dm-offers');
-      const offers = Array.isArray(t.offers) ? t.offers : [];
+      const stopRank = o => {
+        const s = String(o.stops || o.note || '').toLowerCase();
+        if (s.includes('nonstop') || s.includes('direct') || s.includes('0 stop')) return 0;
+        const m = s.match(/(\d+)\s*stop/);
+        return m ? Number(m[1]) : 9;
+      };
+      const offers = (Array.isArray(t.offers) ? [...t.offers] : []).sort((a, b) => {
+        const sa = stopRank(a), sb = stopRank(b);
+        if (sa !== sb) return sa - sb;
+        return Number(a.price || 999999) - Number(b.price || 999999);
+      });
       offersBox.innerHTML = offers.map(o => {
         const href = sanitizeHttpUrl(o.url) || '#';
         const oTotal = Number(o.price || 0);
