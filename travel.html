@@ -9,6 +9,23 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Forky Travel" />
   <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
+  <!-- Detail Briefing Modal -->
+  <div id="briefing-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm">
+    <div class="modal-surface max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">Flight Deal Analyst Briefing</span>
+          <h3 id="bm-title" class="mt-1 text-lg font-bold text-slate-900"></h3>
+          <p id="bm-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="close-briefing-modal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div id="bm-body" class="mt-4 space-y-3 text-xs text-slate-700"></div>
+    </div>
+  </div>
+
   <script>
     (function() {
       try {
@@ -826,6 +843,7 @@ Return ONLY valid JSON:
               <input type="number" data-target-id="${escapeHtml(t.id)}" value="${t.targetPrice || ''}" placeholder="Any" class="trip-target-input w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold tabular-nums" />
             </div>
             <div class="flex items-center gap-1">
+              <button type="button" data-briefing-id="${escapeHtml(t.id)}" class="btn-open-briefing rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">Detail Briefing</button>
               <button type="button" data-detail-id="${escapeHtml(t.id)}" class="btn-open-detail rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">1yr Graph &amp; Offer</button>
               <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">Book</a>
               <button type="button" data-del-id="${escapeHtml(t.id)}" title="Delete trip" class="btn-del-trip rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
@@ -850,6 +868,9 @@ Return ONLY valid JSON:
 
       document.querySelectorAll('.btn-open-detail').forEach(btn => {
         btn.addEventListener('click', () => openDetailModal(btn.dataset.detailId));
+      });
+      document.querySelectorAll('.btn-open-briefing').forEach(btn => {
+        btn.addEventListener('click', () => openBriefingModal(btn.dataset.briefingId));
       });
 
       document.querySelectorAll('.btn-del-trip').forEach(btn => {
@@ -1043,6 +1064,46 @@ Return ONLY valid JSON:
 
     document.getElementById('close-detail-modal').addEventListener('click', () => {
       const m = document.getElementById('detail-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+
+    function openBriefingModal(id) {
+      const t = state.trips.find(x => x.id === id);
+      if (!t) return;
+      const pax = getTripTravelers(t);
+      const perTkt = pax > 1 && t.bestPrice > 0 ? (Number(t.bestPrice) / pax) : Number(t.bestPrice || 0);
+      document.getElementById('bm-title').textContent = t.title;
+      document.getElementById('bm-subtitle').textContent = `${t.subtitle} · ${t.depart || 'Flexible'}${t.ret ? ' -> ' + t.ret : ''} · ${t.lastChecked || ''}`;
+
+      const offers = Array.isArray(t.offers) ? t.offers : [];
+      const nonstopCount = offers.filter(o => /nonstop/i.test(String(o.stops || o.note || ''))).length;
+      const oneStopCount = offers.filter(o => /1\s*stop/i.test(String(o.stops || o.note || ''))).length;
+      const twoStopCount = offers.filter(o => /2\s*stop/i.test(String(o.stops || o.note || ''))).length;
+
+      const sections = [
+        { label: 'Best Price & Booking Signal', val: `${fmtTicketMoney(perTkt)} / ticket (${fmtMoney(t.bestPrice)} total for ${pax} ${pax === 1 ? 'traveler' : 'travelers'}) on ${t.bestSite}. Signal: ${t.whenToBook}` },
+        { label: '1-Year Price Range & Trend', val: `1-Yr Low ${fmtMoney(t.low1y)} · 1-Yr Avg ${fmtMoney(t.avg1y)} · 1-Yr High ${fmtMoney(t.high1y)}.` },
+        { label: 'Timing Forecast & Risk', val: t.forecast || 'Run /checktravel in chat for detailed timing forecast.' },
+        { label: 'Carrier & Bag / Promo Notes', val: t.promo || 'Check carrier baggage and basic economy seat rules before checkout.' },
+        { label: 'Stop Breakdown (Nonstop Priority)', val: `${nonstopCount} Nonstop · ${oneStopCount} One-Stop · ${twoStopCount} Two-Stop options tracked (${offers.length} total offers).` }
+      ];
+
+      document.getElementById('bm-body').innerHTML = sections.map(s => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-700">${escapeHtml(s.label)}</div>
+          <p class="mt-1 leading-relaxed text-slate-800">${escapeHtml(s.val)}</p>
+        </div>
+      `).join('');
+
+      const m = document.getElementById('briefing-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('close-briefing-modal').addEventListener('click', () => {
+      const m = document.getElementById('briefing-modal');
       m.classList.add('hidden');
       m.classList.remove('flex');
     });
