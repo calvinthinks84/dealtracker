@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Forky Travel Tracker</title>
+  <title>Forky Travel — Google AI Travel Search &amp; Tracker</title>
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6" />
   <link rel="icon" type="image/png" href="apple-touch-icon.png?v=6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Forky Travel Tracker" />
+  <meta name="apple-mobile-web-app-title" content="Forky Travel" />
   <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
   <script>
     (function() {
@@ -71,10 +71,10 @@
       <div class="mx-auto max-w-7xl px-3 py-2.5 sm:px-6 sm:py-3 lg:px-8">
         <div class="flex items-center justify-between gap-2">
           <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <img src="logo.png?v=6" alt="Forky Travel Tracker" class="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-xl object-cover shadow-md ring-1 ring-indigo-500/20" />
+            <img src="logo.png?v=6" alt="Forky Travel" class="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-xl object-cover shadow-md ring-1 ring-indigo-500/20" />
             <div class="min-w-0">
-              <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-xl">Forky Travel Tracker</h1>
-              <p class="hidden text-[11px] text-slate-500 sm:block">1-Year Price History · Booking Predictions · Multi-Site Fare &amp; Hotel Comparison</p>
+              <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-xl">Forky Travel · Google AI Travel</h1>
+              <p class="hidden text-[11px] text-slate-500 sm:block">In-Page Google AI Travel Results · 1-Year History · Booking Predictions · Multi-Site Comparison</p>
             </div>
           </div>
 
@@ -99,20 +99,20 @@
       </div>
     </header>
 
-    <div class="mx-auto max-w-7xl px-3 py-3 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl px-3 py-2.5 sm:px-6 lg:px-8">
       <div class="flex flex-wrap items-center gap-2">
-        <div class="relative min-w-[220px] flex-1">
+        <div class="relative min-w-[200px] flex-1">
           <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-          <input id="filter-search" type="search" placeholder="Filter tracked trips, routes, airports, hotels, airlines..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+          <input id="filter-search" type="search" placeholder="Filter tracked trips, routes, airlines, hotels..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
         </div>
-        <select id="filter-type" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+        <select id="filter-type" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
           <option value="All">All Trip Types</option>
           <option value="Flight">Flights</option>
           <option value="Hotel">Hotels</option>
           <option value="Package">Packages</option>
           <option value="Car">Car Rental</option>
         </select>
-        <select id="filter-status" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+        <select id="filter-status" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
           <option value="Current">Current (Active)</option>
           <option value="Target Met">Target Met</option>
           <option value="Book Now">Book Now</option>
@@ -120,7 +120,7 @@
           <option value="Booked">Booked</option>
           <option value="All">All Statuses</option>
         </select>
-        <select id="filter-sort" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+        <select id="filter-sort" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
           <option value="savingsPct">Sort: Highest Savings %</option>
           <option value="priceAsc">Sort: Lowest Price</option>
           <option value="targetFirst">Sort: Target Met First</option>
@@ -130,96 +130,128 @@
   </div>
 
   <main class="mx-auto max-w-7xl space-y-5 px-3 py-5 sm:px-6 lg:px-8">
-    <!-- Travel Search & AI Compare Builder -->
-    <section class="card-surface rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
+    <!-- Google AI Travel Search Engine (In-Page Results) -->
+    <section class="card-surface rounded-2xl border border-indigo-200/80 bg-white p-4 shadow-sm sm:p-6">
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-bold text-slate-900 sm:text-base">Search &amp; Compare Travel Across 14+ Sites</h2>
-          <p class="text-xs text-slate-500">Launch pre-filled searches or run AI price comparison with 1-year history &amp; booking prediction.</p>
-        </div>
-        <span id="last-sync-badge" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">Synced locally</span>
-      </div>
-
-      <!-- Google AI Travel Natural-Language Bar -->
-      <div class="mb-3 rounded-xl border border-indigo-200/80 bg-indigo-50/50 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/20">
-        <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-800 dark:text-indigo-300">
-            <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
-            Google AI Travel &amp; Flight Deals
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
+            <i data-lucide="sparkles" class="h-4 w-4"></i>
           </span>
-          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-            <a href="https://www.google.com/travel/flights/deals" target="_blank" rel="noopener noreferrer" class="rounded-md bg-white px-2 py-0.5 text-indigo-700 shadow-sm hover:bg-indigo-50">AI Flight Deals</a>
-            <a href="https://www.google.com/travel/explore" target="_blank" rel="noopener noreferrer" class="rounded-md bg-white px-2 py-0.5 text-indigo-700 shadow-sm hover:bg-indigo-50">Explore Map</a>
-            <a href="https://www.google.com/travel/hotels" target="_blank" rel="noopener noreferrer" class="rounded-md bg-white px-2 py-0.5 text-indigo-700 shadow-sm hover:bg-indigo-50">Google Hotels</a>
-            <a href="https://www.google.com/travel/flights/saves" target="_blank" rel="noopener noreferrer" class="rounded-md bg-white px-2 py-0.5 text-indigo-700 shadow-sm hover:bg-indigo-50">Tracked Flights</a>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 sm:text-base">Google AI Travel Search</h2>
+            <p class="text-xs text-slate-500">Powered by Google Search grounding across Google Flights, Kayak, Expedia, Hotels.com, Priceline, Booking.com, Costco Travel, AAA &amp; major airlines.</p>
           </div>
         </div>
+        <span id="last-sync-badge" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">Connecting...</span>
+      </div>
+
+      <!-- Natural-Language AI Search Bar -->
+      <form id="ai-travel-form" class="space-y-3">
         <div class="flex flex-col gap-2 sm:flex-row">
-          <input id="q-ai-prompt" type="text" placeholder="Describe your ideal trip (e.g. 'Nonstop beach trip from LAX in Feb under $400' or '5-night Maui Costco package in April')..." class="flex-1 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
-          <button id="btn-google-ai-deals" type="button" class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50">
-            <i data-lucide="compass" class="h-3.5 w-3.5"></i>
-            <span>Open Google AI Flight Deals</span>
+          <div class="relative flex-1">
+            <i data-lucide="message-square-sparkles" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500"></i>
+            <input id="q-ai-prompt" type="text" placeholder="Ask Google AI Travel (e.g. 'Nonstop beach trip from LAX in Feb under $400' or '5-night Maui Costco resort package in April')..." class="w-full rounded-xl border border-indigo-200 bg-indigo-50/30 py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+          </div>
+          <button id="btn-ai-search" type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:from-indigo-700 hover:to-violet-700">
+            <i data-lucide="search" class="h-4 w-4"></i>
+            <span>Search with Google AI</span>
           </button>
         </div>
-      </div>
 
-      <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
-        <div>
-          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Trip Type</label>
-          <select id="q-type" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-800">
-            <option value="Flight">Flight</option>
-            <option value="Hotel">Hotel</option>
-            <option value="Package">Flight + Hotel Package</option>
-            <option value="Car">Car Rental</option>
-          </select>
+        <!-- Example Prompts -->
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span class="font-semibold text-slate-500">Try:</span>
+          <button type="button" class="ai-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700" data-q="Nonstop flights from LAX to Honolulu in February 2027 under $400">LAX → Honolulu Feb under $400</button>
+          <button type="button" class="ai-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700" data-q="5-night Maui resort + flight package from LAX in April 2027 comparing Costco Travel, Expedia, and AAA">Maui 5-Night Costco vs Expedia</button>
+          <button type="button" class="ai-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700" data-q="Roundtrip flights LAX to Tokyo in March 2027 comparing United, Delta, Alaska, and Google Flights">LAX → Tokyo March 2027</button>
+          <button type="button" class="ai-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700" data-q="4-star hotels in San Diego for 3 nights in January 2027 across Hotels.com, Booking.com, Priceline, and AAA">San Diego Hotels Jan 2027</button>
         </div>
-        <div>
-          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Origin</label>
-          <input id="q-origin" type="text" value="LAX" placeholder="e.g. LAX or Los Angeles" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
-        </div>
-        <div>
-          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Destination</label>
-          <input id="q-dest" type="text" value="HNL" placeholder="e.g. HNL, Tokyo, Maui" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
-        </div>
-        <div>
-          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Depart / Check-In</label>
-          <input id="q-depart" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
-        </div>
-        <div>
-          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Return / Check-Out</label>
-          <input id="q-return" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
-        </div>
-        <div>
-          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Travelers &amp; Target ($)</label>
-          <div class="flex gap-1.5">
-            <input id="q-travelers" type="number" min="1" max="9" value="2" title="Travelers" class="w-16 rounded-xl border border-slate-200 px-2.5 py-2 text-xs text-slate-900" />
-            <input id="q-target" type="number" min="0" step="10" placeholder="Target $" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs text-slate-900" />
+
+        <!-- Optional Structured Filters -->
+        <div class="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-3 lg:grid-cols-6">
+          <div>
+            <label class="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Type</label>
+            <select id="q-type" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-800">
+              <option value="Flight">Flight</option>
+              <option value="Hotel">Hotel</option>
+              <option value="Package">Flight + Hotel</option>
+              <option value="Car">Car Rental</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Origin</label>
+            <input id="q-origin" type="text" value="LAX" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs text-slate-900" />
+          </div>
+          <div>
+            <label class="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Destination</label>
+            <input id="q-dest" type="text" value="HNL" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs text-slate-900" />
+          </div>
+          <div>
+            <label class="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Depart / In</label>
+            <input id="q-depart" type="date" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs text-slate-900" />
+          </div>
+          <div>
+            <label class="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Return / Out</label>
+            <input id="q-return" type="date" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs text-slate-900" />
+          </div>
+          <div>
+            <label class="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Travelers / Target $</label>
+            <div class="flex gap-1">
+              <input id="q-travelers" type="number" min="1" max="9" value="2" class="w-14 rounded-xl border border-slate-200 px-2 py-1.5 text-xs text-slate-900" />
+              <input id="q-target" type="number" min="0" step="10" placeholder="Target $" class="w-full rounded-xl border border-slate-200 px-2 py-1.5 text-xs text-slate-900" />
+            </div>
           </div>
         </div>
-      </div>
-
-      <div class="mt-3 flex flex-wrap items-center gap-2">
-        <button id="btn-ai-compare" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-indigo-700 hover:to-violet-700">
-          <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
-          <span>AI Compare &amp; Track (1-Yr History + Prediction)</span>
-        </button>
-        <button id="btn-open-top-sites" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700">
-          <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
-          <span>Launch Top 5 Sites</span>
-        </button>
-        <button id="btn-add-manual" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700">
-          <i data-lucide="plus" class="h-3.5 w-3.5"></i>
-          <span>Add Trip Manually</span>
-        </button>
-      </div>
+      </form>
 
       <div id="ai-status-banner" class="mt-3 hidden rounded-xl px-3 py-2 text-xs font-medium"></div>
 
-      <!-- Direct Deep-Search Site Grid -->
-      <div class="mt-4 border-t border-slate-100 pt-3">
-        <div class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Direct Search Links (Pre-filled from your query above)</div>
-        <div id="site-links-grid" class="flex flex-wrap gap-1.5"></div>
+      <!-- IN-PAGE GOOGLE AI TRAVEL RESULTS CONTAINER -->
+      <div id="ai-results-panel" class="mt-4 hidden space-y-4 border-t border-slate-200 pt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold text-indigo-800">
+              <i data-lucide="sparkles" class="h-3 w-3"></i> Google AI Travel Results
+            </span>
+            <h3 id="ai-res-heading" class="mt-1 text-base font-bold text-slate-900"></h3>
+            <p id="ai-res-summary" class="text-xs text-slate-600"></p>
+          </div>
+          <button id="btn-clear-ai-results" type="button" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100">Clear Results</button>
+        </div>
+
+        <!-- Curated Option Cards (Displayed Inside travel.html) -->
+        <div id="ai-res-options" class="grid grid-cols-1 gap-3 md:grid-cols-3"></div>
+
+        <!-- 1-Year History + Booking Prediction + Multi-Site Comparison -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-3.5">
+            <div class="mb-2 flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">1-Year Price History &amp; Booking Window</h4>
+              <span id="ai-res-signal" class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800"></span>
+            </div>
+            <p id="ai-res-prediction" class="mb-2 text-xs text-slate-700"></p>
+            <div class="h-44 w-full">
+              <canvas id="ai-res-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-3.5">
+            <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-700">Cross-Site Price &amp; Perk Comparison</h4>
+            <div id="ai-res-sites" class="max-h-56 space-y-1.5 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Google Search Grounding Sources -->
+        <div id="ai-res-sources" class="hidden flex-wrap items-center gap-1.5 text-[11px]"></div>
       </div>
+
+      <!-- Collapsible Direct Site Links -->
+      <details class="mt-4 border-t border-slate-100 pt-3">
+        <summary class="cursor-pointer text-[11px] font-semibold uppercase tracking-wide text-slate-500 hover:text-indigo-600">
+          Direct Booking Site Links (14+ Sites: Google Flights, Kayak, Expedia, Hotels.com, Priceline, Booking.com, Costco Travel, AAA, United, Southwest, Delta, Alaska, Hawaiian)
+        </summary>
+        <div id="site-links-grid" class="mt-2.5 flex flex-wrap gap-1.5"></div>
+      </details>
     </section>
 
     <!-- KPI Summary Row -->
@@ -243,7 +275,15 @@
     </section>
 
     <!-- Tracked Travel Cards -->
-    <section id="trips-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></section>
+    <section>
+      <div class="mb-2.5 flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900 sm:text-base">Saved &amp; Tracked Trips (Synced with Travel Tracker Sheet)</h2>
+        <button id="btn-add-manual" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">
+          <i data-lucide="plus" class="h-3.5 w-3.5"></i> Add Manually
+        </button>
+      </div>
+      <div id="trips-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
   </main>
 
   <!-- Detail Modal (1-Year Chart + Multi-Site Comparison) -->
@@ -281,7 +321,7 @@
       <div class="mt-4 rounded-xl border border-slate-200 p-3.5">
         <div class="mb-2 flex items-center justify-between">
           <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">1-Year (12-Month) Price History</h4>
-          <span class="text-[11px] text-slate-500">Monthly low-to-avg trend</span>
+          <span class="text-[11px] text-slate-500">Monthly trend</span>
         </div>
         <div class="h-48 w-full">
           <canvas id="dm-chart"></canvas>
@@ -327,90 +367,27 @@
     }
 
     const TRAVEL_SITES = [
-      { id: 'google_ai_deals', name: 'Google AI Flight Deals', cat: 'Google AI', url: q => `https://www.google.com/travel/flights/deals?q=${encodeURIComponent(q.aiPrompt || `Cheap ${q.type} from ${q.origin} to ${q.dest} ${q.depart ? 'around ' + q.depart : ''}`)}` },
-      { id: 'google_explore', name: 'Google Travel Explore', cat: 'Google AI', url: q => `https://www.google.com/travel/explore?q=${encodeURIComponent(`Flights from ${q.origin} to ${q.dest}`)}` },
-      { id: 'google_hotels', name: 'Google Hotels', cat: 'Google AI', url: q => `https://www.google.com/travel/hotels/${encodeURIComponent(q.dest)}?dates=${q.depart},${q.ret}` },
-      { id: 'google_flights', name: 'Google Flights', cat: 'Aggregators', url: q => `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${q.origin} to ${q.dest} ${q.depart ? 'on ' + q.depart : ''} ${q.ret ? 'returning ' + q.ret : ''}`)}` },
-      { id: 'kayak', name: 'Kayak', cat: 'Aggregators', url: q => q.type === 'Hotel' ? `https://www.kayak.com/hotels/${encodeURIComponent(q.dest)}/${q.depart || ''}/${q.ret || ''}/${q.travelers}adults` : `https://www.kayak.com/flights/${encodeURIComponent(q.origin)}-${encodeURIComponent(q.dest)}/${q.depart || ''}${q.ret ? '/' + q.ret : ''}/${q.travelers}adults` },
-      { id: 'expedia', name: 'Expedia', cat: 'Aggregators', url: q => q.type === 'Hotel' ? `https://www.expedia.com/Hotel-Search?destination=${encodeURIComponent(q.dest)}&startDate=${q.depart}&endDate=${q.ret}&adults=${q.travelers}` : `https://www.expedia.com/Flights-Search?leg1=from:${encodeURIComponent(q.origin)},to:${encodeURIComponent(q.dest)},departure:${q.depart}TANYT&mode=search&trip=${q.ret ? 'roundtrip' : 'oneway'}` },
-      { id: 'hotels', name: 'Hotels.com', cat: 'Hotels', url: q => `https://www.hotels.com/Hotel-Search?destination=${encodeURIComponent(q.dest)}&startDate=${q.depart}&endDate=${q.ret}&adults=${q.travelers}` },
-      { id: 'priceline', name: 'Priceline', cat: 'Aggregators', url: q => q.type === 'Hotel' ? `https://www.priceline.com/relax/in/${encodeURIComponent(q.dest)}/from/${q.depart}/to/${q.ret}/rooms/1/adults/${q.travelers}` : `https://www.priceline.com/m/fly/search/${encodeURIComponent(q.origin)}-${encodeURIComponent(q.dest)}-${q.depart.replace(/-/g,'')}/` },
-      { id: 'booking', name: 'Booking.com', cat: 'Hotels', url: q => `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q.dest)}&checkin=${q.depart}&checkout=${q.ret}&group_adults=${q.travelers}` },
-      { id: 'costco', name: 'Costco Travel', cat: 'Clubs', url: () => `https://www.costcotravel.com/` },
-      { id: 'aaa', name: 'AAA Travel', cat: 'Clubs', url: () => `https://travel.aaa.com/` },
-      { id: 'united', name: 'United Airlines', cat: 'Airlines', url: q => `https://www.united.com/en/us/fsr/choose-flights?f=${encodeURIComponent(q.origin)}&t=${encodeURIComponent(q.dest)}&d=${q.depart}&r=${q.ret}&px=${q.travelers}` },
-      { id: 'southwest', name: 'Southwest Airlines', cat: 'Airlines', url: () => `https://www.southwest.com/air/booking/` },
-      { id: 'delta', name: 'Delta Air Lines', cat: 'Airlines', url: () => `https://www.delta.com/flight-search/book-a-flight` },
-      { id: 'alaska', name: 'Alaska Airlines', cat: 'Airlines', url: q => `https://www.alaskaair.com/planbook?O=${encodeURIComponent(q.origin)}&D=${encodeURIComponent(q.dest)}&OD=${q.depart}&RD=${q.ret}&A=${q.travelers}` },
-      { id: 'hawaiian', name: 'Hawaiian Airlines', cat: 'Airlines', url: () => `https://www.hawaiianairlines.com/book/flights` },
-      { id: 'aa', name: 'American & Major Airlines', cat: 'Airlines', url: () => `https://www.aa.com/booking/find-flights` }
-    ];
-
-    const DEFAULT_TRIPS = [
-      {
-        id: 'trip-1',
-        type: 'Flight',
-        title: 'LAX → Honolulu (HNL) Roundtrip',
-        subtitle: 'Nonstop · 2 Adults · Economy',
-        origin: 'LAX',
-        dest: 'HNL',
-        depart: '2027-02-12',
-        ret: '2027-02-19',
-        bestPrice: 318,
-        avg1y: 445,
-        low1y: 289,
-        high1y: 690,
-        bestSite: 'Hawaiian Airlines / Alaska',
-        status: 'Book Now',
-        targetPrice: 340,
-        whenToBook: 'Book Now — 28% below 1-year average',
-        forecast: 'Lowest Feb fares typically disappear 35–45 days pre-departure; expected to climb to $420–$490 in Jan.',
-        promo: 'Alaska & Hawaiian Cyber Week fare match ($318 RT); Costco Travel packages bundle 5 nights from $1,190/pp.',
-        lastChecked: '2026-11-30 7:25 PM PST · Seats Available',
-        url: 'https://www.google.com/travel/flights?q=Flights+from+LAX+to+HNL',
-        monthlyHistory1y: [465, 420, 398, 430, 485, 560, 620, 540, 410, 385, 345, 318],
-        offers: [
-          { site: 'Hawaiian Airlines', price: 318, note: 'Main Cabin · Nonstop', url: 'https://www.hawaiianairlines.com/book/flights' },
-          { site: 'Alaska Airlines', price: 318, note: 'Saver/Main · Nonstop', url: 'https://www.alaskaair.com/planbook' },
-          { site: 'Google Flights', price: 318, note: 'All major carriers compared', url: 'https://www.google.com/travel/flights?q=Flights+from+LAX+to+HNL' },
-          { site: 'Southwest Airlines', price: 339, note: '2 free checked bags incl.', url: 'https://www.southwest.com/air/booking/' },
-          { site: 'United Airlines', price: 358, note: 'Basic Economy', url: 'https://www.united.com/en/us/fsr/choose-flights' }
-        ]
-      },
-      {
-        id: 'trip-2',
-        type: 'Package',
-        title: 'Maui (OGG) 5-Night Resort + Flight',
-        subtitle: 'LAX → OGG · 2 Adults · Wailea Resort',
-        origin: 'LAX',
-        dest: 'OGG',
-        depart: '2027-04-10',
-        ret: '2027-04-15',
-        bestPrice: 2490,
-        avg1y: 3120,
-        low1y: 2350,
-        high1y: 3980,
-        bestSite: 'Costco Travel',
-        status: 'Deal Active',
-        targetPrice: 2400,
-        whenToBook: 'Monitor Sweet Spot (4–8 wks out)',
-        forecast: 'Spring break shoulder rates dip ~8–12% in mid-Jan; Costco Shop Card promo ($200–$300) offsets resort fees.',
-        promo: 'Costco Travel includes $250 Costco Shop Card + waived resort parking on select packages; AAA offers 10% hotel discount.',
-        lastChecked: '2026-11-30 7:25 PM PST · Available',
-        url: 'https://www.costcotravel.com/',
-        monthlyHistory1y: [3150, 2980, 3290, 3450, 3050, 3380, 3720, 3490, 2890, 2740, 2580, 2490],
-        offers: [
-          { site: 'Costco Travel', price: 2490, note: 'Includes $250 Costco Shop Card + transfers', url: 'https://www.costcotravel.com/' },
-          { site: 'Expedia', price: 2680, note: 'Flight + Hotel bundle savings', url: 'https://www.expedia.com/' },
-          { site: 'Booking.com', price: 2745, note: 'Genius Level 2 member rate', url: 'https://www.booking.com/' },
-          { site: 'AAA Travel', price: 2710, note: 'AAA Member hotel perk', url: 'https://travel.aaa.com/' }
-        ]
-      }
+      { id: 'google_flights', name: 'Google Flights', url: q => `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${q.origin} to ${q.dest} ${q.depart ? 'on ' + q.depart : ''} ${q.ret ? 'returning ' + q.ret : ''}`)}` },
+      { id: 'kayak', name: 'Kayak', url: q => q.type === 'Hotel' ? `https://www.kayak.com/hotels/${encodeURIComponent(q.dest)}/${q.depart}/${q.ret}/${q.travelers}adults` : `https://www.kayak.com/flights/${encodeURIComponent(q.origin)}-${encodeURIComponent(q.dest)}/${q.depart}/${q.ret}/${q.travelers}adults` },
+      { id: 'expedia', name: 'Expedia', url: q => q.type === 'Hotel' ? `https://www.expedia.com/Hotel-Search?destination=${encodeURIComponent(q.dest)}&startDate=${q.depart}&endDate=${q.ret}&adults=${q.travelers}` : `https://www.expedia.com/Flights-Search?leg1=from:${encodeURIComponent(q.origin)},to:${encodeURIComponent(q.dest)},departure:${q.depart}TANYT&mode=search&trip=roundtrip` },
+      { id: 'hotels', name: 'Hotels.com', url: q => `https://www.hotels.com/Hotel-Search?destination=${encodeURIComponent(q.dest)}&startDate=${q.depart}&endDate=${q.ret}&adults=${q.travelers}` },
+      { id: 'priceline', name: 'Priceline', url: q => `https://www.priceline.com/m/fly/search/${encodeURIComponent(q.origin)}-${encodeURIComponent(q.dest)}-${q.depart.replace(/-/g,'')}/` },
+      { id: 'booking', name: 'Booking.com', url: q => `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q.dest)}&checkin=${q.depart}&checkout=${q.ret}&group_adults=${q.travelers}` },
+      { id: 'costco', name: 'Costco Travel', url: () => `https://www.costcotravel.com/` },
+      { id: 'aaa', name: 'AAA Travel', url: () => `https://travel.aaa.com/` },
+      { id: 'united', name: 'United Airlines', url: q => `https://www.united.com/en/us/fsr/choose-flights?f=${encodeURIComponent(q.origin)}&t=${encodeURIComponent(q.dest)}&d=${q.depart}&r=${q.ret}&px=${q.travelers}` },
+      { id: 'southwest', name: 'Southwest Airlines', url: () => `https://www.southwest.com/air/booking/` },
+      { id: 'delta', name: 'Delta Air Lines', url: () => `https://www.delta.com/flight-search/book-a-flight` },
+      { id: 'alaska', name: 'Alaska Airlines', url: q => `https://www.alaskaair.com/planbook?O=${encodeURIComponent(q.origin)}&D=${encodeURIComponent(q.dest)}&OD=${q.depart}&RD=${q.ret}&A=${q.travelers}` },
+      { id: 'hawaiian', name: 'Hawaiian Airlines', url: () => `https://www.hawaiianairlines.com/book/flights` },
+      { id: 'aa', name: 'American & Major Airlines', url: () => `https://www.aa.com/booking/find-flights` }
     ];
 
     let state = {
       trips: [],
-      chartInstance: null
+      aiOptions: [],
+      modalChart: null,
+      inlineChart: null
     };
 
     function loadTrips() {
@@ -418,10 +395,10 @@
         const raw = localStorage.getItem(TRAVEL_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed)) return parsed;
         }
       } catch (e) {}
-      return DEFAULT_TRIPS;
+      return [];
     }
 
     function saveTrips() {
@@ -458,12 +435,12 @@
         const res = await fetch(`${SHEET_WEBHOOK_URL}?action=travel_items&t=${Date.now()}`, { cache: 'no-store' });
         const data = await res.json();
         if (data.ok && Array.isArray(data.trips)) {
-          if (data.trips.length > 0) {
-            state.trips = data.trips;
-            saveTrips();
-            renderTrips();
-          }
+          state.trips = data.trips;
+          saveTrips();
+          renderTrips();
           if (badge) badge.textContent = `Synced with Travel Tracker (${data.trips.length})`;
+        } else if (badge) {
+          badge.textContent = 'Local cache (redeploy Code.gs for Sheet sync)';
         }
       } catch (e) {
         if (badge) badge.textContent = 'Offline / local cache';
@@ -494,6 +471,251 @@
         </a>`;
       }).join('');
       if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAiResultsInPage(resData, groundedSources, q) {
+      const panel = document.getElementById('ai-results-panel');
+      document.getElementById('ai-res-heading').textContent = resData.headline || `${q.origin} → ${q.dest} (${q.type})`;
+      document.getElementById('ai-res-summary').textContent = resData.summary || '';
+      document.getElementById('ai-res-signal').textContent = resData.whenToBook || 'Monitor';
+      document.getElementById('ai-res-prediction').textContent = resData.forecast || '';
+
+      const options = Array.isArray(resData.options) ? resData.options : [];
+      state.aiOptions = options.map((opt, idx) => ({
+        id: 'trip-' + Date.now() + '-' + idx,
+        type: opt.type || q.type,
+        title: opt.title || `${q.origin} → ${q.dest}`,
+        subtitle: opt.subtitle || `${q.travelers} Travelers`,
+        origin: opt.origin || q.origin,
+        dest: opt.dest || q.dest,
+        depart: opt.depart || q.depart,
+        ret: opt.ret || q.ret,
+        bestPrice: Number(opt.bestPrice || 0),
+        avg1y: Number(resData.avg1y || opt.avg1y || opt.bestPrice || 0),
+        low1y: Number(resData.low1y || opt.low1y || opt.bestPrice || 0),
+        high1y: Number(resData.high1y || opt.high1y || resData.avg1y || 0),
+        bestSite: opt.bestSite || 'Google Flights',
+        status: opt.status || (/book now/i.test(resData.whenToBook || '') ? 'Book Now' : 'Deal Active'),
+        targetPrice: q.target,
+        whenToBook: opt.whenToBook || resData.whenToBook || 'Monitor',
+        forecast: resData.forecast || '',
+        promo: opt.promo || '',
+        lastChecked: new Date().toLocaleString() + ' · Available',
+        url: sanitizeHttpUrl(opt.url) || TRAVEL_SITES[0].url(q),
+        monthlyHistory1y: Array.isArray(resData.monthlyHistory1y) && resData.monthlyHistory1y.length === 12
+          ? resData.monthlyHistory1y
+          : Array(12).fill(Number(resData.avg1y || opt.bestPrice || 0)),
+        offers: Array.isArray(resData.siteComparisons)
+          ? resData.siteComparisons.map(s => ({ site: s.site, price: Number(s.price || 0), note: s.note || '', url: sanitizeHttpUrl(s.url) || TRAVEL_SITES[0].url(q) }))
+          : []
+      }));
+
+      const optBox = document.getElementById('ai-res-options');
+      optBox.innerHTML = state.aiOptions.map((o, i) => {
+        const sav = Math.max(0, o.avg1y - o.bestPrice);
+        const pct = o.avg1y > 0 ? Math.round((sav / o.avg1y) * 100) : 0;
+        const isDeal = pct >= 20;
+        return `<div class="flex flex-col justify-between rounded-2xl border ${isDeal ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-3.5 shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">${escapeHtml(options[i]?.badge || o.type)}</span>
+              ${isDeal ? `<span class="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white">${pct}% below 1-yr avg</span>` : (pct > 0 ? `<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">-${pct}%</span>` : '')}
+            </div>
+            <h4 class="mt-2 text-sm font-bold text-slate-900">${escapeHtml(o.title)}</h4>
+            <p class="text-[11px] text-slate-500">${escapeHtml(o.subtitle)}</p>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-xl font-extrabold tabular-nums text-slate-900">${fmtMoney(o.bestPrice)}</span>
+              <span class="text-xs text-slate-400 line-through tabular-nums">${fmtMoney(o.avg1y)} avg</span>
+            </div>
+            <div class="text-xs font-semibold text-indigo-600">${escapeHtml(o.bestSite)}</div>
+            ${o.promo ? `<p class="mt-1.5 text-[11px] text-slate-600">${escapeHtml(o.promo)}</p>` : ''}
+          </div>
+          <div class="mt-3 flex items-center gap-1.5 border-t border-slate-100 pt-2.5">
+            <button type="button" data-track-idx="${i}" class="btn-track-ai-opt flex-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-indigo-700">+ Track in Sheet</button>
+            <a href="${escapeHtml(o.url)}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">Book</a>
+          </div>
+        </div>`;
+      }).join('');
+
+      document.querySelectorAll('.btn-track-ai-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const trip = state.aiOptions[Number(btn.dataset.trackIdx)];
+          if (!trip) return;
+          state.trips.unshift(trip);
+          saveTrips();
+          syncTripToSheet(trip);
+          renderTrips();
+          btn.textContent = 'Tracked!';
+          btn.disabled = true;
+          btn.classList.add('bg-emerald-600');
+        });
+      });
+
+      const sitesBox = document.getElementById('ai-res-sites');
+      const comps = Array.isArray(resData.siteComparisons) ? resData.siteComparisons : [];
+      sitesBox.innerHTML = comps.map(c => {
+        const href = sanitizeHttpUrl(c.url) || TRAVEL_SITES[0].url(q);
+        return `<div class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
+          <div class="min-w-0 pr-2">
+            <div class="font-bold text-slate-900">${escapeHtml(c.site)}</div>
+            <div class="truncate text-[11px] text-slate-500">${escapeHtml(c.note || '')}</div>
+          </div>
+          <div class="flex shrink-0 items-center gap-2">
+            <span class="font-bold tabular-nums text-slate-900">${c.price ? fmtMoney(c.price) : 'Check'}</span>
+            <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">Open</a>
+          </div>
+        </div>`;
+      }).join('');
+
+      const srcBox = document.getElementById('ai-res-sources');
+      if (groundedSources.length > 0) {
+        srcBox.innerHTML = `<span class="font-semibold text-slate-500">Google Search Sources:</span>` + groundedSources.slice(0, 6).map(u => {
+          let host = u;
+          try { host = new URL(u).hostname.replace(/^www\./, ''); } catch (e) {}
+          return `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-indigo-600 hover:underline">${escapeHtml(host)}</a>`;
+        }).join('');
+        srcBox.classList.remove('hidden');
+        srcBox.classList.add('flex');
+      } else {
+        srcBox.classList.add('hidden');
+      }
+
+      panel.classList.remove('hidden');
+
+      const ctx = document.getElementById('ai-res-chart').getContext('2d');
+      if (state.inlineChart) state.inlineChart.destroy();
+      const months = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+      const series = Array.isArray(resData.monthlyHistory1y) && resData.monthlyHistory1y.length === 12
+        ? resData.monthlyHistory1y
+        : Array(12).fill(Number(resData.avg1y || 400));
+      state.inlineChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [{
+            label: '1-Yr Price Trend ($)',
+            data: series,
+            borderColor: '#4f46e5',
+            backgroundColor: 'rgba(79, 70, 229, 0.12)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { ticks: { callback: v => '$' + v } } }
+        }
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function runGoogleAiTravelSearch(e) {
+      if (e) e.preventDefault();
+      const sess = getAuthSession();
+      const banner = document.getElementById('ai-status-banner');
+      if (!sess || !sess.token) {
+        banner.textContent = 'Sign in on the Deals page first to run in-page Google AI Travel searches.';
+        banner.className = 'mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900';
+        banner.classList.remove('hidden');
+        return;
+      }
+
+      const q = getQueryParams();
+      const btn = document.getElementById('btn-ai-search');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      banner.textContent = 'Searching Google Flights, Kayak, Expedia, Hotels.com, Priceline, Booking.com, Costco Travel, AAA & major airlines via Google AI Travel...';
+      banner.className = 'mt-3 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-900';
+      banner.classList.remove('hidden');
+
+      const prompt = `You are Google AI Travel integrated inside Forky Travel.
+Search live US travel pricing, 1-year (12-month) price history, and booking-window predictions for:
+User Natural-Language Query: ${q.aiPrompt || `${q.type} from ${q.origin} to ${q.dest}`}
+Structured Filters: Type=${q.type}, Origin=${q.origin}, Destination=${q.dest}, Dates=${q.depart} to ${q.ret}, Travelers=${q.travelers}
+
+Compare across: Google Flights / Google AI Flight Deals, Kayak, Expedia, Hotels.com, Priceline, Booking.com, Costco Travel, AAA Travel, United Airlines, Southwest Airlines, Delta Air Lines, Alaska Airlines, Hawaiian Airlines, and American Airlines.
+
+Return ONLY valid JSON:
+{
+  "headline": "concise search result title",
+  "summary": "1-2 sentence overview of best options found",
+  "avg1y": 460,
+  "low1y": 299,
+  "high1y": 680,
+  "whenToBook": "Book Now — ... or Wait — ...",
+  "forecast": "1-2 sentence booking timing prediction",
+  "monthlyHistory1y": [12 numbers representing monthly avg prices over past 12 months],
+  "options": [
+    {
+      "badge": "Best Deal" or "Cheapest Nonstop" or "Club / Package",
+      "type": "${q.type}",
+      "title": "option title",
+      "subtitle": "route/hotel/dates/cabin",
+      "bestPrice": 318,
+      "bestSite": "Airline or Site",
+      "promo": "Costco/AAA/promo perks if any",
+      "url": "https://..."
+    }
+  ],
+  "siteComparisons": [
+    {"site": "Google Flights", "price": 318, "note": "All carriers compared", "url": "https://www.google.com/travel/flights"},
+    {"site": "Kayak", "price": 324, "note": "...", "url": "https://www.kayak.com/"},
+    {"site": "Expedia", "price": 335, "note": "...", "url": "https://www.expedia.com/"},
+    {"site": "Costco Travel", "price": 0, "note": "Package / member perks", "url": "https://www.costcotravel.com/"},
+    {"site": "United / Delta / Southwest / Alaska / Hawaiian", "price": 318, "note": "Direct carrier fare", "url": "https://..."}
+  ]
+}`;
+
+      const models = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+      let parsed = null;
+      let groundedSources = [];
+      let lastErr = '';
+
+      for (const modelId of models) {
+        try {
+          const resp = await fetch(SHEET_WEBHOOK_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'gemini_generate',
+              token: sess.token,
+              modelId,
+              payload: { contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }
+            })
+          });
+          const resJson = await resp.json();
+          if (resJson.ok && resJson.data) {
+            const cand = resJson.data?.candidates?.[0];
+            const text = (cand?.content?.parts || []).map(p => p.text || '').join('\n');
+            const chunks = cand?.groundingMetadata?.groundingChunks || [];
+            groundedSources = chunks.map(c => sanitizeHttpUrl(c?.web?.uri)).filter(Boolean);
+            const m = text.match(/\{[\s\S]*\}/);
+            if (m) {
+              parsed = JSON.parse(m[0]);
+              break;
+            }
+          } else {
+            lastErr = resJson.error || `HTTP ${resJson.status}`;
+          }
+        } catch (err) {
+          lastErr = err.message;
+        }
+      }
+
+      btn.disabled = false;
+      btn.classList.remove('opacity-60');
+
+      if (!parsed) {
+        banner.textContent = `Could not complete Google AI Travel search (${lastErr || 'no model response'}).`;
+        banner.className = 'mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800';
+        return;
+      }
+
+      banner.classList.add('hidden');
+      renderAiResultsInPage(parsed, groundedSources, q);
     }
 
     function renderTrips() {
@@ -527,7 +749,6 @@
         return sb - sa;
       });
 
-      // KPIs
       const active = state.trips.filter(t => t.status !== 'Booked');
       document.getElementById('kpi-count').textContent = active.length;
       document.getElementById('kpi-book-now').textContent = active.filter(t => t.status === 'Book Now' || /book now/i.test(t.whenToBook || '')).length;
@@ -537,7 +758,7 @@
 
       const grid = document.getElementById('trips-grid');
       if (list.length === 0) {
-        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No tracked trips match your filters. Use the search bar above to add a route or hotel!</div>`;
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No saved trips yet. Run a Google AI Travel search above and click <strong>+ Track in Sheet</strong>!</div>`;
         return;
       }
 
@@ -571,7 +792,6 @@
             </div>
             <div class="mt-1 text-xs font-medium text-indigo-600">Best on ${escapeHtml(t.bestSite)}</div>
 
-            <!-- 1-Year Price Range Bar -->
             <div class="mt-3 rounded-xl bg-slate-50 p-2.5">
               <div class="mb-1 flex justify-between text-[11px] font-medium text-slate-500 tabular-nums">
                 <span>1-Yr Low: ${fmtMoney(t.low1y)}</span>
@@ -582,7 +802,6 @@
               </div>
             </div>
 
-            <!-- Prediction -->
             <div class="mt-2.5 rounded-xl border border-amber-200/70 bg-amber-50/70 p-2.5 text-xs">
               <div class="font-bold text-amber-900">${escapeHtml(t.whenToBook)}</div>
               <p class="mt-0.5 text-[11px] text-amber-800">${escapeHtml(t.forecast)}</p>
@@ -595,7 +814,7 @@
               <input type="number" data-target-id="${escapeHtml(t.id)}" value="${t.targetPrice || ''}" placeholder="Any" class="trip-target-input w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold tabular-nums" />
             </div>
             <div class="flex items-center gap-1">
-              <button type="button" data-detail-id="${escapeHtml(t.id)}" class="btn-open-detail rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">1-Yr Chart &amp; Sites</button>
+              <button type="button" data-detail-id="${escapeHtml(t.id)}" class="btn-open-detail rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">1-Yr Chart</button>
               <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">Book</a>
               <button type="button" data-del-id="${escapeHtml(t.id)}" title="Delete trip" class="btn-del-trip rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
                 <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
@@ -668,12 +887,12 @@
       modal.classList.add('flex');
 
       const ctx = document.getElementById('dm-chart').getContext('2d');
-      if (state.chartInstance) state.chartInstance.destroy();
+      if (state.modalChart) state.modalChart.destroy();
       const months = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
       const series = Array.isArray(t.monthlyHistory1y) && t.monthlyHistory1y.length === 12
         ? t.monthlyHistory1y
         : Array(12).fill(t.avg1y || t.bestPrice);
-      state.chartInstance = new Chart(ctx, {
+      state.modalChart = new Chart(ctx, {
         type: 'line',
         data: {
           labels: months,
@@ -702,127 +921,18 @@
       m.classList.remove('flex');
     });
 
-    async function runAiTravelCompare() {
-      const sess = getAuthSession();
-      const banner = document.getElementById('ai-status-banner');
-      if (!sess || !sess.token) {
-        banner.textContent = 'Sign in on the Deals page first to use AI Compare & Track (server-side Gemini proxy).';
-        banner.className = 'mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900';
-        banner.classList.remove('hidden');
-        return;
-      }
+    document.getElementById('ai-travel-form').addEventListener('submit', runGoogleAiTravelSearch);
+    document.getElementById('btn-clear-ai-results').addEventListener('click', () => {
+      document.getElementById('ai-results-panel').classList.add('hidden');
+    });
+    document.querySelectorAll('.ai-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('q-ai-prompt').value = btn.dataset.q || '';
+        runGoogleAiTravelSearch();
+      });
+    });
 
-      const q = getQueryParams();
-      const btn = document.getElementById('btn-ai-compare');
-      btn.disabled = true;
-      btn.classList.add('opacity-60');
-      banner.textContent = `Comparing ${q.type} prices for ${q.origin} → ${q.dest} across Google Flights, Kayak, Expedia, Hotels.com, Priceline, Booking.com, Costco Travel, AAA, United, Southwest, Delta, Alaska & Hawaiian...`;
-      banner.className = 'mt-3 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-900';
-      banner.classList.remove('hidden');
-
-      const prompt = `Compare live travel prices, 1-year (12-month) price history, and booking-window predictions (flagging deals >=20% below 12-month median like Google AI Flight Deals) for:
-Natural Language Request: ${q.aiPrompt || 'N/A'}
-Type: ${q.type}
-Origin: ${q.origin}
-Destination: ${q.dest}
-Dates: ${q.depart} to ${q.ret}
-Travelers: ${q.travelers}
-
-Check across: Google Flights, Kayak, Expedia, Hotels.com, Priceline, Booking.com, Costco Travel, AAA Travel, United Airlines, Southwest Airlines, Delta Air Lines, Alaska Airlines, Hawaiian Airlines, and other major airlines.
-
-Return ONLY valid JSON:
-{
-  "title": "short title e.g. LAX -> HNL Roundtrip",
-  "subtitle": "concise details",
-  "bestPrice": 350,
-  "avg1y": 460,
-  "low1y": 299,
-  "high1y": 680,
-  "bestSite": "Best site or airline name",
-  "status": "Book Now" or "Deal Active" or "Monitoring",
-  "whenToBook": "Book Now — ... or Wait — ...",
-  "forecast": "1-2 sentence booking prediction",
-  "promo": "Costco Travel / AAA / airline promo perks",
-  "url": "https://...",
-  "monthlyHistory1y": [12 numbers representing monthly avg prices over the past year],
-  "offers": [{"site": "Site Name", "price": 350, "note": "notes", "url": "https://..."}]
-}`;
-
-      const models = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
-      let parsed = null;
-      let lastErr = '';
-
-      for (const modelId of models) {
-        try {
-          const resp = await fetch(SHEET_WEBHOOK_URL, {
-            method: 'POST',
-            body: JSON.stringify({
-              action: 'gemini_generate',
-              token: sess.token,
-              modelId,
-              payload: { contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }
-            })
-          });
-          const resJson = await resp.json();
-          if (resJson.ok && resJson.data) {
-            const text = (resJson.data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n');
-            const m = text.match(/\{[\s\S]*\}/);
-            if (m) {
-              parsed = JSON.parse(m[0]);
-              break;
-            }
-          } else {
-            lastErr = resJson.error || `HTTP ${resJson.status}`;
-          }
-        } catch (e) {
-          lastErr = e.message;
-        }
-      }
-
-      btn.disabled = false;
-      btn.classList.remove('opacity-60');
-
-      if (!parsed) {
-        banner.textContent = `Could not complete AI travel check (${lastErr || 'no model response'}). Try again in a moment.`;
-        banner.className = 'mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800';
-        return;
-      }
-
-      const newTrip = {
-        id: 'trip-' + Date.now(),
-        type: q.type,
-        title: parsed.title || `${q.origin} → ${q.dest}`,
-        subtitle: parsed.subtitle || `${q.travelers} Travelers`,
-        origin: q.origin,
-        dest: q.dest,
-        depart: q.depart,
-        ret: q.ret,
-        bestPrice: Number(parsed.bestPrice || 0),
-        avg1y: Number(parsed.avg1y || parsed.bestPrice || 0),
-        low1y: Number(parsed.low1y || parsed.bestPrice || 0),
-        high1y: Number(parsed.high1y || parsed.avg1y || 0),
-        bestSite: parsed.bestSite || 'Google Flights',
-        status: parsed.status || 'Monitoring',
-        targetPrice: q.target,
-        whenToBook: parsed.whenToBook || 'Monitor',
-        forecast: parsed.forecast || '',
-        promo: parsed.promo || '',
-        lastChecked: new Date().toLocaleString() + ' · Available',
-        url: sanitizeHttpUrl(parsed.url) || TRAVEL_SITES[0].url(q),
-        monthlyHistory1y: Array.isArray(parsed.monthlyHistory1y) && parsed.monthlyHistory1y.length === 12 ? parsed.monthlyHistory1y : Array(12).fill(Number(parsed.avg1y || parsed.bestPrice || 0)),
-        offers: Array.isArray(parsed.offers) ? parsed.offers.map(o => ({ ...o, url: sanitizeHttpUrl(o.url) || TRAVEL_SITES[0].url(q) })) : []
-      };
-
-      state.trips.unshift(newTrip);
-      saveTrips();
-      syncTripToSheet(newTrip);
-      renderTrips();
-      banner.textContent = `Added "${newTrip.title}" (${fmtMoney(newTrip.bestPrice)} on ${newTrip.bestSite}) with 1-year history & booking prediction.`;
-      banner.className = 'mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800';
-    }
-
-    // Event bindings
-    ['q-ai-prompt', 'q-type', 'q-origin', 'q-dest', 'q-depart', 'q-return', 'q-travelers'].forEach(id => {
+    ['q-type', 'q-origin', 'q-dest', 'q-depart', 'q-return', 'q-travelers'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderSiteLinks);
       document.getElementById(id).addEventListener('change', renderSiteLinks);
     });
@@ -831,19 +941,6 @@ Return ONLY valid JSON:
       document.getElementById(id).addEventListener('change', renderTrips);
     });
 
-    document.getElementById('btn-ai-compare').addEventListener('click', runAiTravelCompare);
-    document.getElementById('btn-google-ai-deals').addEventListener('click', () => {
-      const q = getQueryParams();
-      const query = q.aiPrompt || `Cheap ${q.type} from ${q.origin} to ${q.dest} ${q.depart ? 'on ' + q.depart : ''}`;
-      window.open(`https://www.google.com/travel/flights/deals?q=${encodeURIComponent(query)}`, '_blank', 'noopener,noreferrer');
-    });
-    document.getElementById('btn-open-top-sites').addEventListener('click', () => {
-      const q = getQueryParams();
-      TRAVEL_SITES.slice(0, 5).forEach(s => {
-        const u = sanitizeHttpUrl(s.url(q));
-        if (u) window.open(u, '_blank', 'noopener,noreferrer');
-      });
-    });
     document.getElementById('btn-add-manual').addEventListener('click', () => {
       const q = getQueryParams();
       const price = Number(prompt('Current best price ($):', '350') || 0);
@@ -865,7 +962,7 @@ Return ONLY valid JSON:
         status: 'Monitoring',
         targetPrice: q.target,
         whenToBook: 'Monitoring Manually',
-        forecast: 'Use AI Compare & Track to populate live prediction.',
+        forecast: 'Use Google AI Travel search above to populate live prediction.',
         promo: '',
         lastChecked: new Date().toLocaleString(),
         url: TRAVEL_SITES[0].url(q),
