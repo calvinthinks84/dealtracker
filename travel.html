@@ -254,9 +254,7 @@
     <section>
       <div class="mb-2.5 flex items-center justify-between">
         <h2 class="text-sm font-bold text-slate-900 sm:text-base">Saved &amp; Tracked Trips (Synced with Travel Tracker Sheet)</h2>
-        <button id="btn-add-manual" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">
-          <i data-lucide="plus" class="h-3.5 w-3.5"></i> Add Manually
-        </button>
+
       </div>
       <div id="trips-grid" class="space-y-5"></div>
     </section>
@@ -1183,40 +1181,6 @@ Return ONLY valid JSON:
     ['filter-search', 'filter-type', 'filter-status', 'filter-sort'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderTrips);
       document.getElementById(id).addEventListener('change', renderTrips);
-    });
-
-    document.getElementById('btn-add-manual').addEventListener('click', () => {
-      const q = getQueryParams();
-      const price = Number(prompt('Current best price ($):', '350') || 0);
-      if (!price) return;
-      const manualTrip = {
-        id: 'trip-' + Date.now(),
-        type: q.type,
-        title: `${q.origin} → ${q.dest}`,
-        subtitle: `${q.travelers} Travelers`,
-        origin: q.origin,
-        dest: q.dest,
-        depart: q.depart,
-        ret: q.ret,
-        bestPrice: price,
-        avg1y: Math.round(price * 1.2),
-        low1y: Math.round(price * 0.9),
-        high1y: Math.round(price * 1.45),
-        bestSite: 'Manual Entry',
-        status: 'Monitoring',
-        targetPrice: q.target,
-        whenToBook: 'Monitoring Manually',
-        forecast: 'Use Google AI Travel search above to populate live prediction.',
-        promo: '',
-        lastChecked: new Date().toLocaleString(),
-        url: TRAVEL_SITES[0].url(q),
-        monthlyHistory1y: Array(12).fill(Math.round(price * 1.15)),
-        offers: TRAVEL_SITES.slice(0, 4).map(s => ({ site: s.name, price, note: 'Check live rate', url: s.url(q) }))
-      };
-      state.trips.unshift(manualTrip);
-      saveTrips();
-      syncTripToSheet(manualTrip);
-      renderTrips();
     });
 
     document.getElementById('theme-toggle-btn').addEventListener('click', () => {
