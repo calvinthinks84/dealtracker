@@ -8,7 +8,9 @@
   <link rel="icon" type="image/png" href="apple-touch-icon.png?v=6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Forky Travel" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="meta-apple-status-bar" />
   <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- Detail Briefing Modal -->
   <div id="briefing-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm">
     <div class="modal-surface max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
@@ -35,6 +37,8 @@
         document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
         var meta = document.getElementById('meta-theme-color');
         if (meta) meta.setAttribute('content', isDark ? '#0b1120' : '#ffffff');
+        var appleMeta = document.getElementById('meta-apple-status-bar');
+        if (appleMeta) appleMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
       } catch (e) {}
     })();
   </script>
@@ -50,6 +54,15 @@
       color: #0f172a;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    header { padding-top: env(safe-area-inset-top); }
+    body { padding-bottom: env(safe-area-inset-bottom); -webkit-tap-highlight-color: transparent; }
+    @media (max-width: 640px) {
+      html { font-size: 16px; }
+      input:not(.trip-target-input), textarea { font-size: 16px !important; }
+      select { font-size: 12px !important; line-height: 1.35 !important; }
+    }
     html.dark body { background-color: #0b1120; color: #f1f5f9; }
     html.dark header, html.dark #desktop-top-dock, html.dark .card-surface, html.dark .modal-surface {
       background-color: #0f172a !important;
@@ -145,21 +158,22 @@
             <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-indigo-300 sm:h-9 sm:w-9">
               <i id="theme-toggle-icon" data-lucide="moon" class="h-4 w-4"></i>
             </button>
-            <a href="./index.html" id="auth-pill" class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 sm:h-9">
-              <i data-lucide="user-circle" class="h-4 w-4 text-indigo-600"></i>
+            <button id="btn-auth-action" type="button" title="Account" aria-label="Account" class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 sm:h-9">
+              <i data-lucide="user-circle" class="h-4 w-4 shrink-0 text-indigo-600"></i>
               <span id="auth-user-label">Sign In</span>
-            </a>
+            </button>
           </div>
         </div>
       </div>
     </header>
 
     <div class="mx-auto max-w-7xl px-3 py-2.5 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="relative min-w-[200px] flex-1">
+      <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <div class="relative w-full sm:min-w-[200px] sm:flex-1">
           <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
           <input id="filter-search" type="search" placeholder="Filter tracked trips, routes, airlines, hotels..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
         </div>
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         <select id="filter-category" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
           <option value="All">All Categories</option>
         </select>
@@ -188,6 +202,7 @@
           <option value="priceAsc">Sort: Lowest Price</option>
           <option value="targetFirst">Sort: Target Met First</option>
         </select>
+        </div>
       </div>
     </div>
   </div>
@@ -227,16 +242,6 @@
             <span>Parse &amp; Queue Trip</span>
           </button>
         </div>
-
-        <!-- Example Prompts -->
-        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <span class="font-semibold text-slate-500">Try:</span>
-          <button type="button" class="ai-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700" data-q="Nonstop flights from LAX to Honolulu in February 2027 under $400">LAX → Honolulu Feb under $400</button>
-          <button type="button" class="ai-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700" data-q="5-night Maui resort + flight package from LAX in April 2027 comparing Costco Travel, Expedia, and AAA">Maui 5-Night Costco vs Expedia</button>
-          <button type="button" class="ai-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700" data-q="Roundtrip flights LAX to Tokyo in March 2027 comparing United, Delta, Alaska, and Google Flights">LAX → Tokyo March 2027</button>
-          <button type="button" class="ai-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700" data-q="4-star hotels in San Diego for 3 nights in January 2027 across Hotels.com, Booking.com, Priceline, and AAA">San Diego Hotels Jan 2027</button>
-        </div>
-
       </form>
 
       <div id="ai-status-banner" class="mt-3 hidden rounded-xl px-3 py-2 text-xs font-medium"></div>
@@ -1040,6 +1045,11 @@ Return ONLY valid JSON:
             const pTkt = opt.perTicket ? Number(opt.perTicket) : (pax > 1 && pTot > 0 ? (pTot / pax) : pTot);
             const u = sanitizeHttpUrl(opt.url) || safeUrl;
             const ns = stopRank(opt) === 0;
+            let srcHost = opt.source || '';
+            if (!srcHost && u && u !== '#') {
+              try { srcHost = new URL(u).hostname.replace(/^www\./, ''); } catch (e) {}
+            }
+            const checkedStr = String(opt.checkedAt || t.lastChecked || '').replace(/\s*·\s*Seats Available/i, '').trim();
             return `<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-white/80 dark:bg-slate-900/90 px-2.5 py-1.5 text-[11px]">
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1">
@@ -1048,6 +1058,7 @@ Return ONLY valid JSON:
                   ${opt.times ? `<span class="truncate text-slate-600">${escapeHtml(opt.times)}</span>` : ''}
                 </div>
                 ${opt.note ? `<div class="truncate text-[10px] text-slate-500">${escapeHtml(opt.note)}</div>` : ''}
+                ${(srcHost || checkedStr) ? `<div class="mt-0.5 truncate text-[9px] text-slate-400">${srcHost ? escapeHtml(srcHost) : ''}${srcHost && checkedStr ? ' · ' : ''}${checkedStr ? 'Checked ' + escapeHtml(checkedStr) : ''}</div>` : ''}
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 <div class="text-right tabular-nums">
@@ -1684,12 +1695,6 @@ Return ONLY valid JSON:
     document.getElementById('btn-clear-ai-results').addEventListener('click', () => {
       document.getElementById('ai-results-panel').classList.add('hidden');
     });
-    document.querySelectorAll('.ai-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.getElementById('q-ai-prompt').value = btn.dataset.q || '';
-        runGoogleAiTravelSearch();
-      });
-    });
 
     document.getElementById('q-ai-prompt')?.addEventListener('input', renderSiteLinks);
     document.getElementById('toggle-group-category')?.addEventListener('click', () => {
@@ -1715,24 +1720,237 @@ Return ONLY valid JSON:
       document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
     });
 
-    function applyTravelAuthUi() {
-      const sess = getAuthSession();
+    function setAuthSession(sess) {
+      try {
+        if (!sess) localStorage.removeItem(AUTH_SESSION_KEY);
+        else localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sess));
+      } catch (e) {}
+    }
+
+    function applyTravelAuthUi(sessOverride) {
+      const sess = sessOverride !== undefined ? sessOverride : getAuthSession();
       const loggedIn = !!(sess && sess.token);
       document.body.classList.toggle('auth-logged-out', !loggedIn);
       const lbl = document.getElementById('auth-user-label');
-      if (lbl) lbl.textContent = (loggedIn && sess.username) ? sess.username : 'Sign In';
+      const authBtn = document.getElementById('btn-auth-action');
+      const accUser = document.getElementById('account-username');
+      const accSub = document.getElementById('account-role-sub');
+      const overlay = document.getElementById('auth-overlay');
+      if (loggedIn) {
+        if (lbl) lbl.textContent = sess.username || 'Account';
+        if (authBtn) authBtn.title = `Signed in as ${sess.username || 'User'} (${sess.role || 'user'})`;
+        if (accUser) accUser.textContent = sess.username || 'Account';
+        if (accSub) accSub.textContent = `Role: ${(sess.role || 'user').toUpperCase()}${sess.email ? ' · ' + sess.email : ''}`;
+        if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
+      } else {
+        if (lbl) lbl.textContent = 'Sign In';
+        if (authBtn) authBtn.title = 'Sign In';
+      }
+      if (typeof renderTrips === 'function' && Array.isArray(state.trips)) renderTrips();
     }
 
+    function openAuthOverlay(reason) {
+      const overlay = document.getElementById('auth-overlay');
+      const sub = document.getElementById('auth-subtitle');
+      const err = document.getElementById('auth-error');
+      if (sub) sub.textContent = reason ? `Sign in with Google required to ${reason}` : 'Read-only browsing is open; sign in with Google to queue, edit, or sync';
+      if (err) { err.textContent = ''; err.classList.add('hidden'); }
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function initTravelGoogleSSO(clientId) {
+      const noteEl = document.getElementById('sso-status-note');
+      const btn = document.getElementById('custom-google-sso-btn');
+      const errEl = document.getElementById('auth-error');
+      if (!clientId || !btn) {
+        if (noteEl) noteEl.textContent = 'Google SSO is not configured yet on the server.';
+        return;
+      }
+      const tryInit = () => {
+        if (window.google && google.accounts && google.accounts.oauth2) {
+          if (noteEl) noteEl.textContent = 'Single Sign-On with your authorized Google account';
+          const tokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'openid email profile',
+            prompt: 'select_account',
+            callback: async (resp) => {
+              if (resp.error || !resp.access_token) {
+                if (errEl) { errEl.textContent = resp.error_description || 'Google Sign-In cancelled.'; errEl.classList.remove('hidden'); }
+                return;
+              }
+              if (errEl) errEl.classList.add('hidden');
+              btn.disabled = true;
+              btn.classList.add('opacity-70');
+              if (noteEl) noteEl.textContent = 'Verifying your authorized Google account...';
+              try {
+                const r = await fetch(SHEET_WEBHOOK_URL, {
+                  method: 'POST',
+                  body: JSON.stringify({ action: 'auth_sso_login', access_token: resp.access_token })
+                });
+                const data = await r.json();
+                if (!data.ok) {
+                  if (errEl) { errEl.textContent = data.error || 'Google SSO failed'; errEl.classList.remove('hidden'); }
+                  return;
+                }
+                const sess = { token: data.token, username: data.username, email: data.email, role: data.role, expiresAt: data.expiresAt };
+                setAuthSession(sess);
+                applyTravelAuthUi(sess);
+              } catch (err) {
+                if (errEl) { errEl.textContent = 'SSO error: ' + err.message; errEl.classList.remove('hidden'); }
+              } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-70');
+                if (noteEl) noteEl.textContent = 'Single Sign-On with your authorized Google account';
+              }
+            }
+          });
+          btn.onclick = () => {
+            if (errEl) errEl.classList.add('hidden');
+            tokenClient.requestAccessToken({ prompt: 'select_account' });
+          };
+        } else {
+          setTimeout(tryInit, 250);
+        }
+      };
+      tryInit();
+    }
+
+    async function bootstrapTravelAuth() {
+      const cached = getAuthSession();
+      if (cached) {
+        applyTravelAuthUi(cached);
+        try {
+          const res = await fetch(SHEET_WEBHOOK_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'auth_me', token: cached.token })
+          });
+          const data = await res.json();
+          if (data.ok && data.session) {
+            const refreshed = { ...cached, username: data.session.username, email: data.session.email, role: data.session.role };
+            setAuthSession(refreshed);
+            applyTravelAuthUi(refreshed);
+          } else {
+            setAuthSession(null);
+            applyTravelAuthUi(null);
+          }
+        } catch (e) {}
+      } else {
+        applyTravelAuthUi(null);
+      }
+      try {
+        const stRes = await fetch(`${SHEET_WEBHOOK_URL}?action=auth_status&t=${Date.now()}`, { cache: 'no-store' });
+        const st = await stRes.json();
+        if (st.ssoEnabled && st.googleClientId) initTravelGoogleSSO(st.googleClientId);
+      } catch (e) {}
+    }
+
+    document.getElementById('btn-auth-action')?.addEventListener('click', () => {
+      const sess = getAuthSession();
+      if (sess && sess.token) {
+        const m = document.getElementById('account-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      } else {
+        openAuthOverlay();
+      }
+    });
+    document.getElementById('close-auth-overlay')?.addEventListener('click', () => {
+      const o = document.getElementById('auth-overlay');
+      o.classList.add('hidden');
+      o.classList.remove('flex');
+    });
+    document.getElementById('close-account-modal')?.addEventListener('click', () => {
+      const m = document.getElementById('account-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+    document.getElementById('btn-sign-out')?.addEventListener('click', () => {
+      setAuthSession(null);
+      if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+      const m = document.getElementById('account-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      applyTravelAuthUi(null);
+    });
+
     (function init() {
-      applyTravelAuthUi();
+      state.trips = loadTrips();
+      bootstrapTravelAuth();
       window.addEventListener('storage', (ev) => {
         if (ev.key === AUTH_SESSION_KEY) applyTravelAuthUi();
       });
-      state.trips = loadTrips();
+      const topBtn = document.getElementById('btn-scroll-top');
+      if (topBtn) {
+        window.addEventListener('scroll', () => {
+          const show = window.scrollY > 280;
+          topBtn.classList.toggle('hidden', !show);
+          topBtn.classList.toggle('inline-flex', show);
+        }, { passive: true });
+        topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      }
       renderSiteLinks();
       renderTrips();
       syncTravelFromSheet();
     })();
   </script>
+
+  <button id="btn-scroll-top" type="button" aria-label="Back to Top" class="fixed bottom-5 right-4 z-40 hidden items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg transition hover:bg-indigo-700 md:hidden">
+    <i data-lucide="arrow-up" class="h-3.5 w-3.5"></i>
+    <span>Top</span>
+  </button>
+
+  <!-- Login Overlay (Google Sign-In, matching Deal page) -->
+  <div id="auth-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm overflow-y-auto">
+    <div class="modal-surface w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="logo.png?v=6" alt="Forky" class="h-11 w-11 rounded-xl object-cover shadow" />
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Sign in to Forky Travel</h2>
+            <p id="auth-subtitle" class="text-xs text-slate-500">Read-only browsing is open; sign in with Google to queue, edit, or sync</p>
+          </div>
+        </div>
+        <button id="close-auth-overlay" type="button" title="Continue read-only" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
+        <div class="flex justify-center">
+          <button id="custom-google-sso-btn" type="button" class="inline-flex w-full max-w-[300px] items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50">
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+            </svg>
+            <span>Sign in with Google</span>
+          </button>
+        </div>
+        <p id="sso-status-note" class="text-xs text-slate-500">Loading Google Sign-In...</p>
+      </div>
+      <p id="auth-error" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
+    </div>
+  </div>
+
+  <!-- Account Menu Modal (matching Deal page) -->
+  <div id="account-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+    <div class="modal-surface w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 id="account-username" class="text-base font-bold text-slate-900">Account</h3>
+          <p id="account-role-sub" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="close-account-modal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="space-y-2">
+        <button id="btn-sign-out" type="button" class="flex w-full items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-100">
+          <span class="flex items-center gap-2"><i data-lucide="log-out" class="h-4 w-4"></i> Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
