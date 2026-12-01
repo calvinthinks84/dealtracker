@@ -430,26 +430,21 @@
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label for="em-depart-time" class="block font-semibold text-slate-700">Depart Time / Window</label>
-            <input id="em-depart-time" type="text" list="em-time-presets" placeholder="e.g. Red-eye (8 PM - 12 AM) or 5:35 PM" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+            <label class="block font-semibold text-slate-700">Depart Time (Hourly)</label>
+            <div class="mt-1 flex items-center gap-2">
+              <select id="em-depart-from" aria-label="Depart from hour" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-900"></select>
+              <span class="text-slate-400">to</span>
+              <select id="em-depart-to" aria-label="Depart to hour" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-900"></select>
+            </div>
           </div>
           <div>
-            <label for="em-arrival-time" class="block font-semibold text-slate-700">Arrival Time / Window</label>
-            <input id="em-arrival-time" type="text" list="em-arrival-presets" placeholder="e.g. Before 9:00 AM+1 or Evening" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+            <label class="block font-semibold text-slate-700">Arrival Time (Hourly)</label>
+            <div class="mt-1 flex items-center gap-2">
+              <select id="em-arrive-from" aria-label="Arrive from hour" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-900"></select>
+              <span class="text-slate-400">to</span>
+              <select id="em-arrive-to" aria-label="Arrive to hour" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-900"></select>
+            </div>
           </div>
-          <datalist id="em-time-presets">
-            <option value="Red-eye (8:00 PM - 11:59 PM)"></option>
-            <option value="Early Morning (5:00 AM - 8:59 AM)"></option>
-            <option value="Morning (6:00 AM - 11:59 AM)"></option>
-            <option value="Afternoon (12:00 PM - 4:59 PM)"></option>
-            <option value="Evening (5:00 PM - 8:59 PM)"></option>
-          </datalist>
-          <datalist id="em-arrival-presets">
-            <option value="Morning (Before 12:00 PM)"></option>
-            <option value="Afternoon (12:00 PM - 4:59 PM)"></option>
-            <option value="Evening (5:00 PM - 9:59 PM)"></option>
-            <option value="Next Morning (+1 AM)"></option>
-          </datalist>
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
@@ -1302,6 +1297,37 @@ Return ONLY valid JSON:
       renderTrips();
     }
 
+    function fmtHour12(h) {
+      if (h === '' || h === null || h === undefined) return '';
+      const hr = Number(h);
+      if (Number.isNaN(hr)) return '';
+      const suffix = hr >= 12 ? 'PM' : 'AM';
+      const h12 = hr % 12 === 0 ? 12 : hr % 12;
+      return `${h12}:00 ${suffix}`;
+    }
+
+    function populateHourSelects() {
+      const ids = ['em-depart-from', 'em-depart-to', 'em-arrive-from', 'em-arrive-to'];
+      const opts = ['<option value="">Any</option>'];
+      for (let h = 0; h < 24; h++) {
+        opts.push(`<option value="${h}">${fmtHour12(h)}</option>`);
+      }
+      const htmlOpts = opts.join('');
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.options.length) el.innerHTML = htmlOpts;
+      });
+    }
+
+    function formatHourWindow(fromH, toH) {
+      const f = fromH !== '' && fromH !== null && fromH !== undefined ? fmtHour12(fromH) : '';
+      const t = toH !== '' && toH !== null && toH !== undefined ? fmtHour12(toH) : '';
+      if (f && t) return `${f} – ${t}`;
+      if (f) return `After ${f}`;
+      if (t) return `Before ${t}`;
+      return '';
+    }
+
     function openEditModal(id) {
       const t = state.trips.find(x => x.id === id);
       if (!t) return;
@@ -1315,8 +1341,12 @@ Return ONLY valid JSON:
       document.getElementById('em-dest').value = t.dest || '';
       document.getElementById('em-depart').value = t.depart || '';
       document.getElementById('em-ret').value = t.ret || '';
-      document.getElementById('em-depart-time').value = t.departTime || '';
-      document.getElementById('em-arrival-time').value = t.arrivalTime || '';
+      populateHourSelects();
+      const meta = loadMetaOverrides()[t.id] || {};
+      document.getElementById('em-depart-from').value = meta.departFrom ?? '';
+      document.getElementById('em-depart-to').value = meta.departTo ?? '';
+      document.getElementById('em-arrive-from').value = meta.arriveFrom ?? '';
+      document.getElementById('em-arrive-to').value = meta.arriveTo ?? '';
       document.getElementById('em-target').value = t.targetPrice !== null && t.targetPrice !== undefined ? t.targetPrice : '';
       document.getElementById('em-url').value = t.url || '';
       document.getElementById('em-promo').value = t.promo || '';
@@ -1354,9 +1384,20 @@ Return ONLY valid JSON:
       trip.dest = document.getElementById('em-dest').value.trim().toUpperCase();
       trip.depart = document.getElementById('em-depart').value.trim();
       trip.ret = document.getElementById('em-ret').value.trim();
-      trip.departTime = document.getElementById('em-depart-time').value.trim();
-      trip.arrivalTime = document.getElementById('em-arrival-time').value.trim();
-      saveMetaOverride(trip.id, { departTime: trip.departTime, arrivalTime: trip.arrivalTime });
+      const dFrom = document.getElementById('em-depart-from').value;
+      const dTo = document.getElementById('em-depart-to').value;
+      const aFrom = document.getElementById('em-arrive-from').value;
+      const aTo = document.getElementById('em-arrive-to').value;
+      trip.departTime = formatHourWindow(dFrom, dTo);
+      trip.arrivalTime = formatHourWindow(aFrom, aTo);
+      saveMetaOverride(trip.id, {
+        departFrom: dFrom,
+        departTo: dTo,
+        arriveFrom: aFrom,
+        arriveTo: aTo,
+        departTime: trip.departTime,
+        arrivalTime: trip.arrivalTime
+      });
       // Keep subtitle synced with updated time criteria so Travel Tracker sheet reflects it
       const baseSub = String(trip.subtitle || '').replace(/\s*·\s*(?:Depart|Arrive):[^·]+/gi, '').trim();
       const timeParts = [];
