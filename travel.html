@@ -357,6 +357,17 @@
       return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
     }
 
+    function fmtTicketMoney(n) {
+      const num = Number(n || 0);
+      return '$' + num.toLocaleString('en-US', { minimumFractionDigits: num % 1 ? 2 : 0, maximumFractionDigits: 2 });
+    }
+
+    function getTripTravelers(t) {
+      if (t && Number(t.travelers) > 0) return Number(t.travelers);
+      const m = String(t?.subtitle || t?.title || '').match(/(\d+)\s*(?:adults?|travelers?|people|pax|guests?)/i);
+      return m ? Math.max(1, Number(m[1])) : 1;
+    }
+
     function getAuthSession() {
       try {
         const raw = localStorage.getItem(AUTH_SESSION_KEY);
@@ -714,6 +725,7 @@ Return ONLY valid JSON:
         type: parsed.type || q.type,
         title: parsed.title || `${q.origin} → ${q.dest}`,
         subtitle: parsed.subtitle || `${q.travelers} Travelers`,
+        travelers: Number(q.travelers || 1),
         origin: parsed.origin || q.origin,
         dest: parsed.dest || q.dest,
         depart: parsed.depart || q.depart,
@@ -812,8 +824,18 @@ Return ONLY valid JSON:
 
             <div class="mt-3 flex items-baseline justify-between gap-2">
               <div>
-                <span class="text-2xl font-extrabold tabular-nums text-slate-900">${fmtMoney(t.bestPrice)}</span>
-                <span class="ml-1.5 text-xs text-slate-400 line-through tabular-nums">${fmtMoney(t.avg1y)} 1-yr avg</span>
+                ${(() => {
+                  const pax = getTripTravelers(t);
+                  const perTicket = pax > 1 && t.bestPrice > 0 ? (Number(t.bestPrice) / pax) : Number(t.bestPrice || 0);
+                  return `<div class="flex items-baseline gap-1.5">
+                    <span class="text-2xl font-extrabold tabular-nums text-slate-900">${fmtTicketMoney(perTicket)}</span>
+                    <span class="text-xs font-semibold text-slate-500">/ ticket</span>
+                  </div>
+                  <div class="text-xs font-semibold text-slate-700 tabular-nums">
+                    Total (${pax} ${pax === 1 ? 'traveler' : 'travelers'}): <span class="text-slate-900">${fmtMoney(t.bestPrice)}</span>
+                    <span class="ml-1 text-slate-400 line-through font-normal">${fmtMoney(t.avg1y)} 1-yr avg</span>
+                  </div>`;
+                })()}
               </div>
               ${pct > 0 ? `<span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">-${pct}% (${fmtMoney(sav)})</span>` : ''}
             </div>
@@ -886,7 +908,9 @@ Return ONLY valid JSON:
       document.getElementById('dm-badge').textContent = `${t.type} · ${t.status}`;
       document.getElementById('dm-title').textContent = t.title;
       document.getElementById('dm-subtitle').textContent = `${t.subtitle} · ${t.depart} to ${t.ret}`;
-      document.getElementById('dm-best-price').textContent = fmtMoney(t.bestPrice);
+      const pax = getTripTravelers(t);
+      const perTicket = pax > 1 && t.bestPrice > 0 ? (Number(t.bestPrice) / pax) : Number(t.bestPrice || 0);
+      document.getElementById('dm-best-price').textContent = `${fmtTicketMoney(perTicket)} / ticket (${fmtMoney(t.bestPrice)} total · ${pax} pax)`;
       document.getElementById('dm-best-site').textContent = t.bestSite;
       document.getElementById('dm-range').textContent = `${fmtMoney(t.low1y)} – ${fmtMoney(t.high1y)}`;
       document.getElementById('dm-avg').textContent = `1-Yr Avg: ${fmtMoney(t.avg1y)}`;
@@ -897,13 +921,23 @@ Return ONLY valid JSON:
       const offers = Array.isArray(t.offers) ? t.offers : [];
       offersBox.innerHTML = offers.map(o => {
         const href = sanitizeHttpUrl(o.url) || '#';
-        return `<div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-xs">
-          <div>
-            <div class="font-bold text-slate-900">${escapeHtml(o.site)}</div>
-            <div class="text-[11px] text-slate-500">${escapeHtml(o.note || '')}</div>
+        const oTotal = Number(o.price || 0);
+        const oPerTicket = o.perTicket ? Number(o.perTicket) : (pax > 1 && oTotal > 0 ? (oTotal / pax) : oTotal);
+        const flightMeta = [o.flightNumber, o.times, o.stops].filter(Boolean).join(' · ');
+        return `<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-slate-900">${escapeHtml(o.site)}</span>
+              ${o.flightNumber ? `<span class="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700">${escapeHtml(o.flightNumber)}</span>` : ''}
+            </div>
+            ${flightMeta ? `<div class="mt-0.5 text-[11px] font-medium text-slate-700">${escapeHtml(flightMeta)}</div>` : ''}
+            ${o.note ? `<div class="text-[11px] text-slate-500">${escapeHtml(o.note)}</div>` : ''}
           </div>
-          <div class="flex items-center gap-2.5">
-            <span class="text-sm font-bold tabular-nums text-slate-900">${fmtMoney(o.price)}</span>
+          <div class="flex shrink-0 items-center gap-2.5 text-right">
+            <div>
+              <div class="text-sm font-bold tabular-nums text-slate-900">${oPerTicket > 0 ? fmtTicketMoney(oPerTicket) + ' / tkt' : 'Check'}</div>
+              ${oTotal > 0 && pax > 1 ? `<div class="text-[10px] font-medium text-slate-500 tabular-nums">${fmtMoney(oTotal)} total</div>` : ''}
+            </div>
             <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-700 hover:bg-indigo-100">View</a>
           </div>
         </div>`;
