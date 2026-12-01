@@ -124,7 +124,7 @@
             <img src="logo.png?v=6" alt="Forky Travel" class="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-xl object-cover shadow-md ring-1 ring-indigo-500/20" />
             <div class="min-w-0">
               <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-xl">Forky Travel · Google AI Travel</h1>
-              <p class="hidden text-[11px] text-slate-500 sm:block">In-Page Google AI Travel Results · 1-Year History · Booking Predictions · Multi-Site Comparison</p>
+              <p class="hidden text-[11px] text-slate-500 sm:block">Trip Buckets · Multi-Offer Airline Cards · 1-Year History · Booking Predictions</p>
             </div>
           </div>
 
@@ -155,6 +155,9 @@
           <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
           <input id="filter-search" type="search" placeholder="Filter tracked trips, routes, airlines, hotels..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
         </div>
+        <select id="filter-category" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+          <option value="All">All Categories</option>
+        </select>
         <select id="filter-type" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
           <option value="All">All Trip Types</option>
           <option value="Flight">Flights</option>
@@ -162,6 +165,10 @@
           <option value="Package">Packages</option>
           <option value="Car">Car Rental</option>
         </select>
+        <button id="toggle-group-category" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100" title="Group trips into category buckets">
+          <i data-lucide="folder-kanban" class="h-3.5 w-3.5"></i>
+          <span>Bucketed</span>
+        </button>
         <select id="filter-status" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
           <option value="Current">Current (Active)</option>
           <option value="Needs Price Check">Needs Price Check</option>
@@ -189,8 +196,8 @@
             <i data-lucide="sparkles" class="h-4 w-4"></i>
           </span>
           <div>
-            <h2 class="text-sm font-bold text-slate-900 sm:text-base">Google AI Travel Search</h2>
-            <p class="text-xs text-slate-500">Powered by Google Search grounding across Google Flights, Kayak, Expedia, Hotels.com, Priceline, Booking.com, Costco Travel, AAA &amp; major airlines.</p>
+            <h2 class="text-sm font-bold text-slate-900 sm:text-base">Quick-Queue a Trip for Live Price Check</h2>
+            <p class="text-xs text-slate-500">Describe a flight, hotel, or package and queue it to Travel Tracker — then run <code class="rounded bg-slate-100 px-1 py-0.5 text-[11px] font-semibold">/checktravel</code> in chat to populate multi-airline offers &amp; 1-year history.</p>
           </div>
         </div>
         <span id="last-sync-badge" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">Connecting...</span>
@@ -201,10 +208,17 @@
         <div class="flex flex-col gap-2 sm:flex-row">
           <div class="relative flex-1">
             <i data-lucide="message-square-sparkles" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500"></i>
-            <input id="q-ai-prompt" type="text" placeholder="Ask Google AI Travel (e.g. 'Nonstop beach trip from LAX in Feb under $400' or '5-night Maui Costco resort package in April')..." class="w-full rounded-xl border border-indigo-200 bg-indigo-50/30 py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+            <input id="q-ai-prompt" type="text" placeholder="e.g. '6/17/27 red-eye flight from LAX to Buffalo for 6 people' or 'Maui 5-night resort in April'" class="w-full rounded-xl border border-indigo-200 bg-indigo-50/30 py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
           </div>
+          <input id="q-category" type="text" list="category-suggestions" placeholder="Bucket / Category (optional)" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none sm:w-48" />
+          <datalist id="category-suggestions">
+            <option value="Summer 2027 East Coast"></option>
+            <option value="Family Vacations"></option>
+            <option value="Weekend Getaways"></option>
+            <option value="Business Travel"></option>
+          </datalist>
           <button id="btn-ai-search" type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:from-indigo-700 hover:to-violet-700">
-            <i data-lucide="search" class="h-4 w-4"></i>
+            <i data-lucide="plus-circle" class="h-4 w-4"></i>
             <span>Parse &amp; Queue Trip</span>
           </button>
         </div>
@@ -402,12 +416,34 @@
       { id: 'aa', name: 'American & Major Airlines', url: () => `https://www.aa.com/booking/find-flights` }
     ];
 
+    const CATEGORY_OVERRIDES_KEY = 'forky_travel_categories_v1';
     let state = {
       trips: [],
       aiOptions: [],
+      groupByCategory: true,
       modalChart: null,
       inlineChart: null
     };
+
+    function loadCategoryOverrides() {
+      try { return JSON.parse(localStorage.getItem(CATEGORY_OVERRIDES_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function saveCategoryOverride(tripId, cat) {
+      try {
+        const map = loadCategoryOverrides();
+        map[tripId] = cat;
+        localStorage.setItem(CATEGORY_OVERRIDES_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+    function getTripCategory(t) {
+      const overrides = loadCategoryOverrides();
+      const raw = (t && t.category) || (t && overrides[t.id]) || '';
+      const clean = String(raw || '').trim();
+      if (clean) return clean;
+      const route = `${t?.origin || ''} ${t?.dest || ''} ${t?.title || ''}`.toUpperCase();
+      if (/BUF|DCA|IAD|BWI/.test(route)) return 'East Coast 2027';
+      return t?.type ? `${t.type}s` : 'General';
+    }
 
     function loadTrips() {
       try {
@@ -454,7 +490,8 @@
         const res = await fetch(`${SHEET_WEBHOOK_URL}?action=travel_items&t=${Date.now()}`, { cache: 'no-store' });
         const data = await res.json();
         if (data.ok && Array.isArray(data.trips)) {
-          state.trips = data.trips;
+          const catMap = loadCategoryOverrides();
+          state.trips = data.trips.map(t => ({ ...t, category: t.category || catMap[t.id] || getTripCategory(t) }));
           saveTrips();
           renderTrips();
           if (badge) badge.textContent = `Synced with Travel Tracker (${data.trips.length})`;
@@ -731,8 +768,10 @@ Return ONLY valid JSON:
         parsed = localParseTravelPrompt(raw, q);
       }
 
+      const chosenCategory = (document.getElementById('q-category')?.value || '').trim() || getTripCategory({ type: parsed.type || q.type, origin: parsed.origin || q.origin, dest: parsed.dest || q.dest, title: parsed.title });
       const queuedTrip = {
         id: 'trip-' + Date.now(),
+        category: chosenCategory,
         type: parsed.type || q.type,
         title: parsed.title || `${q.origin} → ${q.dest}`,
         subtitle: parsed.subtitle || `${q.travelers} Travelers`,
@@ -768,20 +807,34 @@ Return ONLY valid JSON:
       banner.className = 'mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800';
     }
 
+    function populateCategoryDropdown() {
+      const sel = document.getElementById('filter-category');
+      if (!sel) return;
+      const prev = sel.value || 'All';
+      const cats = Array.from(new Set(state.trips.map(t => getTripCategory(t)).filter(Boolean))).sort();
+      sel.innerHTML = `<option value="All">All Categories (${cats.length})</option>` +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (cats.includes(prev) || prev === 'All') sel.value = prev;
+    }
+
     function renderTrips() {
+      populateCategoryDropdown();
       const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const categoryFilter = document.getElementById('filter-category')?.value || 'All';
       const typeFilter = document.getElementById('filter-type').value;
       const statusFilter = document.getElementById('filter-status').value;
       const sortBy = document.getElementById('filter-sort').value;
 
       let list = state.trips.filter(t => {
+        const tCat = getTripCategory(t);
+        if (categoryFilter !== 'All' && tCat !== categoryFilter) return false;
         if (typeFilter !== 'All' && t.type !== typeFilter) return false;
         const targetHit = t.targetPrice && Number(t.bestPrice) <= Number(t.targetPrice);
         if (statusFilter === 'Current' && t.status === 'Booked') return false;
         else if (statusFilter === 'Target Met' && !targetHit) return false;
         else if (!['All', 'Current', 'Target Met'].includes(statusFilter) && t.status !== statusFilter) return false;
         if (search) {
-          const hay = [t.title, t.subtitle, t.origin, t.dest, t.bestSite, t.whenToBook, t.promo].join(' ').toLowerCase();
+          const hay = [t.title, t.subtitle, t.origin, t.dest, t.bestSite, t.whenToBook, t.promo, tCat].join(' ').toLowerCase();
           if (!hay.includes(search)) return false;
         }
         return true;
@@ -819,7 +872,7 @@ Return ONLY valid JSON:
         return m ? Number(m[1]) : 9;
       };
 
-      grid.innerHTML = list.map(t => {
+      const cardEntries = list.map(t => {
         const sav = Math.max(0, Number(t.avg1y || 0) - Number(t.bestPrice || 0));
         const pct = t.avg1y > 0 ? Math.round((sav / t.avg1y) * 100) : 0;
         const targetHit = t.targetPrice && Number(t.bestPrice) <= Number(t.targetPrice);
@@ -843,40 +896,74 @@ Return ONLY valid JSON:
           airlineGroups.get(airline).push(o);
         });
 
-        const subCardsHtml = Array.from(airlineGroups.entries()).map(([airline, opts]) => {
+        const allCats = Array.from(new Set([...state.trips.map(x => getTripCategory(x)), 'East Coast 2027', 'Family Vacations', 'Weekend Getaways', 'Business Travel'])).filter(Boolean).sort();
+        const tripCat = getTripCategory(t);
+
+        const subCardsHtml = Array.from(airlineGroups.entries()).map(([airline, opts], gIdx) => {
           const bestOpt = opts[0];
           const oTotal = Number(bestOpt.price || 0);
           const oPerTkt = bestOpt.perTicket ? Number(bestOpt.perTicket) : (pax > 1 && oTotal > 0 ? (oTotal / pax) : oTotal);
-          const oUrl = sanitizeHttpUrl(bestOpt.url) || safeUrl;
           const isNonstop = stopRank(bestOpt) === 0;
+          const visibleLimit = 3;
+
+          const renderOfferRow = (opt) => {
+            const pTot = Number(opt.price || 0);
+            const pTkt = opt.perTicket ? Number(opt.perTicket) : (pax > 1 && pTot > 0 ? (pTot / pax) : pTot);
+            const u = sanitizeHttpUrl(opt.url) || safeUrl;
+            const ns = stopRank(opt) === 0;
+            return `<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-white/80 px-2.5 py-1.5 text-[11px]">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1">
+                  ${opt.flightNumber ? `<span class="font-bold text-indigo-700">${escapeHtml(opt.flightNumber)}</span>` : ''}
+                  <span class="rounded px-1.5 py-0.2 text-[9px] font-bold ${ns ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">${escapeHtml(opt.stops || 'Option')}</span>
+                  ${opt.times ? `<span class="truncate text-slate-600">${escapeHtml(opt.times)}</span>` : ''}
+                </div>
+                ${opt.note ? `<div class="truncate text-[10px] text-slate-500">${escapeHtml(opt.note)}</div>` : ''}
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <div class="text-right tabular-nums">
+                  <div class="font-bold text-slate-900">${pTkt > 0 ? fmtTicketMoney(pTkt) : 'Check'}</div>
+                  ${pTot > 0 && pax > 1 ? `<div class="text-[9px] text-slate-500">${fmtMoney(pTot)}</div>` : ''}
+                </div>
+                <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="rounded-md bg-indigo-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-indigo-700">Book</a>
+              </div>
+            </div>`;
+          };
+
+          const extraCount = Math.max(0, opts.length - visibleLimit);
+          const subGroupId = `${t.id}-air-${gIdx}`.replace(/[^a-zA-Z0-9_-]/g, '');
+
           return `<div class="flex flex-col justify-between rounded-xl border ${isNonstop ? 'border-emerald-300 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-slate-200 bg-slate-50/70'} p-3">
             <div>
               <div class="flex items-center justify-between gap-1.5">
-                <span class="truncate text-xs font-bold text-slate-900">${escapeHtml(airline)}</span>
-                <span class="shrink-0 rounded-full ${isNonstop ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'} px-2 py-0.5 text-[10px] font-bold">${escapeHtml(bestOpt.stops || 'Flight')}</span>
+                <span class="truncate text-xs font-extrabold text-slate-900">${escapeHtml(airline)}</span>
+                <span class="shrink-0 rounded-full ${isNonstop ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'} px-2 py-0.5 text-[10px] font-bold">${opts.length} ${opts.length === 1 ? 'offer' : 'offers'}</span>
               </div>
-              <div class="mt-1.5 flex items-baseline gap-1">
+              <div class="mt-1 flex items-baseline gap-1 border-b border-slate-200/70 pb-2">
+                <span class="text-[10px] font-semibold uppercase text-slate-500">From</span>
                 <span class="text-lg font-extrabold tabular-nums text-slate-900">${oPerTkt > 0 ? fmtTicketMoney(oPerTkt) : 'Check'}</span>
                 <span class="text-[11px] font-medium text-slate-500">/ tkt</span>
                 ${oTotal > 0 && pax > 1 ? `<span class="ml-auto text-[11px] font-semibold text-slate-600 tabular-nums">${fmtMoney(oTotal)} total</span>` : ''}
               </div>
-              <div class="mt-1 text-[11px] font-medium text-slate-700">
-                ${bestOpt.flightNumber ? `<span class="font-bold text-indigo-700">${escapeHtml(bestOpt.flightNumber)}</span> · ` : ''}${escapeHtml(bestOpt.times || bestOpt.note || '')}
+              <div class="mt-2 space-y-1.5">
+                ${opts.slice(0, visibleLimit).map(renderOfferRow).join('')}
+                ${extraCount > 0 ? `<div id="${subGroupId}" class="hidden space-y-1.5">${opts.slice(visibleLimit).map(renderOfferRow).join('')}</div>` : ''}
               </div>
             </div>
-            <div class="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2">
-              <span class="text-[10px] font-semibold text-slate-500">${opts.length} ${opts.length === 1 ? 'option' : 'options'}</span>
-              <a href="${escapeHtml(oUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-indigo-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-indigo-700">Book / View</a>
-            </div>
+            ${extraCount > 0 ? `<button type="button" data-expand-target="${subGroupId}" data-extra-count="${extraCount}" class="btn-expand-suboffers mt-2 w-full rounded-lg border border-slate-200 bg-white py-1 text-[10px] font-bold text-indigo-700 hover:bg-indigo-50">+ Show ${extraCount} more ${escapeHtml(airline)} ${extraCount === 1 ? 'offer' : 'offers'}</button>` : ''}
           </div>`;
         }).join('');
 
-        return `<article class="card-surface rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
+        const cardHtml = `<article class="card-surface rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
           <!-- Main Destination Card Header & Best Offer -->
           <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">${escapeHtml(t.type)}</span>
+                <select data-cat-trip-id="${escapeHtml(t.id)}" aria-label="Trip category" class="trip-category-select rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
+                  ${allCats.map(c => `<option value="${escapeHtml(c)}" ${c === tripCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                  <option value="__new__">+ New Bucket...</option>
+                </select>
                 ${targetHit ? `<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">Target Met</span>` : ''}
                 <span class="rounded-full ${t.status === 'Book Now' ? 'bg-emerald-600 text-white' : 'bg-indigo-50 text-indigo-700'} px-2.5 py-0.5 text-[11px] font-semibold">${escapeHtml(t.status)}</span>
                 <span class="text-[11px] text-slate-400">${escapeHtml(t.lastChecked || '')}</span>
@@ -938,12 +1025,39 @@ Return ONLY valid JSON:
                 <input type="number" data-target-id="${escapeHtml(t.id)}" value="${t.targetPrice || ''}" placeholder="Any" class="trip-target-input w-20 rounded-lg border border-slate-200 px-2 py-0.5 text-xs font-semibold tabular-nums" />
               </div>
             </div>
-            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               ${subCardsHtml}
             </div>
           </div>` : ''}
         </article>`;
-      }).join('');
+        return { trip: t, category: tripCat, html: cardHtml };
+      });
+
+      if (state.groupByCategory) {
+        const buckets = new Map();
+        cardEntries.forEach(entry => {
+          if (!buckets.has(entry.category)) buckets.set(entry.category, []);
+          buckets.get(entry.category).push(entry);
+        });
+        grid.innerHTML = Array.from(buckets.entries()).map(([catName, entries]) => {
+          const bucketTotal = entries.reduce((s, e) => s + Number(e.trip.bestPrice || 0), 0);
+          return `<section class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200/70 bg-indigo-50/50 px-3.5 py-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="folder-open" class="h-4 w-4 text-indigo-600"></i>
+                <h3 class="text-xs font-extrabold uppercase tracking-wide text-indigo-900">${escapeHtml(catName)}</h3>
+                <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700">${entries.length} ${entries.length === 1 ? 'trip' : 'trips'}</span>
+              </div>
+              <div class="text-xs font-bold text-slate-700 tabular-nums">
+                Bucket Best Total: <span class="text-indigo-700">${fmtMoney(bucketTotal)}</span>
+              </div>
+            </div>
+            <div class="space-y-4">${entries.map(e => e.html).join('')}</div>
+          </section>`;
+        }).join('');
+      } else {
+        grid.innerHTML = cardEntries.map(e => e.html).join('');
+      }
 
       document.querySelectorAll('.trip-target-input').forEach(inp => {
         inp.addEventListener('change', e => {
@@ -954,6 +1068,34 @@ Return ONLY valid JSON:
             syncTripToSheet(trip);
             renderTrips();
           }
+        });
+      });
+
+      document.querySelectorAll('.trip-category-select').forEach(sel => {
+        sel.addEventListener('change', e => {
+          const trip = state.trips.find(x => x.id === e.target.dataset.catTripId);
+          if (!trip) return;
+          let nextCat = e.target.value;
+          if (nextCat === '__new__') {
+            const custom = window.prompt('Enter new trip bucket / category name:');
+            if (!custom || !custom.trim()) { renderTrips(); return; }
+            nextCat = custom.trim();
+          }
+          trip.category = nextCat;
+          saveCategoryOverride(trip.id, nextCat);
+          saveTrips();
+          syncTripToSheet(trip);
+          renderTrips();
+        });
+      });
+
+      document.querySelectorAll('.btn-expand-suboffers').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.expandTarget);
+          if (!target) return;
+          const isHidden = target.classList.toggle('hidden');
+          const extra = btn.dataset.extraCount || '';
+          btn.textContent = isHidden ? `+ Show ${extra} more offers` : 'Show fewer offers';
         });
       });
 
@@ -1228,7 +1370,19 @@ Return ONLY valid JSON:
     });
 
     document.getElementById('q-ai-prompt')?.addEventListener('input', renderSiteLinks);
-    ['filter-search', 'filter-type', 'filter-status', 'filter-sort'].forEach(id => {
+    document.getElementById('toggle-group-category')?.addEventListener('click', () => {
+      state.groupByCategory = !state.groupByCategory;
+      const btn = document.getElementById('toggle-group-category');
+      if (btn) {
+        btn.classList.toggle('bg-indigo-600', state.groupByCategory);
+        btn.classList.toggle('text-white', state.groupByCategory);
+        btn.classList.toggle('bg-indigo-50', !state.groupByCategory);
+        btn.classList.toggle('text-indigo-700', !state.groupByCategory);
+      }
+      renderTrips();
+    });
+
+    ['filter-search', 'filter-category', 'filter-type', 'filter-status', 'filter-sort'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderTrips);
       document.getElementById(id).addEventListener('change', renderTrips);
     });
