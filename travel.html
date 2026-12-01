@@ -116,9 +116,11 @@
         background: rgba(11, 17, 32, 0.94) !important;
       }
     }
+    body.auth-logged-out .auth-only { display: none !important; }
+    body:not(.auth-logged-out) .logged-out-only { display: none !important; }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900 auth-logged-out">
   <div id="desktop-top-dock" class="border-b border-slate-200/80 bg-white">
     <header class="border-b border-slate-200/60 bg-white">
       <div class="mx-auto max-w-7xl px-3 py-2.5 sm:px-6 sm:py-3 lg:px-8">
@@ -191,8 +193,8 @@
   </div>
 
   <main class="mx-auto max-w-7xl space-y-5 px-3 py-5 sm:px-6 lg:px-8">
-    <!-- Google AI Travel Search Engine (In-Page Results) -->
-    <section class="card-surface rounded-2xl border border-indigo-200/80 bg-white p-4 shadow-sm sm:p-6">
+    <!-- Google AI Travel Search Engine (Login Users Only) -->
+    <section id="ai-search-section" class="auth-only card-surface rounded-2xl border border-indigo-200/80 bg-white p-4 shadow-sm sm:p-6">
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
@@ -963,7 +965,8 @@ Return ONLY valid JSON:
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">${escapeHtml(t.type)}</span>
-                <select data-cat-trip-id="${escapeHtml(t.id)}" aria-label="Trip category" class="trip-category-select rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
+                <span class="logged-out-only rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">${escapeHtml(tripCat)}</span>
+                <select data-cat-trip-id="${escapeHtml(t.id)}" aria-label="Trip category" class="auth-only trip-category-select rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
                   ${allCats.map(c => `<option value="${escapeHtml(c)}" ${c === tripCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
                   <option value="__new__">+ New Bucket...</option>
                 </select>
@@ -1011,7 +1014,7 @@ Return ONLY valid JSON:
                 <button type="button" data-briefing-id="${escapeHtml(t.id)}" class="btn-open-briefing rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">Detail Briefing</button>
                 <button type="button" data-detail-id="${escapeHtml(t.id)}" class="btn-open-detail rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">1yr Graph &amp; Offer</button>
                 <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">Book</a>
-                <button type="button" data-del-id="${escapeHtml(t.id)}" title="Delete trip" class="btn-del-trip ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                <button type="button" data-del-id="${escapeHtml(t.id)}" title="Delete trip" class="auth-only btn-del-trip ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
                   <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
                 </button>
               </div>
@@ -1023,7 +1026,7 @@ Return ONLY valid JSON:
           <div class="mt-4 border-t border-slate-100 pt-3.5">
             <div class="mb-2 flex items-center justify-between">
               <h4 class="text-xs font-bold uppercase tracking-wide text-slate-600">Best Price by Airline &amp; Travel Site (${airlineGroups.size} Sub-Cards · ${sortedOffers.length} Total Options)</h4>
-              <div class="flex items-center gap-1.5 text-[11px]">
+              <div class="auth-only flex items-center gap-1.5 text-[11px]">
                 <span class="text-slate-500">Target $</span>
                 <input type="number" data-target-id="${escapeHtml(t.id)}" value="${t.targetPrice || ''}" placeholder="Any" class="trip-target-input w-20 rounded-lg border border-slate-200 px-2 py-0.5 text-xs font-semibold tabular-nums" />
               </div>
@@ -1396,11 +1399,19 @@ Return ONLY valid JSON:
       document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
     });
 
-    (function init() {
+    function applyTravelAuthUi() {
       const sess = getAuthSession();
-      if (sess && sess.username) {
-        document.getElementById('auth-user-label').textContent = sess.username;
-      }
+      const loggedIn = !!(sess && sess.token);
+      document.body.classList.toggle('auth-logged-out', !loggedIn);
+      const lbl = document.getElementById('auth-user-label');
+      if (lbl) lbl.textContent = (loggedIn && sess.username) ? sess.username : 'Sign In';
+    }
+
+    (function init() {
+      applyTravelAuthUi();
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === AUTH_SESSION_KEY) applyTravelAuthUi();
+      });
       state.trips = loadTrips();
       renderSiteLinks();
       renderTrips();
