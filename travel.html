@@ -964,12 +964,15 @@
       banner.className = 'mt-3 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-900';
       banner.classList.remove('hidden');
 
-      let parsed = null;
+      // Zero-token local parser first to avoid unnecessary Gemini API quota usage
+      const localAttempt = localParseTravelPrompt(raw, q);
+      const hasLocalRoute = /\bfrom\s+[A-Za-z\s]{2,20}?\s+to\s+[A-Za-z\s]{2,24}/i.test(raw);
+      let parsed = hasLocalRoute ? localAttempt : null;
       const parsePrompt = `Extract structured travel metadata ONLY from this request (do NOT search for prices): "${raw}"
 Return ONLY valid JSON:
 {"type":"Flight|Hotel|Package|Car","title":"short title e.g. LAX -> BUF (Red-eye)","subtitle":"travelers & preferences","origin":"airport/city","dest":"destination/airport","depart":"YYYY-MM-DD or empty","ret":"YYYY-MM-DD or empty","targetPrice":null}`;
 
-      const fastModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+      const fastModels = parsed ? [] : ['gemini-2.5-flash-lite', 'gemini-2.5-flash'];
       for (const modelId of fastModels) {
         try {
           const resp = await fetch(SHEET_WEBHOOK_URL, {
