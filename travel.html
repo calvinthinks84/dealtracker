@@ -428,6 +428,48 @@
       try { localStorage.setItem(TRAVEL_STORAGE_KEY, JSON.stringify(state.trips)); } catch (e) {}
     }
 
+    async function syncTripToSheet(trip) {
+      const sess = getAuthSession();
+      if (!sess || !sess.token) return;
+      try {
+        await fetch(SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'travel_save', token: sess.token, trip })
+        });
+        const badge = document.getElementById('last-sync-badge');
+        if (badge) badge.textContent = 'Synced to Travel Tracker tab';
+      } catch (e) {}
+    }
+
+    async function deleteTripFromSheet(trip) {
+      const sess = getAuthSession();
+      if (!sess || !sess.token) return;
+      try {
+        await fetch(SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'travel_delete', token: sess.token, trip })
+        });
+      } catch (e) {}
+    }
+
+    async function syncTravelFromSheet() {
+      const badge = document.getElementById('last-sync-badge');
+      try {
+        const res = await fetch(`${SHEET_WEBHOOK_URL}?action=travel_items&t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.trips)) {
+          if (data.trips.length > 0) {
+            state.trips = data.trips;
+            saveTrips();
+            renderTrips();
+          }
+          if (badge) badge.textContent = `Synced with Travel Tracker (${data.trips.length})`;
+        }
+      } catch (e) {
+        if (badge) badge.textContent = 'Offline / local cache';
+      }
+    }
+
     function getQueryParams() {
       return {
         aiPrompt: (document.getElementById('q-ai-prompt')?.value || '').trim(),
@@ -569,6 +611,7 @@
           if (trip) {
             trip.targetPrice = Number(e.target.value || 0) || null;
             saveTrips();
+            syncTripToSheet(trip);
             renderTrips();
           }
         });
@@ -580,8 +623,10 @@
 
       document.querySelectorAll('.btn-del-trip').forEach(btn => {
         btn.addEventListener('click', () => {
+          const removed = state.trips.find(x => x.id === btn.dataset.delId);
           state.trips = state.trips.filter(x => x.id !== btn.dataset.delId);
           saveTrips();
+          if (removed) deleteTripFromSheet(removed);
           renderTrips();
         });
       });
@@ -770,6 +815,7 @@ Return ONLY valid JSON:
 
       state.trips.unshift(newTrip);
       saveTrips();
+      syncTripToSheet(newTrip);
       renderTrips();
       banner.textContent = `Added "${newTrip.title}" (${fmtMoney(newTrip.bestPrice)} on ${newTrip.bestSite}) with 1-year history & booking prediction.`;
       banner.className = 'mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800';
@@ -802,7 +848,7 @@ Return ONLY valid JSON:
       const q = getQueryParams();
       const price = Number(prompt('Current best price ($):', '350') || 0);
       if (!price) return;
-      state.trips.unshift({
+      const manualTrip = {
         id: 'trip-' + Date.now(),
         type: q.type,
         title: `${q.origin} → ${q.dest}`,
@@ -825,8 +871,10 @@ Return ONLY valid JSON:
         url: TRAVEL_SITES[0].url(q),
         monthlyHistory1y: Array(12).fill(Math.round(price * 1.15)),
         offers: TRAVEL_SITES.slice(0, 4).map(s => ({ site: s.name, price, note: 'Check live rate', url: s.url(q) }))
-      });
+      };
+      state.trips.unshift(manualTrip);
       saveTrips();
+      syncTripToSheet(manualTrip);
       renderTrips();
     });
 
@@ -844,6 +892,7 @@ Return ONLY valid JSON:
       state.trips = loadTrips();
       renderSiteLinks();
       renderTrips();
+      syncTravelFromSheet();
     })();
   </script>
 </body>
