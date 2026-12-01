@@ -1439,8 +1439,14 @@
       return `https://www.google.com/search?tbm=shop&q=${q}`;
     }
 
+    function sanitizeHttpUrl(url) {
+      const u = String(url || '').trim();
+      return /^https?:\/\//i.test(u) ? u : '';
+    }
+
     function getDealUrl(item) {
-      if (item.url && String(item.url).startsWith('http')) return item.url;
+      const safeItemUrl = sanitizeHttpUrl(item.url);
+      if (safeItemUrl) return safeItemUrl;
       const n = String(item.name || '').toLowerCase();
       const matched = PRODUCT_URL_MAP.find(p => n.includes(p.match));
       if (matched) return matched.url;
@@ -1448,7 +1454,7 @@
     }
 
     function buildOffersFromItem(item) {
-      if (Array.isArray(item.offers) && item.offers.length > 0) return item.offers;
+      if (Array.isArray(item.offers) && item.offers.length > 0) return item.offers.map(o => ({ ...o, url: sanitizeHttpUrl(o.url) || getDealUrl(item) }));
       const list = [];
       if (item.retailer && Number(item.bestPrice) > 0) {
         list.push({
@@ -2852,20 +2858,18 @@
 
     document.getElementById('form-name').addEventListener('input', renderOnboardingSiteLinks);
     const GEMINI_KEY_STORAGE = 'wishlist_gemini_api_key_v1';
+    try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) {}
+    let _ephemeralGeminiKey = '';
 
     function loadGeminiKey() {
-      try {
-        return localStorage.getItem(GEMINI_KEY_STORAGE) || '';
-      } catch (e) {
-        return '';
-      }
+      if (_ephemeralGeminiKey) return _ephemeralGeminiKey;
+      const sess = typeof getAuthSession === 'function' ? getAuthSession() : null;
+      return (sess && sess.token) ? '__server_proxy__' : '';
     }
 
     function saveGeminiKey(val) {
-      try {
-        if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
-        else localStorage.removeItem(GEMINI_KEY_STORAGE);
-      } catch (e) {}
+      _ephemeralGeminiKey = String(val || '').trim();
+      try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) {}
     }
 
     function setAiStatus(msg, isError = false) {
@@ -3031,7 +3035,7 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
       const row = document.getElementById('gemini-key-row');
       row.classList.toggle('hidden');
       const savedKey = loadGeminiKey();
-      if (savedKey && !document.getElementById('gemini-api-key').value) {
+      if (savedKey && savedKey !== '__server_proxy__' && !document.getElementById('gemini-api-key').value) {
         document.getElementById('gemini-api-key').value = savedKey;
       }
     });
@@ -3047,7 +3051,7 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
       if (typeof requireAuth === 'function' && !requireAuth('submit new items')) return;
       document.getElementById('ai-modal-status').classList.add('hidden');
       const savedKey = loadGeminiKey();
-      if (savedKey) document.getElementById('ai-modal-key-input').value = savedKey;
+      if (savedKey && savedKey !== '__server_proxy__') document.getElementById('ai-modal-key-input').value = savedKey;
       const modal = document.getElementById('ai-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -3095,6 +3099,16 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
       if (_geminiModelPromiseCache.has(apiKey)) return _geminiModelPromiseCache.get(apiKey);
       const p = (async () => {
         try {
+          if (apiKey === '__server_proxy__') {
+            const sess = typeof getAuthSession === 'function' ? getAuthSession() : null;
+            if (!sess || !sess.token) return [];
+            const resp = await fetch(SHEET_WEBHOOK_URL, {
+              method: 'POST',
+              body: JSON.stringify({ action: 'gemini_list_models', token: sess.token })
+            });
+            const data = await resp.json();
+            return Array.isArray(data.models) ? data.models : [];
+          }
           const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
           if (!resp.ok) return [];
           const data = await resp.json();
@@ -3121,7 +3135,6 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
       const tryModel = async (modelId, useSearch) => {
         const exKey = `${apiKey}::${modelId}`;
         if (_exhaustedGeminiModels.has(exKey)) return null;
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const genCfg = { responseMimeType: 'application/json' };
         if (!useSearch && /(2\.5|3\.)/.test(modelId)) {
           genCfg.thinkingConfig = { thinkingBudget: 0 };
@@ -3133,27 +3146,57 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timer = ctrl ? setTimeout(() => ctrl.abort(), useSearch ? 20000 : 8000) : null;
         try {
-          let resp = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-            signal: ctrl ? ctrl.signal : undefined
-          });
-          if (resp.status === 429) {
-            const peekBody = await resp.clone().text().catch(() => '');
-            if (/limit:\s*0/i.test(peekBody)) {
-              _exhaustedGeminiModels.add(exKey);
-            } else if (!noSearch && !/exceeded your current quota/i.test(peekBody)) {
-              await new Promise(r => setTimeout(r, 2500));
-              resp = await fetch(endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-              });
+          let data = null;
+          let status = 0;
+          let errText = '';
+          if (apiKey === '__server_proxy__') {
+            const sess = typeof getAuthSession === 'function' ? getAuthSession() : null;
+            if (!sess || !sess.token) throw new Error('Sign in to use AI features.');
+            const proxyResp = await fetch(SHEET_WEBHOOK_URL, {
+              method: 'POST',
+              body: JSON.stringify({ action: 'gemini_generate', token: sess.token, modelId, payload }),
+              signal: ctrl ? ctrl.signal : undefined
+            });
+            const proxyJson = await proxyResp.json();
+            if (proxyJson.ok && proxyJson.data) {
+              status = 200;
+              data = proxyJson.data;
+            } else {
+              status = Number(proxyJson.status || 400);
+              errText = String(proxyJson.error || '');
+              if (status === 429 && /limit:\s*0/i.test(errText)) {
+                _exhaustedGeminiModels.add(exKey);
+              }
+            }
+          } else {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            let resp = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+              signal: ctrl ? ctrl.signal : undefined
+            });
+            if (resp.status === 429) {
+              const peekBody = await resp.clone().text().catch(() => '');
+              if (/limit:\s*0/i.test(peekBody)) {
+                _exhaustedGeminiModels.add(exKey);
+              } else if (!noSearch && !/exceeded your current quota/i.test(peekBody)) {
+                await new Promise(r => setTimeout(r, 2500));
+                resp = await fetch(endpoint, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(payload)
+                });
+              }
+            }
+            status = resp.status;
+            if (resp.ok) {
+              data = await resp.json();
+            } else {
+              errText = await resp.text().catch(() => '');
             }
           }
-          if (resp.ok) {
-            const data = await resp.json();
+          if (status === 200 && data) {
             const cand = data?.candidates?.[0];
             const parts = cand?.content?.parts || [];
             const text = parts.map(p => p.text || '').join('\n');
@@ -3166,11 +3209,10 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
             parsed._groundedCount = groundedUrls.length;
             return parsed;
           }
-          if (resp.status === 429) {
+          if (status === 429) {
             lastErr = 'Gemini API quota reached (429). Wait ~60s for per-minute quota to reset, or check your plan/billing at aistudio.google.com.';
-          } else if (resp.status !== 404 && resp.status !== 400) {
-            const errBody = await resp.text().catch(() => '');
-            lastErr = `Gemini API error (${resp.status}): ${errBody.slice(0, 140)}`;
+          } else if (status !== 404 && status !== 400) {
+            lastErr = `Gemini API error (${status}): ${errText.slice(0, 140)}`;
           }
         } catch (e) {
           lastErr = e.name === 'AbortError'
@@ -4220,19 +4262,8 @@ Instructions:
       }
 
       async function hydrateServerGeminiKey(token) {
-        if (!token) return;
-        try {
-          const r = await fetch(SHEET_WEBHOOK_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'get_gemini_key', token })
-          });
-          const d = await r.json();
-          if (d.ok && d.apiKey) {
-            if (typeof saveGeminiKey === 'function') saveGeminiKey(d.apiKey);
-            const inp = document.getElementById('gemini-api-key');
-            if (inp && !inp.value) inp.value = d.apiKey;
-          }
-        } catch (e) {}
+        // Security: Gemini API calls are proxied server-side via Apps Script (raw key never leaves PropertiesService).
+        try { localStorage.removeItem('wishlist_gemini_api_key_v1'); } catch (e) {}
       }
 
       function applySessionUI(sess) {
