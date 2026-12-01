@@ -1328,6 +1328,28 @@ Return ONLY valid JSON:
       return '';
     }
 
+    function parseHour12To24(str) {
+      const m = String(str || '').trim().match(/^(\d{1,2})(?::\d{2})?\s*(AM|PM)$/i);
+      if (!m) return '';
+      let h = Number(m[1]) % 12;
+      if (m[2].toUpperCase() === 'PM') h += 12;
+      return String(h);
+    }
+
+    function parseHourWindow(str) {
+      const s = String(str || '').trim();
+      if (!s) return { from: '', to: '' };
+      const parts = s.split(/\s*[–\-]\s*/);
+      if (parts.length === 2) {
+        return { from: parseHour12To24(parts[0]), to: parseHour12To24(parts[1]) };
+      }
+      const afterM = s.match(/^After\s+(.+)$/i);
+      if (afterM) return { from: parseHour12To24(afterM[1]), to: '' };
+      const beforeM = s.match(/^Before\s+(.+)$/i);
+      if (beforeM) return { from: '', to: parseHour12To24(beforeM[1]) };
+      return { from: '', to: '' };
+    }
+
     function openEditModal(id) {
       const t = state.trips.find(x => x.id === id);
       if (!t) return;
@@ -1343,10 +1365,12 @@ Return ONLY valid JSON:
       document.getElementById('em-ret').value = t.ret || '';
       populateHourSelects();
       const meta = loadMetaOverrides()[t.id] || {};
-      document.getElementById('em-depart-from').value = meta.departFrom ?? '';
-      document.getElementById('em-depart-to').value = meta.departTo ?? '';
-      document.getElementById('em-arrive-from').value = meta.arriveFrom ?? '';
-      document.getElementById('em-arrive-to').value = meta.arriveTo ?? '';
+      const parsedDep = parseHourWindow(t.departTime);
+      const parsedArr = parseHourWindow(t.arrivalTime);
+      document.getElementById('em-depart-from').value = (meta.departFrom !== undefined && meta.departFrom !== '') ? meta.departFrom : parsedDep.from;
+      document.getElementById('em-depart-to').value = (meta.departTo !== undefined && meta.departTo !== '') ? meta.departTo : parsedDep.to;
+      document.getElementById('em-arrive-from').value = (meta.arriveFrom !== undefined && meta.arriveFrom !== '') ? meta.arriveFrom : parsedArr.from;
+      document.getElementById('em-arrive-to').value = (meta.arriveTo !== undefined && meta.arriveTo !== '') ? meta.arriveTo : parsedArr.to;
       document.getElementById('em-target').value = t.targetPrice !== null && t.targetPrice !== undefined ? t.targetPrice : '';
       document.getElementById('em-url').value = t.url || '';
       document.getElementById('em-promo').value = t.promo || '';
