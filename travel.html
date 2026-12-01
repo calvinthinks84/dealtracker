@@ -61,13 +61,46 @@
       color: #f1f5f9 !important;
     }
     html.dark .text-slate-900 { color: #f8fafc !important; }
+    html.dark .text-slate-800 { color: #e2e8f0 !important; }
     html.dark .text-slate-700 { color: #cbd5e1 !important; }
     html.dark .text-slate-600 { color: #94a3b8 !important; }
     html.dark .text-slate-500 { color: #94a3b8 !important; }
-    html.dark .bg-slate-50 { background-color: #1e293b !important; }
-    html.dark .bg-slate-100 { background-color: #1e293b !important; }
+    html.dark .text-slate-400 { color: #64748b !important; }
+    html.dark .text-indigo-900 { color: #e0e7ff !important; }
+    html.dark .text-indigo-800 { color: #c7d2fe !important; }
+    html.dark .text-indigo-700 { color: #a5b4fc !important; }
+    html.dark .text-indigo-600 { color: #818cf8 !important; }
+    html.dark .text-emerald-800 { color: #6ee7b7 !important; }
+    html.dark .text-emerald-700 { color: #34d399 !important; }
+    html.dark .text-emerald-600 { color: #34d399 !important; }
+    html.dark .text-amber-900 { color: #fde68a !important; }
+    html.dark .text-rose-600 { color: #fda4af !important; }
     html.dark .bg-white { background-color: #0f172a !important; }
-    html.dark .border-slate-200, html.dark .border-slate-200\/80 { border-color: #1e293b !important; }
+    html.dark .bg-slate-50, html.dark .bg-slate-50\/50, html.dark .bg-slate-50\/70 {
+      background-color: #1e293b !important;
+    }
+    html.dark .bg-slate-100 { background-color: #1e293b !important; }
+    html.dark .bg-slate-200 { background-color: #334155 !important; }
+    html.dark .bg-slate-900 { background-color: #334155 !important; }
+    html.dark .bg-indigo-50, html.dark .bg-indigo-50\/30, html.dark .bg-indigo-50\/50 {
+      background-color: rgba(49, 46, 129, 0.35) !important;
+    }
+    html.dark .bg-indigo-100 { background-color: rgba(67, 56, 202, 0.38) !important; }
+    html.dark .bg-emerald-50, html.dark .bg-emerald-50\/30, html.dark .bg-emerald-50\/40, html.dark .bg-emerald-50\/70 {
+      background-color: rgba(6, 78, 59, 0.35) !important;
+    }
+    html.dark .bg-emerald-100 { background-color: rgba(6, 95, 70, 0.45) !important; }
+    html.dark .bg-amber-50 { background-color: rgba(120, 53, 15, 0.35) !important; }
+    html.dark .bg-rose-50 { background-color: rgba(136, 19, 55, 0.35) !important; }
+    html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/60, html.dark .border-slate-200\/70, html.dark .border-slate-200\/80, html.dark .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    html.dark .border-indigo-200, html.dark .border-indigo-200\/70, html.dark .border-indigo-200\/80, html.dark .border-indigo-300 {
+      border-color: rgba(99, 102, 241, 0.4) !important;
+    }
+    html.dark .border-emerald-300 { border-color: rgba(16, 185, 129, 0.45) !important; }
+    html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-slate-100:hover { background-color: #334155 !important; }
+    html.dark .hover\:bg-indigo-100:hover { background-color: rgba(79, 70, 229, 0.45) !important; }
     @media (min-width: 768px) {
       #desktop-top-dock {
         position: sticky;
@@ -1092,10 +1125,27 @@ Return ONLY valid JSON:
               legend: {
                 display: true,
                 position: 'bottom',
-                labels: { boxWidth: 12, usePointStyle: true, font: { size: 11 } }
+                labels: {
+                  boxWidth: 12,
+                  usePointStyle: true,
+                  color: document.documentElement.classList.contains('dark') ? '#e2e8f0' : '#334155',
+                  font: { size: 11 }
+                }
               }
             },
-            scales: { y: { ticks: { callback: v => '$' + v } } }
+            scales: {
+              x: {
+                ticks: { color: document.documentElement.classList.contains('dark') ? '#94a3b8' : '#64748b' },
+                grid: { color: document.documentElement.classList.contains('dark') ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.06)' }
+              },
+              y: {
+                ticks: {
+                  color: document.documentElement.classList.contains('dark') ? '#94a3b8' : '#64748b',
+                  callback: v => '$' + v
+                },
+                grid: { color: document.documentElement.classList.contains('dark') ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.06)' }
+              }
+            }
           }
         });
       };
