@@ -950,14 +950,51 @@ Return ONLY valid JSON:
 
       const renderModalChart = (selectedLabel, airlinePrice) => {
         const refBase = Number(t.bestPrice || baseSeries[11] || 1);
-        const ratio = (airlinePrice && refBase > 0) ? (airlinePrice / refBase) : 1;
-        const series = (selectedLabel === 'All Airlines' || !airlinePrice)
-          ? baseSeries
-          : baseSeries.map(v => Math.round(v * ratio));
-        const minV = Math.min(...series);
-        const maxV = Math.max(...series);
-        const avgV = Math.round(series.reduce((a, b) => a + b, 0) / series.length);
-        const color = palette[selectedLabel] || '#4f46e5';
+        const fallbackPalette = ['#0284c7', '#d97706', '#dc2626', '#2563eb', '#7c3aed', '#059669', '#db2777'];
+        let datasets = [];
+        let allVals = [];
+
+        if (selectedLabel === 'All Airlines' && airlineBestMap.size > 0) {
+          let cIdx = 0;
+          airlineBestMap.forEach((p, name) => {
+            const ratio = refBase > 0 ? (p / refBase) : 1;
+            const series = baseSeries.map(v => Math.round(v * ratio));
+            const color = palette[name] || fallbackPalette[cIdx % fallbackPalette.length];
+            cIdx++;
+            allVals.push(...series);
+            datasets.push({
+              label: `${name} (${fmtMoney(p)})`,
+              data: series,
+              borderColor: color,
+              backgroundColor: color + '18',
+              fill: false,
+              borderWidth: 2.5,
+              tension: 0.35,
+              pointRadius: 3
+            });
+          });
+        } else {
+          const ratio = (airlinePrice && refBase > 0) ? (airlinePrice / refBase) : 1;
+          const series = (selectedLabel === 'All Airlines' || !airlinePrice)
+            ? baseSeries
+            : baseSeries.map(v => Math.round(v * ratio));
+          const color = palette[selectedLabel] || '#4f46e5';
+          allVals = series;
+          datasets.push({
+            label: `${selectedLabel} (${fmtMoney(airlinePrice || refBase)})`,
+            data: series,
+            borderColor: color,
+            backgroundColor: color + '22',
+            fill: true,
+            borderWidth: 2.5,
+            tension: 0.35,
+            pointRadius: 3
+          });
+        }
+
+        const minV = allVals.length ? Math.min(...allVals) : 0;
+        const maxV = allVals.length ? Math.max(...allVals) : 0;
+        const avgV = allVals.length ? Math.round(allVals.reduce((a, b) => a + b, 0) / allVals.length) : 0;
 
         const sumEl = document.getElementById('dm-chart-summary');
         if (sumEl) {
@@ -968,22 +1005,17 @@ Return ONLY valid JSON:
         if (state.modalChart) state.modalChart.destroy();
         state.modalChart = new Chart(ctx, {
           type: 'line',
-          data: {
-            labels: months,
-            datasets: [{
-              label: `${selectedLabel} ($)`,
-              data: series,
-              borderColor: color,
-              backgroundColor: color + '22',
-              fill: true,
-              tension: 0.35,
-              pointRadius: 3
-            }]
-          },
+          data: { labels: months, datasets },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            plugins: {
+              legend: {
+                display: true,
+                position: 'bottom',
+                labels: { boxWidth: 12, usePointStyle: true, font: { size: 11 } }
+              }
+            },
             scales: { y: { ticks: { callback: v => '$' + v } } }
           }
         });
