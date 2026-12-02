@@ -1684,14 +1684,55 @@
     }
 
     function buildOffersFromItem(item) {
-      if (Array.isArray(item.offers) && item.offers.length > 0) return item.offers.map(o => ({ ...o, url: sanitizeHttpUrl(o.url) || resolveOfferUrl(item, o.retailer) }));
+      const parseStockLabel = (rawText) => {
+        const s = String(rawText || '').toLowerCase();
+        if (!s) return '';
+        if (/\b(out of stock|sold out|unavailable|oos)\b/.test(s)) return 'Out of Stock';
+        if (/\bbackorder(?:ed)?\b/.test(s)) return 'Backorder';
+        if (/\b(in-store only|in store only|pickup only)\b/.test(s)) return 'In-Store Only';
+        if (/\bin stock\b/.test(s)) return 'In Stock';
+        if (/\blimited stock\b/.test(s)) return 'Limited Stock';
+        return '';
+      };
+      const findOfferMeta = (retName) => {
+        if (!item || !Array.isArray(item.offerLinks)) return null;
+        const rn = String(retName || '').trim().toLowerCase();
+        if (!rn) return null;
+        return item.offerLinks.find(ol => String(ol.retailer || '').trim().toLowerCase() === rn)
+          || item.offerLinks.find(ol => {
+            const or = String(ol.retailer || '').trim().toLowerCase();
+            return or && (or.includes(rn) || rn.includes(or));
+          })
+          || null;
+      };
+
+      if (Array.isArray(item.offers) && item.offers.length > 0) {
+        return item.offers.map(o => {
+          const meta = findOfferMeta(o.retailer);
+          const stockStatus = o.stockStatus
+            || parseStockLabel(o.fulfillment)
+            || parseStockLabel(o.promo)
+            || parseStockLabel(meta && meta.status)
+            || parseStockLabel(item.lastChecked)
+            || 'Check Stock';
+          return { ...o, stockStatus, url: sanitizeHttpUrl(o.url) || resolveOfferUrl(item, o.retailer) };
+        });
+      }
+
       const list = [];
+      const bestMeta = findOfferMeta(item.retailer);
+      const bestStock = parseStockLabel(bestMeta && bestMeta.status)
+        || parseStockLabel(item.lastChecked)
+        || parseStockLabel(item.couponDetails)
+        || 'Check Stock';
+
       if (item.retailer && Number(item.bestPrice) > 0) {
         list.push({
           retailer: item.retailer,
           listed: Number(item.bestPrice),
           promo: item.promoCode || item.couponDetails || 'Best tracked price',
           net: Number(item.bestPrice),
+          stockStatus: bestStock,
           fulfillment: 'See retailer page',
           perks: item.cashbackPct ? `${item.cashbackPct}% ${item.cashbackSource || 'cashback'}` : 'Synced from Forky Deals Tracker',
           rating: `Best Deal (${fmtCurrency(item.bestPrice)})`,
@@ -1708,15 +1749,40 @@
           if (!ret || isNaN(price)) return;
           const isDupBest = item.retailer && ret.toLowerCase() === String(item.retailer).trim().toLowerCase() && Math.abs(price - Number(item.bestPrice)) < 0.01;
           if (isDupBest) return;
+          const meta = findOfferMeta(ret);
+          const stockStatus = parseStockLabel(note)
+            || parseStockLabel(meta && meta.status)
+            || 'Check Stock';
           list.push({
             retailer: ret,
             listed: price,
             promo: note || 'Standard retail listing',
             net: price,
-            fulfillment: 'Check stock online',
+            stockStatus,
+            fulfillment: 'See retailer page',
             perks: '',
             rating: fmtCurrency(price),
             url: resolveOfferUrl(item, ret) || getDealUrl(item)
+          });
+        });
+      }
+      if (Array.isArray(item.offerLinks)) {
+        item.offerLinks.forEach(ol => {
+          const ret = String(ol.retailer || '').trim();
+          if (!ret) return;
+          const already = list.some(x => String(x.retailer || '').trim().toLowerCase() === ret.toLowerCase());
+          if (already) return;
+          const olPrice = Number(String(ol.price || '').replace(/[$,]/g, '')) || 0;
+          list.push({
+            retailer: ret,
+            listed: olPrice,
+            promo: 'Verified offer link',
+            net: olPrice,
+            stockStatus: parseStockLabel(ol.status) || 'Check Stock',
+            fulfillment: ol.lastVerified ? `Verified ${ol.lastVerified}` : 'See retailer page',
+            perks: '',
+            rating: olPrice > 0 ? fmtCurrency(olPrice) : 'Check',
+            url: sanitizeHttpUrl(ol.url) || getDealUrl(item)
           });
         });
       }
@@ -2398,6 +2464,7 @@
                 <thead class="bg-slate-50 text-[13px] font-semibold uppercase text-slate-500">
                   <tr>
                     <th class="px-3 py-2.5">Retailer</th>
+                    <th class="px-3 py-2.5">Stock</th>
                     <th class="px-3 py-2.5 text-right">Net Price</th>
                     <th class="px-3 py-2.5">Promo / Coupon</th>
                     <th class="px-3 py-2.5">Fulfillment &amp; Perks</th>
@@ -2405,9 +2472,21 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
-                  ${offers.map(o => `
+                  ${offers.map(o => {
+                    const st = o.stockStatus || 'Check Stock';
+                    const stCls = st === 'In Stock'
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : (st === 'Out of Stock'
+                        ? 'bg-rose-100 text-rose-700'
+                        : (st === 'Backorder' || st === 'Limited Stock' || st === 'In-Store Only'
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-slate-100 text-slate-600'));
+                    return `
                     <tr>
                       <td class="px-3 py-2.5 font-semibold text-slate-900">${escapeHtml(o.retailer)}</td>
+                      <td class="whitespace-nowrap px-3 py-2.5">
+                        <span class="inline-flex items-center rounded-md px-2 py-0.5 text-[12px] font-bold ${stCls}">${escapeHtml(st)}</span>
+                      </td>
                       <td class="whitespace-nowrap px-3 py-2.5 text-right font-bold tabular-nums text-slate-900">${o.net > 0 ? fmtCurrency(o.net) : '<span class="text-slate-500 font-medium">Check Site</span>'}</td>
                       <td class="px-3 py-2.5 text-slate-600">${escapeHtml(o.promo)}</td>
                       <td class="px-3 py-2.5 text-slate-500">
@@ -2421,7 +2500,7 @@
                         </a>
                       </td>
                     </tr>
-                  `).join('')}
+                  `; }).join('')}
                 </tbody>
               </table>
             </div>
