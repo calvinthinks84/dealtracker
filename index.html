@@ -1332,7 +1332,15 @@
       { match: 'b6e', url: 'https://www.bestbuy.com/product/lg-55-class-b6e-oled-ai-4k-smart-webos-tv-with-perfect-black-and-vivid-color-2026/JJ8VPZZ7PZ/sku/6680628' },
       { match: 'bravia 6', url: 'https://electronics.sony.com/tv-video/televisions/all-tvs/p/k55a60' },
       { match: '27us500', url: 'https://www.lg.com/us/monitors/lg-27us500-w-4k-uhd-monitor' },
-      { match: 'sandisk 1tb', url: 'https://www.bestbuy.com/product/sandisk-1tb-portable-drive-up-to-600mb-s-read-speeds-4x-faster-than-hdd-durable-up-to-2m-drop-protection-usb-type-c-black/JXJ62CQY83/sku/6686769' }
+      { match: 'sandisk 1tb', url: 'https://www.bestbuy.com/product/sandisk-1tb-portable-drive-up-to-600mb-s-read-speeds-4x-faster-than-hdd-durable-up-to-2m-drop-protection-usb-type-c-black/JXJ62CQY83/sku/6686769' },
+      { match: 'lexar 1tb', url: 'https://www.microcenter.com/product/693438/lexar-sl300-1tb-ssd-usb-32-gen-2-portable-solid-state-drive' },
+      { match: 'disneyland 3-day', url: 'https://www.getawaytoday.com/tickets/disneyland-resort/disneylandresortcaliforniaresidentofferds' },
+      { match: 'magic key', url: 'https://disneyland.disney.go.com/magic-key/' },
+      { match: 'hoka transport', url: 'https://www.hoka.com/en/us/men-hiking/transport-2/1171851.html' },
+      { match: 'new balance 1080', url: 'https://www.newbalance.com/pd/1080v15/M1080V15_RU-FTW-802829-PMG-NA.html' },
+      { match: 'dyson cord free', url: 'https://www.target.com/p/casdon-toys-dyson-cord-free-toy-vacuum/-/A-76466887' },
+      { match: 'mammoth mountain', url: 'https://www.mammothmountain.com/plan-your-trip/tickets/winter-lift-tickets' },
+      { match: 'the big set', url: 'https://www.getsuperspace.com/products/the-big-set' }
     ];
 
     const PRODUCT_MODEL_MAP = [
@@ -1575,7 +1583,7 @@
             fulfillment: 'Check stock online',
             perks: '',
             rating: fmtCurrency(price),
-            url: resolveOfferUrl(item, ret)
+            url: resolveOfferUrl(item, ret) || getDealUrl(item)
           });
         });
       }
@@ -2859,20 +2867,22 @@
 
           if (si.otherPrices) {
             String(si.otherPrices).split('|').forEach(part => {
-              const m = part.trim().match(/^(.+?)\s+\$([\d,]+(?:\.\d{1,2})?)/);
+              const trimmed = part.trim();
+              if (/\$\s*[\d,]+(?:\.\d{1,2})?\s*(?:-|–|to)?\s*(?:\$\s*[\d,]+)?\s*off\b/i.test(trimmed)) return;
+              const m = trimmed.match(/^(.+?)\s+\$([\d,]+(?:\.\d{1,2})?)/);
               if (!m) return;
-              const ret = m[1].trim();
+              const ret = m[1].trim().replace(/:$/, '');
               const price = parseFloat(m[2].replace(/,/g, ''));
               if (ret && !isNaN(price) && price > 0 && (lowestPrice <= 0 || price < lowestPrice)) {
                 lowestPrice = price;
                 lowestRetailer = ret;
-                lowestUrl = findOfferUrl(ret) || getRetailerStoreUrl(ret, si.name);
+                lowestUrl = findOfferUrl(ret) || resolveOfferUrl(si, ret) || sanitizeHttpUrl(si.url);
               }
             });
           }
 
           if (!lowestUrl) {
-            lowestUrl = getDealUrl({ ...si, retailer: lowestRetailer, url: '' });
+            lowestUrl = sanitizeHttpUrl(si.url) || resolveOfferUrl(si, lowestRetailer) || getDealUrl({ ...si, retailer: lowestRetailer, url: '' });
           }
           return { bestPrice: lowestPrice, retailer: lowestRetailer, url: lowestUrl };
         };
