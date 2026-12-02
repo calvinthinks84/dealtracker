@@ -290,12 +290,8 @@
           <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
             <i data-lucide="sparkles" class="h-4 w-4"></i>
           </span>
-          <div>
-            <h2 class="text-[16px] font-bold text-slate-900 sm:text-[18px]">Quick-Queue a Trip for Live Price Check</h2>
-            <p class="text-[14px] text-slate-500">Describe a flight, hotel, or package and queue it to Travel Tracker — then run <code class="rounded bg-slate-100 px-1 py-0.5 text-[13px] font-semibold">/checktravel</code> in chat to populate multi-airline offers &amp; 1-year history.</p>
-          </div>
+          <h2 class="text-[16px] font-bold text-slate-900 sm:text-[18px]">Quick-Queue a Trip for Live Price Check</h2>
         </div>
-        <span id="last-sync-badge" class="rounded-full bg-slate-100 px-2.5 py-1 text-[13px] font-medium text-slate-600">Connecting...</span>
       </div>
 
       <!-- Natural-Language AI Search Bar -->
@@ -2023,14 +2019,22 @@ Return ONLY valid JSON:
       const accSub = document.getElementById('account-role-sub');
       const overlay = document.getElementById('auth-overlay');
       if (loggedIn) {
-        if (lbl) lbl.textContent = sess.username || 'Account';
-        if (authBtn) authBtn.title = `Signed in as ${sess.username || 'User'} (${sess.role || 'user'})`;
+        if (lbl) { lbl.textContent = ''; lbl.classList.add('hidden'); }
+        if (authBtn) {
+          authBtn.classList.add('w-8', 'sm:w-9', 'px-0');
+          authBtn.classList.remove('px-2.5');
+          authBtn.title = `Account (${sess.username || sess.email || 'User'})`;
+        }
         if (accUser) accUser.textContent = sess.username || 'Account';
         if (accSub) accSub.textContent = `Role: ${(sess.role || 'user').toUpperCase()}${sess.email ? ' · ' + sess.email : ''}`;
         if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
       } else {
-        if (lbl) lbl.textContent = 'Sign In';
-        if (authBtn) authBtn.title = 'Sign In';
+        if (lbl) { lbl.textContent = 'Sign In'; lbl.classList.remove('hidden'); }
+        if (authBtn) {
+          authBtn.classList.remove('w-8', 'sm:w-9', 'px-0');
+          authBtn.classList.add('px-2.5');
+          authBtn.title = 'Sign In';
+        }
       }
       if (typeof renderTrips === 'function' && Array.isArray(state.trips)) renderTrips();
     }
