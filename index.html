@@ -1068,10 +1068,8 @@
 
     function renderChartRangePills(activeRange, target) {
       const opts = [
-        { k: '5d', label: '5D' },
-        { k: '1m', label: '1M' },
-        { k: '2m', label: '2M' },
-        { k: '6m', label: '6M' }
+        { k: '5d', label: '5 Days' },
+        { k: '6m', label: '6 Months' }
       ];
       return `<div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[12px] font-bold">
         ${opts.map(o => `<button type="button" data-chart-range="${o.k}" data-chart-target="${target}" class="chart-range-btn rounded-md px-2 py-0.5 transition ${activeRange === o.k ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-indigo-700'}">${o.label}</button>`).join('')}
@@ -2204,7 +2202,7 @@
             <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h3 class="text-[16px] font-bold text-slate-900">Price History</h3>
-                <p class="text-[14px] text-slate-500">Select timeframe (5D / 1M / 2M / 6M) &amp; item</p>
+                <p class="text-[14px] text-slate-500">Select timeframe (5 Days / 6 Months) &amp; item</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 ${renderChartRangePills(state.chartRange || '6m', 'analytics')}
