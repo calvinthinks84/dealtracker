@@ -2328,8 +2328,7 @@
       if (rBtn.dataset.chartTarget === 'detail' && state.activeDetailId) {
         openDetailModal(state.activeDetailId);
       } else {
-        renderAnalyticsView(getFilteredItems());
-        initCharts(getFilteredItems());
+        renderAll();
       }
     });
 
