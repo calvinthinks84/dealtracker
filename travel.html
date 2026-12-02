@@ -1828,34 +1828,58 @@ Return ONLY valid JSON:
         .filter(pt => pt && Number(pt.price) > 0 && Number(pt.ts) > 0)
         .sort((a, b) => a.ts - b.ts);
 
-      const getRangeLabelsAndSeries = (rangeKey, full12Series, curPerTkt) => {
+      const get5DaySeries = (curPerTkt, airlineName = null) => {
         const fmtDay = ts => new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-        if (rangeKey === '1y') return { labels: months, series: full12Series };
+        const dayKey = ts => {
+          const d = new Date(ts);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
         const dayMs = 24 * 60 * 60 * 1000;
         const now = Date.now();
-        const winDays = rangeKey === '5d' ? 5 : (rangeKey === '1m' ? 30 : (rangeKey === '2m' ? 60 : 180));
-        const inWin = sheetHist.filter(pt => pt.ts >= now - winDays * dayMs);
-        if (inWin.length >= 2) {
-          const pts = inWin.map(pt => ({
-            label: fmtDay(pt.ts),
-            val: pax > 1 ? Math.round((Number(pt.price) / pax) * 100) / 100 : Number(pt.price)
-          }));
-          if (Math.abs(pts[pts.length - 1].val - curPerTkt) > 0.5) {
-            pts.push({ label: 'Now', val: curPerTkt });
+        const normAir = airlineName ? airlineName.toLowerCase().replace(/\s*airlines?|\s*air lines?/g, '').trim() : '';
+
+        // Filter to carrier-specific snapshots when building an individual airline line
+        const relevantHist = normAir
+          ? sheetHist.filter(pt => String(pt.source || '').toLowerCase().includes(normAir))
+          : sheetHist;
+
+        const byDay = new Map();
+        relevantHist.forEach(pt => {
+          const val = pax > 1 ? Math.round((Number(pt.price) / pax) * 100) / 100 : Number(pt.price);
+          if (val > 0) byDay.set(dayKey(pt.ts), val);
+        });
+
+        const daySlots = [4, 3, 2, 1, 0].map(offset => {
+          const ts = now - offset * dayMs;
+          return { key: dayKey(ts), label: offset === 0 ? 'Now' : fmtDay(ts) };
+        });
+
+        // Baseline for days earlier than the first recorded snapshot
+        const firstRecorded = relevantHist.length > 0
+          ? (pax > 1 ? Math.round((Number(relevantHist[0].price) / pax) * 100) / 100 : Number(relevantHist[0].price))
+          : curPerTkt;
+
+        let carry = firstRecorded > 0 ? firstRecorded : curPerTkt;
+        const labels = [];
+        const series = [];
+        daySlots.forEach((slot, idx) => {
+          if (idx === daySlots.length - 1) {
+            labels.push('Now');
+            series.push(curPerTkt);
           } else {
-            pts[pts.length - 1].label = 'Now';
+            if (byDay.has(slot.key)) {
+              carry = byDay.get(slot.key);
+            }
+            labels.push(slot.label);
+            series.push(carry);
           }
-          return { labels: pts.map(p => p.label), series: pts.map(p => p.val) };
-        }
-        if (rangeKey === '5d') {
-          const prevVal = inWin.length === 1
-            ? (pax > 1 ? Math.round((Number(inWin[0].price) / pax) * 100) / 100 : Number(inWin[0].price))
-            : curPerTkt;
-          return {
-            labels: [fmtDay(now - 4*dayMs), fmtDay(now - 3*dayMs), fmtDay(now - 2*dayMs), fmtDay(now - 1*dayMs), 'Now'],
-            series: [prevVal, prevVal, prevVal, curPerTkt, curPerTkt]
-          };
-        }
+        });
+        return { labels, series };
+      };
+
+      const getRangeLabelsAndSeries = (rangeKey, full12Series, curPerTkt) => {
+        if (rangeKey === '1y') return { labels: months, series: full12Series };
+        if (rangeKey === '5d') return get5DaySeries(curPerTkt, null);
         const sliceN = rangeKey === '1m' ? 2 : (rangeKey === '2m' ? 3 : 6);
         return { labels: months.slice(-sliceN), series: full12Series.slice(-sliceN) };
       };
@@ -1885,8 +1909,9 @@ Return ONLY valid JSON:
         if (selectedLabel === 'All Airlines' && airlineBestMap.size > 0) {
           let cIdx = 0;
           airlineBestMap.forEach((p, name) => {
-            const ratio = refBase > 0 ? (p / refBase) : 1;
-            const series = rangedBase.series.map(v => Math.round(v * ratio * 100) / 100);
+            const series = activeModalRange === '5d'
+              ? get5DaySeries(p, name).series
+              : rangedBase.series.map(v => Math.round(v * (refBase > 0 ? (p / refBase) : 1) * 100) / 100);
             const color = palette[name] || fallbackPalette[cIdx % fallbackPalette.length];
             cIdx++;
             allVals.push(...series);
@@ -1902,14 +1927,17 @@ Return ONLY valid JSON:
             });
           });
         } else {
+          const curP = airlinePrice || refBase;
           const ratio = (airlinePrice && refBase > 0) ? (airlinePrice / refBase) : 1;
-          const series = (selectedLabel === 'All Airlines' || !airlinePrice)
-            ? rangedBase.series
-            : rangedBase.series.map(v => Math.round(v * ratio * 100) / 100);
+          const series = activeModalRange === '5d'
+            ? get5DaySeries(curP, selectedLabel === 'All Airlines' ? null : selectedLabel).series
+            : ((selectedLabel === 'All Airlines' || !airlinePrice)
+                ? rangedBase.series
+                : rangedBase.series.map(v => Math.round(v * ratio * 100) / 100));
           const color = palette[selectedLabel] || '#4f46e5';
           allVals = series;
           datasets.push({
-            label: `${selectedLabel} (${fmtTicketMoney(airlinePrice || refBase)}/tkt)`,
+            label: `${selectedLabel} (${fmtTicketMoney(curP)}/tkt)`,
             data: series,
             borderColor: color,
             backgroundColor: color + '18',
