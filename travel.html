@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
   <style>
     body {
+      font-size: 18px;
       font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
@@ -47,10 +48,10 @@
     body { padding-bottom: env(safe-area-inset-bottom); -webkit-tap-highlight-color: transparent; }
     @media (max-width: 640px) {
       html { font-size: 16px; }
-      input:not(.trip-target-input), textarea { font-size: 16px !important; }
-      select { font-size: 12px !important; line-height: 1.35 !important; }
-      header .text-\[11px\] {
-        font-size: 11px !important;
+      input:not(.trip-target-input), textarea { font-size: 18px !important; }
+      select { font-size: 14px !important; line-height: 1.35 !important; }
+      header .text-\[13px\] {
+        font-size: 13px !important;
         line-height: 1.25 !important;
       }
     }
@@ -126,7 +127,7 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900 auth-logged-out">
   <!-- Pull-to-Refresh Indicator (for iOS Web App & Mobile) -->
-  <div id="ptr-indicator" class="flex items-center justify-center overflow-hidden bg-indigo-50 text-xs font-semibold text-indigo-700 transition-[height] duration-150" style="height: 0px;">
+  <div id="ptr-indicator" class="flex items-center justify-center overflow-hidden bg-indigo-50 text-[14px] font-semibold text-indigo-700 transition-[height] duration-150" style="height: 0px;">
     <div class="flex items-center gap-2 py-2">
       <i id="ptr-icon" data-lucide="arrow-down" class="h-4 w-4 transition-transform duration-150"></i>
       <span id="ptr-text">Pull down to sync</span>
@@ -138,7 +139,7 @@
       <div class="flex items-center justify-between gap-2">
         <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <img src="logo.png?v=6" alt="Forky Travels" class="h-10 w-10 sm:h-14 sm:w-14 shrink-0 rounded-xl sm:rounded-2xl object-cover shadow-md ring-1 ring-indigo-500/20" />
-          <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-xl">Forky Travels</h1>
+          <h1 class="truncate text-[18px] font-bold tracking-tight text-slate-900 sm:text-[22px]">Forky Travels</h1>
         </div>
 
         <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -146,7 +147,7 @@
             href="./index.html"
             title="Deals"
             aria-label="Deals"
-            class="inline-flex h-8 w-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700 sm:h-9 sm:w-auto sm:px-3"
+            class="inline-flex h-8 w-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white text-[14px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700 sm:h-9 sm:w-auto sm:px-3"
           >
             <i data-lucide="tag" class="h-4 w-4 shrink-0 text-indigo-600"></i>
             <span class="hidden sm:inline">Deals</span>
@@ -157,7 +158,7 @@
             rel="noopener noreferrer"
             title="Google Sheet"
             aria-label="Google Sheet"
-            class="auth-only inline-flex h-8 w-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700 sm:h-9 sm:w-auto sm:px-3"
+            class="auth-only inline-flex h-8 w-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white text-[14px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700 sm:h-9 sm:w-auto sm:px-3"
           >
             <i data-lucide="file-spreadsheet" class="h-4 w-4 shrink-0 text-emerald-600"></i>
             <span class="hidden sm:inline">Google Sheet</span>
@@ -175,7 +176,7 @@
             id="btn-auth-action"
             type="button"
             title="Sign In"
-            class="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700 sm:h-9"
+            class="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 text-[13px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-700 sm:h-9"
           >
             <i data-lucide="user-circle" class="h-4 w-4 shrink-0 text-indigo-600"></i>
             <span id="auth-user-label">Sign In</span>
@@ -190,15 +191,15 @@
     <div class="modal-surface max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
       <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
-          <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">Flight Deal Analyst Briefing</span>
-          <h3 id="bm-title" class="mt-1 text-lg font-bold text-slate-900"></h3>
-          <p id="bm-subtitle" class="text-xs text-slate-500"></p>
+          <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[13px] font-bold text-indigo-700">Flight Deal Analyst Briefing</span>
+          <h3 id="bm-title" class="mt-1 text-[20px] font-bold text-slate-900"></h3>
+          <p id="bm-subtitle" class="text-[14px] text-slate-500"></p>
         </div>
         <button id="close-briefing-modal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
       </div>
-      <div id="bm-body" class="mt-4 space-y-3 text-xs text-slate-700"></div>
+      <div id="bm-body" class="mt-4 space-y-3 text-[14px] text-slate-700"></div>
     </div>
   </div>
 
@@ -206,24 +207,24 @@
       <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <div class="relative w-full sm:min-w-[200px] sm:flex-1">
           <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-          <input id="filter-search" type="search" placeholder="Filter tracked trips, routes, airlines, hotels..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+          <input id="filter-search" type="search" placeholder="Filter tracked trips, routes, airlines, hotels..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3 text-[14px] text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
         </div>
         <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-        <select id="filter-category" aria-label="Filter by owner" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+        <select id="filter-category" aria-label="Filter by owner" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[14px] font-semibold text-slate-700">
           <option value="All">All Owners</option>
         </select>
-        <select id="filter-type" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+        <select id="filter-type" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[14px] font-semibold text-slate-700">
           <option value="All">All Trip Types</option>
           <option value="Flight">Flights</option>
           <option value="Hotel">Hotels</option>
           <option value="Package">Packages</option>
           <option value="Car">Car Rental</option>
         </select>
-        <button id="toggle-group-category" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-600 bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700" title="Group trips into category buckets">
+        <button id="toggle-group-category" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-600 bg-indigo-600 px-3 py-2 text-[14px] font-semibold text-white shadow-sm transition hover:bg-indigo-700" title="Group trips into category buckets">
           <i data-lucide="folder-kanban" class="h-3.5 w-3.5"></i>
           <span>Bucketed</span>
         </button>
-        <select id="filter-status" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+        <select id="filter-status" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[14px] font-semibold text-slate-700">
           <option value="Current">Current (Active)</option>
           <option value="Needs Price Check">Needs Price Check</option>
           <option value="Target Met">Target Met</option>
@@ -232,7 +233,7 @@
           <option value="Booked">Booked</option>
           <option value="All">All Statuses</option>
         </select>
-        <select id="filter-sort" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+        <select id="filter-sort" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[14px] font-semibold text-slate-700">
           <option value="savingsPct">Sort: Highest Savings %</option>
           <option value="priceAsc">Sort: Lowest Price</option>
           <option value="targetFirst">Sort: Target Met First</option>
@@ -251,11 +252,11 @@
             <i data-lucide="sparkles" class="h-4 w-4"></i>
           </span>
           <div>
-            <h2 class="text-sm font-bold text-slate-900 sm:text-base">Quick-Queue a Trip for Live Price Check</h2>
-            <p class="text-xs text-slate-500">Describe a flight, hotel, or package and queue it to Travel Tracker — then run <code class="rounded bg-slate-100 px-1 py-0.5 text-[11px] font-semibold">/checktravel</code> in chat to populate multi-airline offers &amp; 1-year history.</p>
+            <h2 class="text-[16px] font-bold text-slate-900 sm:text-[18px]">Quick-Queue a Trip for Live Price Check</h2>
+            <p class="text-[14px] text-slate-500">Describe a flight, hotel, or package and queue it to Travel Tracker — then run <code class="rounded bg-slate-100 px-1 py-0.5 text-[13px] font-semibold">/checktravel</code> in chat to populate multi-airline offers &amp; 1-year history.</p>
           </div>
         </div>
-        <span id="last-sync-badge" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">Connecting...</span>
+        <span id="last-sync-badge" class="rounded-full bg-slate-100 px-2.5 py-1 text-[13px] font-medium text-slate-600">Connecting...</span>
       </div>
 
       <!-- Natural-Language AI Search Bar -->
@@ -263,35 +264,35 @@
         <div class="flex flex-col gap-2 sm:flex-row">
           <div class="relative flex-1">
             <i data-lucide="message-square-sparkles" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500"></i>
-            <input id="q-ai-prompt" type="text" placeholder="e.g. '6/17/27 red-eye flight from LAX to Buffalo for 6 people' or 'Maui 5-night resort in April'" class="w-full rounded-xl border border-indigo-200 bg-indigo-50/30 py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+            <input id="q-ai-prompt" type="text" placeholder="e.g. '6/17/27 red-eye flight from LAX to Buffalo for 6 people' or 'Maui 5-night resort in April'" class="w-full rounded-xl border border-indigo-200 bg-indigo-50/30 py-2.5 pl-10 pr-3 text-[16px] text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
           </div>
-          <input id="q-category" type="text" list="category-suggestions" placeholder="Bucket (e.g. East Coast 2027)" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none sm:w-48" />
+          <input id="q-category" type="text" list="category-suggestions" placeholder="Bucket (e.g. East Coast 2027)" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-[14px] font-semibold text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none sm:w-48" />
           <datalist id="category-suggestions">
             <option value="Summer 2027 East Coast"></option>
             <option value="Family Vacations"></option>
             <option value="Weekend Getaways"></option>
             <option value="Business Travel"></option>
           </datalist>
-          <button id="btn-ai-search" type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:from-indigo-700 hover:to-violet-700">
+          <button id="btn-ai-search" type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-[14px] font-bold text-white shadow-sm transition hover:from-indigo-700 hover:to-violet-700">
             <i data-lucide="plus-circle" class="h-4 w-4"></i>
             <span>Parse &amp; Queue Trip</span>
           </button>
         </div>
       </form>
 
-      <div id="ai-status-banner" class="mt-3 hidden rounded-xl px-3 py-2 text-xs font-medium"></div>
+      <div id="ai-status-banner" class="mt-3 hidden rounded-xl px-3 py-2 text-[14px] font-medium"></div>
 
       <!-- IN-PAGE GOOGLE AI TRAVEL RESULTS CONTAINER -->
       <div id="ai-results-panel" class="mt-4 hidden space-y-4 border-t border-slate-200 pt-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold text-indigo-800">
+            <span class="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-[13px] font-bold text-indigo-800">
               <i data-lucide="sparkles" class="h-3 w-3"></i> Google AI Travel Results
             </span>
-            <h3 id="ai-res-heading" class="mt-1 text-base font-bold text-slate-900"></h3>
-            <p id="ai-res-summary" class="text-xs text-slate-600"></p>
+            <h3 id="ai-res-heading" class="mt-1 text-[18px] font-bold text-slate-900"></h3>
+            <p id="ai-res-summary" class="text-[14px] text-slate-600"></p>
           </div>
-          <button id="btn-clear-ai-results" type="button" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100">Clear Results</button>
+          <button id="btn-clear-ai-results" type="button" class="rounded-lg border border-slate-200 px-2.5 py-1 text-[14px] font-semibold text-slate-600 hover:bg-slate-100">Clear Results</button>
         </div>
 
         <!-- Curated Option Cards (Displayed Inside travel.html) -->
@@ -301,23 +302,23 @@
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-3.5">
             <div class="mb-2 flex items-center justify-between">
-              <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">1-Year Price History &amp; Booking Window</h4>
-              <span id="ai-res-signal" class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800"></span>
+              <h4 class="text-[14px] font-bold uppercase tracking-wide text-slate-700">1-Year Price History &amp; Booking Window</h4>
+              <span id="ai-res-signal" class="rounded-full bg-emerald-100 px-2 py-0.5 text-[13px] font-bold text-emerald-800"></span>
             </div>
-            <p id="ai-res-prediction" class="mb-2 text-xs text-slate-700"></p>
+            <p id="ai-res-prediction" class="mb-2 text-[14px] text-slate-700"></p>
             <div class="h-44 w-full">
               <canvas id="ai-res-chart"></canvas>
             </div>
           </div>
 
           <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-3.5">
-            <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-700">Cross-Site Price &amp; Perk Comparison</h4>
+            <h4 class="mb-2 text-[14px] font-bold uppercase tracking-wide text-slate-700">Cross-Site Price &amp; Perk Comparison</h4>
             <div id="ai-res-sites" class="max-h-56 space-y-1.5 overflow-y-auto pr-1"></div>
           </div>
         </div>
 
         <!-- Google Search Grounding Sources -->
-        <div id="ai-res-sources" class="hidden flex-wrap items-center gap-1.5 text-[11px]"></div>
+        <div id="ai-res-sources" class="hidden flex-wrap items-center gap-1.5 text-[13px]"></div>
       </div>
 
     </section>
@@ -325,27 +326,27 @@
     <!-- KPI Summary Row -->
     <section class="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <div class="card-surface rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
-        <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Tracked Trips</div>
-        <div id="kpi-count" class="mt-1 text-2xl font-bold tabular-nums text-slate-900">0</div>
+        <div class="text-[13px] font-semibold uppercase tracking-wide text-slate-500">Tracked Trips</div>
+        <div id="kpi-count" class="mt-1 text-[26px] font-bold tabular-nums text-slate-900">0</div>
       </div>
       <div class="card-surface rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
-        <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Book Now Signals</div>
-        <div id="kpi-book-now" class="mt-1 text-2xl font-bold tabular-nums text-emerald-600">0</div>
+        <div class="text-[13px] font-semibold uppercase tracking-wide text-slate-500">Book Now Signals</div>
+        <div id="kpi-book-now" class="mt-1 text-[26px] font-bold tabular-nums text-emerald-600">0</div>
       </div>
       <div class="card-surface rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
-        <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Target Met</div>
-        <div id="kpi-target-met" class="mt-1 text-2xl font-bold tabular-nums text-indigo-600">0</div>
+        <div class="text-[13px] font-semibold uppercase tracking-wide text-slate-500">Target Met</div>
+        <div id="kpi-target-met" class="mt-1 text-[26px] font-bold tabular-nums text-indigo-600">0</div>
       </div>
       <div class="card-surface rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
-        <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Est. Total Savings</div>
-        <div id="kpi-savings" class="mt-1 text-2xl font-bold tabular-nums text-emerald-600">$0</div>
+        <div class="text-[13px] font-semibold uppercase tracking-wide text-slate-500">Est. Total Savings</div>
+        <div id="kpi-savings" class="mt-1 text-[26px] font-bold tabular-nums text-emerald-600">$0</div>
       </div>
     </section>
 
     <!-- Tracked Travel Cards -->
     <section>
       <div class="mb-2.5 flex items-center justify-between">
-        <h2 class="text-sm font-bold text-slate-900 sm:text-base">Saved &amp; Tracked Trips (Synced with Travel Tracker Sheet)</h2>
+        <h2 class="text-[16px] font-bold text-slate-900 sm:text-[18px]">Saved &amp; Tracked Trips (Synced with Travel Tracker Sheet)</h2>
 
       </div>
       <div id="trips-grid" class="space-y-5"></div>
@@ -357,9 +358,9 @@
     <div class="modal-surface max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
       <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
-          <span id="dm-badge" class="inline-block rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700"></span>
-          <h3 id="dm-title" class="mt-1 text-lg font-bold text-slate-900"></h3>
-          <p id="dm-subtitle" class="text-xs text-slate-500"></p>
+          <span id="dm-badge" class="inline-block rounded-full bg-indigo-50 px-2.5 py-0.5 text-[13px] font-semibold text-indigo-700"></span>
+          <h3 id="dm-title" class="mt-1 text-[20px] font-bold text-slate-900"></h3>
+          <p id="dm-subtitle" class="text-[14px] text-slate-500"></p>
         </div>
         <button id="close-detail-modal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <i data-lucide="x" class="h-5 w-5"></i>
@@ -368,26 +369,26 @@
 
       <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div class="rounded-xl bg-slate-50 p-3">
-          <div class="text-[11px] font-semibold text-slate-500">Best Current Price</div>
-          <div id="dm-best-price" class="mt-0.5 text-xl font-bold tabular-nums text-slate-900"></div>
-          <div id="dm-best-site" class="text-xs font-medium text-indigo-600"></div>
+          <div class="text-[13px] font-semibold text-slate-500">Best Current Price</div>
+          <div id="dm-best-price" class="mt-0.5 text-[22px] font-bold tabular-nums text-slate-900"></div>
+          <div id="dm-best-site" class="text-[14px] font-medium text-indigo-600"></div>
         </div>
         <div class="rounded-xl bg-slate-50 p-3">
-          <div class="text-[11px] font-semibold text-slate-500">1-Year Price Range</div>
-          <div id="dm-range" class="mt-0.5 text-sm font-bold tabular-nums text-slate-900"></div>
-          <div id="dm-avg" class="text-xs text-slate-500"></div>
+          <div class="text-[13px] font-semibold text-slate-500">1-Year Price Range</div>
+          <div id="dm-range" class="mt-0.5 text-[16px] font-bold tabular-nums text-slate-900"></div>
+          <div id="dm-avg" class="text-[14px] text-slate-500"></div>
         </div>
         <div class="rounded-xl bg-emerald-50/70 p-3">
-          <div class="text-[11px] font-semibold text-emerald-700">Booking Prediction</div>
-          <div id="dm-signal" class="mt-0.5 text-sm font-bold text-emerald-800"></div>
-          <div id="dm-forecast" class="text-[11px] text-emerald-700"></div>
+          <div class="text-[13px] font-semibold text-emerald-700">Booking Prediction</div>
+          <div id="dm-signal" class="mt-0.5 text-[16px] font-bold text-emerald-800"></div>
+          <div id="dm-forecast" class="text-[13px] text-emerald-700"></div>
         </div>
       </div>
 
       <div class="mt-4 rounded-xl border border-slate-200 p-3.5">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">1-Year (12-Month) Price Per Ticket History</h4>
-          <span id="dm-chart-summary" class="text-[11px] font-medium text-slate-500">Monthly trend</span>
+          <h4 class="text-[14px] font-bold uppercase tracking-wide text-slate-700">1-Year (12-Month) Price Per Ticket History</h4>
+          <span id="dm-chart-summary" class="text-[13px] font-medium text-slate-500">Monthly trend</span>
         </div>
         <div id="dm-airline-pills" class="mb-2.5 flex flex-wrap gap-1.5"></div>
         <div class="h-48 w-full">
@@ -396,7 +397,7 @@
       </div>
 
       <div class="mt-4">
-        <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-700">Offers (10+ Airline &amp; Site Options)</h4>
+        <h4 class="mb-2 text-[14px] font-bold uppercase tracking-wide text-slate-700">Offers (10+ Airline &amp; Site Options)</h4>
         <div id="dm-offers" class="space-y-2"></div>
       </div>
     </div>
@@ -407,39 +408,39 @@
     <div class="modal-surface max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
       <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
-          <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">Edit Tracked Trip</span>
-          <h3 id="em-heading" class="mt-1 text-base font-bold text-slate-900">Edit Trip Details</h3>
+          <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[13px] font-bold text-indigo-700">Edit Tracked Trip</span>
+          <h3 id="em-heading" class="mt-1 text-[18px] font-bold text-slate-900">Edit Trip Details</h3>
         </div>
         <button id="close-edit-modal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
       </div>
-      <form id="edit-trip-form" class="mt-4 space-y-3 text-xs">
+      <form id="edit-trip-form" class="mt-4 space-y-3 text-[14px]">
         <input type="hidden" id="em-id" />
         <div>
           <label for="em-title" class="block font-semibold text-slate-700">Trip Title</label>
-          <input id="em-title" type="text" required class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-900" />
+          <input id="em-title" type="text" required class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-[14px] font-semibold text-slate-900" />
         </div>
         <div>
           <label for="em-subtitle" class="block font-semibold text-slate-700">Subtitle / Details</label>
-          <input id="em-subtitle" type="text" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800" />
+          <input id="em-subtitle" type="text" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-[14px] text-slate-800" />
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label for="em-category" class="block font-semibold text-slate-700">Category (Owner)</label>
-            <select id="em-category" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-900"></select>
-            <input id="em-new-category" type="text" placeholder="Enter new owner / category name" class="mt-1.5 hidden w-full rounded-xl border border-indigo-300 bg-indigo-50/40 px-3 py-2 text-xs font-semibold text-slate-900" />
+            <select id="em-category" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-[14px] font-semibold text-slate-900"></select>
+            <input id="em-new-category" type="text" placeholder="Enter new owner / category name" class="mt-1.5 hidden w-full rounded-xl border border-indigo-300 bg-indigo-50/40 px-3 py-2 text-[14px] font-semibold text-slate-900" />
           </div>
           <div>
             <label for="em-bucket" class="block font-semibold text-slate-700">Bucket (Trip Group)</label>
-            <select id="em-bucket" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-900"></select>
-            <input id="em-new-bucket" type="text" placeholder="Enter new bucket name" class="mt-1.5 hidden w-full rounded-xl border border-indigo-300 bg-indigo-50/40 px-3 py-2 text-xs font-semibold text-slate-900" />
+            <select id="em-bucket" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-[14px] font-semibold text-slate-900"></select>
+            <input id="em-new-bucket" type="text" placeholder="Enter new bucket name" class="mt-1.5 hidden w-full rounded-xl border border-indigo-300 bg-indigo-50/40 px-3 py-2 text-[14px] font-semibold text-slate-900" />
           </div>
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label for="em-type" class="block font-semibold text-slate-700">Trip Type</label>
-            <select id="em-type" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-900">
+            <select id="em-type" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-[14px] font-semibold text-slate-900">
               <option value="Flight">Flight</option>
               <option value="Hotel">Hotel</option>
               <option value="Package">Package</option>
@@ -448,7 +449,7 @@
           </div>
           <div>
             <label for="em-status" class="block font-semibold text-slate-700">Status</label>
-            <select id="em-status" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-900">
+            <select id="em-status" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-[14px] font-semibold text-slate-900">
               <option value="Deal Active">Deal Active</option>
               <option value="Book Now">Book Now</option>
               <option value="Monitoring">Monitoring</option>
@@ -460,56 +461,56 @@
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div>
             <label for="em-origin" class="block font-semibold text-slate-700">Origin</label>
-            <input id="em-origin" type="text" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs uppercase text-slate-900" />
+            <input id="em-origin" type="text" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-[14px] uppercase text-slate-900" />
           </div>
           <div>
             <label for="em-dest" class="block font-semibold text-slate-700">Destination</label>
-            <input id="em-dest" type="text" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs uppercase text-slate-900" />
+            <input id="em-dest" type="text" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-[14px] uppercase text-slate-900" />
           </div>
           <div>
             <label for="em-depart" class="block font-semibold text-slate-700">Depart</label>
-            <input id="em-depart" type="text" placeholder="YYYY-MM-DD" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+            <input id="em-depart" type="text" placeholder="YYYY-MM-DD" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-[14px] text-slate-900" />
           </div>
           <div>
             <label for="em-ret" class="block font-semibold text-slate-700">Return</label>
-            <input id="em-ret" type="text" placeholder="YYYY-MM-DD" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+            <input id="em-ret" type="text" placeholder="YYYY-MM-DD" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-[14px] text-slate-900" />
           </div>
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label class="block font-semibold text-slate-700">Depart Time (Hourly)</label>
             <div class="mt-1 flex items-center gap-2">
-              <select id="em-depart-from" aria-label="Depart from hour" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-900"></select>
+              <select id="em-depart-from" aria-label="Depart from hour" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-[14px] font-semibold text-slate-900"></select>
               <span class="text-slate-400">to</span>
-              <select id="em-depart-to" aria-label="Depart to hour" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-900"></select>
+              <select id="em-depart-to" aria-label="Depart to hour" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-[14px] font-semibold text-slate-900"></select>
             </div>
           </div>
           <div>
             <label class="block font-semibold text-slate-700">Arrival Time (Hourly)</label>
             <div class="mt-1 flex items-center gap-2">
-              <select id="em-arrive-from" aria-label="Arrive from hour" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-900"></select>
+              <select id="em-arrive-from" aria-label="Arrive from hour" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-[14px] font-semibold text-slate-900"></select>
               <span class="text-slate-400">to</span>
-              <select id="em-arrive-to" aria-label="Arrive to hour" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-900"></select>
+              <select id="em-arrive-to" aria-label="Arrive to hour" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-[14px] font-semibold text-slate-900"></select>
             </div>
           </div>
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label for="em-target" class="block font-semibold text-slate-700">Target Price ($)</label>
-            <input id="em-target" type="number" step="1" placeholder="Optional" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs tabular-nums text-slate-900" />
+            <input id="em-target" type="number" step="1" placeholder="Optional" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-[14px] tabular-nums text-slate-900" />
           </div>
           <div>
             <label for="em-url" class="block font-semibold text-slate-700">Booking URL</label>
-            <input id="em-url" type="url" placeholder="https://..." class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900" />
+            <input id="em-url" type="url" placeholder="https://..." class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-[14px] text-slate-900" />
           </div>
         </div>
         <div>
           <label for="em-promo" class="block font-semibold text-slate-700">Promo / Bag &amp; Fare Notes</label>
-          <textarea id="em-promo" rows="2" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800"></textarea>
+          <textarea id="em-promo" rows="2" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-[14px] text-slate-800"></textarea>
         </div>
         <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
-          <button id="cancel-edit-modal" type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
-          <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700">Save Changes</button>
+          <button id="cancel-edit-modal" type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-[14px] font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-[14px] font-bold text-white hover:bg-indigo-700">Save Changes</button>
         </div>
       </form>
     </div>
@@ -517,7 +518,7 @@
 
 
 
-  <button id="btn-scroll-top" type="button" aria-label="Back to Top" class="fixed bottom-5 right-4 z-40 hidden items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg transition hover:bg-indigo-700 md:hidden">
+  <button id="btn-scroll-top" type="button" aria-label="Back to Top" class="fixed bottom-5 right-4 z-40 hidden items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 py-2 text-[14px] font-semibold text-white shadow-lg transition hover:bg-indigo-700 md:hidden">
     <i data-lucide="arrow-up" class="h-3.5 w-3.5"></i>
     <span>Top</span>
   </button>
@@ -529,8 +530,8 @@
         <div class="flex items-center gap-3">
           <img src="logo.png?v=6" alt="Forky" class="h-11 w-11 rounded-xl object-cover shadow" />
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Sign in to Forky Travels</h2>
-            <p id="auth-subtitle" class="text-xs text-slate-500">Read-only browsing is open; sign in with Google to queue, edit, or sync</p>
+            <h2 class="text-[20px] font-bold text-slate-900">Sign in to Forky Travels</h2>
+            <p id="auth-subtitle" class="text-[14px] text-slate-500">Read-only browsing is open; sign in with Google to queue, edit, or sync</p>
           </div>
         </div>
         <button id="close-auth-overlay" type="button" title="Continue read-only" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
@@ -539,7 +540,7 @@
       </div>
       <div class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
         <div class="flex justify-center">
-          <button id="custom-google-sso-btn" type="button" class="inline-flex w-full max-w-[300px] items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50">
+          <button id="custom-google-sso-btn" type="button" class="inline-flex w-full max-w-[300px] items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[16px] font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50">
             <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
@@ -549,9 +550,9 @@
             <span>Sign in with Google</span>
           </button>
         </div>
-        <p id="sso-status-note" class="text-xs text-slate-500">Loading Google Sign-In...</p>
+        <p id="sso-status-note" class="text-[14px] text-slate-500">Loading Google Sign-In...</p>
       </div>
-      <p id="auth-error" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
+      <p id="auth-error" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-[14px] font-medium text-rose-700"></p>
     </div>
   </div>
 
@@ -560,15 +561,15 @@
     <div class="modal-surface w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
-          <h3 id="account-username" class="text-base font-bold text-slate-900">Account</h3>
-          <p id="account-role-sub" class="text-xs text-slate-500"></p>
+          <h3 id="account-username" class="text-[18px] font-bold text-slate-900">Account</h3>
+          <p id="account-role-sub" class="text-[14px] text-slate-500"></p>
         </div>
         <button id="close-account-modal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
       </div>
       <div class="space-y-2">
-        <button id="btn-sign-out" type="button" class="flex w-full items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-100">
+        <button id="btn-sign-out" type="button" class="flex w-full items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[14px] font-semibold text-rose-700 hover:bg-rose-100">
           <span class="flex items-center gap-2"><i data-lucide="log-out" class="h-4 w-4"></i> Sign Out</span>
         </button>
       </div>
@@ -781,7 +782,7 @@
       if (!box) return;
       box.innerHTML = TRAVEL_SITES.map(s => {
         const href = sanitizeHttpUrl(s.url(q)) || '#';
-        return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">
+        return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[13px] font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">
           <span>${escapeHtml(s.name)}</span>
           <i data-lucide="arrow-up-right" class="h-3 w-3 opacity-60"></i>
         </a>`;
@@ -834,21 +835,21 @@
         return `<div class="flex flex-col justify-between rounded-2xl border ${isDeal ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-3.5 shadow-sm">
           <div>
             <div class="flex items-center justify-between gap-2">
-              <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">${escapeHtml(options[i]?.badge || o.type)}</span>
-              ${isDeal ? `<span class="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white">${pct}% below 1-yr avg</span>` : (pct > 0 ? `<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">-${pct}%</span>` : '')}
+              <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-[13px] font-bold text-indigo-700">${escapeHtml(options[i]?.badge || o.type)}</span>
+              ${isDeal ? `<span class="rounded-full bg-emerald-600 px-2 py-0.5 text-[13px] font-bold text-white">${pct}% below 1-yr avg</span>` : (pct > 0 ? `<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[13px] font-bold text-emerald-800">-${pct}%</span>` : '')}
             </div>
-            <h4 class="mt-2 text-sm font-bold text-slate-900">${escapeHtml(o.title)}</h4>
-            <p class="text-[11px] text-slate-500">${escapeHtml(o.subtitle)}</p>
+            <h4 class="mt-2 text-[16px] font-bold text-slate-900">${escapeHtml(o.title)}</h4>
+            <p class="text-[13px] text-slate-500">${escapeHtml(o.subtitle)}</p>
             <div class="mt-2 flex items-baseline gap-2">
-              <span class="text-xl font-extrabold tabular-nums text-slate-900">${fmtMoney(o.bestPrice)}</span>
-              <span class="text-xs text-slate-400 line-through tabular-nums">${fmtMoney(o.avg1y)} avg</span>
+              <span class="text-[22px] font-extrabold tabular-nums text-slate-900">${fmtMoney(o.bestPrice)}</span>
+              <span class="text-[14px] text-slate-400 line-through tabular-nums">${fmtMoney(o.avg1y)} avg</span>
             </div>
-            <div class="text-xs font-semibold text-indigo-600">${escapeHtml(o.bestSite)}</div>
-            ${o.promo ? `<p class="mt-1.5 text-[11px] text-slate-600">${escapeHtml(o.promo)}</p>` : ''}
+            <div class="text-[14px] font-semibold text-indigo-600">${escapeHtml(o.bestSite)}</div>
+            ${o.promo ? `<p class="mt-1.5 text-[13px] text-slate-600">${escapeHtml(o.promo)}</p>` : ''}
           </div>
           <div class="mt-3 flex items-center gap-1.5 border-t border-slate-100 pt-2.5">
-            <button type="button" data-track-idx="${i}" class="btn-track-ai-opt flex-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-indigo-700">+ Track in Sheet</button>
-            <a href="${escapeHtml(o.url)}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">Book</a>
+            <button type="button" data-track-idx="${i}" class="btn-track-ai-opt flex-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[13px] font-bold text-white hover:bg-indigo-700">+ Track in Sheet</button>
+            <a href="${escapeHtml(o.url)}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">Book</a>
           </div>
         </div>`;
       }).join('');
@@ -871,14 +872,14 @@
       const comps = Array.isArray(resData.siteComparisons) ? resData.siteComparisons : [];
       sitesBox.innerHTML = comps.map(c => {
         const href = sanitizeHttpUrl(c.url) || TRAVEL_SITES[0].url(q);
-        return `<div class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
+        return `<div class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-[14px]">
           <div class="min-w-0 pr-2">
             <div class="font-bold text-slate-900">${escapeHtml(c.site)}</div>
-            <div class="truncate text-[11px] text-slate-500">${escapeHtml(c.note || '')}</div>
+            <div class="truncate text-[13px] text-slate-500">${escapeHtml(c.note || '')}</div>
           </div>
           <div class="flex shrink-0 items-center gap-2">
             <span class="font-bold tabular-nums text-slate-900">${c.price ? fmtMoney(c.price) : 'Check'}</span>
-            <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">Open</a>
+            <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-indigo-50 px-2 py-1 text-[13px] font-semibold text-indigo-700 hover:bg-indigo-100">Open</a>
           </div>
         </div>`;
       }).join('');
@@ -978,7 +979,7 @@
       const banner = document.getElementById('ai-status-banner');
       if (!sess || !sess.token) {
         banner.textContent = 'Sign in on the Deals page first to queue trips into Travel Tracker.';
-        banner.className = 'mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900';
+        banner.className = 'mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[14px] font-medium text-amber-900';
         banner.classList.remove('hidden');
         return;
       }
@@ -989,7 +990,7 @@
       btn.disabled = true;
       btn.classList.add('opacity-60');
       banner.textContent = 'Parsing trip details & saving to Travel Tracker as "Needs Price Check"...';
-      banner.className = 'mt-3 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-900';
+      banner.className = 'mt-3 rounded-xl bg-indigo-50 px-3 py-2 text-[14px] font-medium text-indigo-900';
       banner.classList.remove('hidden');
 
       // Zero-token local parser first to avoid unnecessary Gemini API quota usage
@@ -1065,7 +1066,7 @@ Return ONLY valid JSON:
       btn.disabled = false;
       btn.classList.remove('opacity-60');
       banner.innerHTML = `Saved <strong>${escapeHtml(queuedTrip.title)}</strong> to Travel Tracker as <strong>Needs Price Check</strong>. Run <code>/checktravel</code> in chat to populate live multi-site prices, 1-year history &amp; booking prediction.`;
-      banner.className = 'mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800';
+      banner.className = 'mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-[14px] font-medium text-emerald-800';
     }
 
     function populateCategoryDropdown() {
@@ -1123,7 +1124,7 @@ Return ONLY valid JSON:
 
       const grid = document.getElementById('trips-grid');
       if (list.length === 0) {
-        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No saved trips yet. Run a Google AI Travel search above and click <strong>+ Track in Sheet</strong>!</div>`;
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-300 p-8 text-center text-[16px] text-slate-500">No saved trips yet. Run a Google AI Travel search above and click <strong>+ Track in Sheet</strong>!</div>`;
         return;
       }
 
@@ -1180,22 +1181,22 @@ Return ONLY valid JSON:
               try { srcHost = new URL(u).hostname.replace(/^www\./, ''); } catch (e) {}
             }
             const checkedStr = String(opt.checkedAt || t.lastChecked || '').replace(/\s*·\s*Seats Available/i, '').trim();
-            return `<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-white/80 dark:bg-slate-900/90 px-2.5 py-1.5 text-[11px]">
+            return `<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-white/80 dark:bg-slate-900/90 px-2.5 py-1.5 text-[13px]">
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1">
                   ${opt.flightNumber ? `<span class="font-bold text-indigo-700">${escapeHtml(opt.flightNumber)}</span>` : ''}
-                  <span class="rounded px-1.5 py-0.2 text-[9px] font-bold ${ns ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">${escapeHtml(opt.stops || 'Option')}</span>
+                  <span class="rounded px-1.5 py-0.2 text-[11px] font-bold ${ns ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">${escapeHtml(opt.stops || 'Option')}</span>
                   ${opt.times ? `<span class="truncate text-slate-600">${escapeHtml(opt.times)}</span>` : ''}
                 </div>
-                ${opt.note ? `<div class="truncate text-[10px] text-slate-500">${escapeHtml(opt.note)}</div>` : ''}
-                ${(srcHost || checkedStr) ? `<div class="mt-0.5 truncate text-[9px] text-slate-400">${srcHost ? escapeHtml(srcHost) : ''}${srcHost && checkedStr ? ' · ' : ''}${checkedStr ? 'Checked ' + escapeHtml(checkedStr) : ''}</div>` : ''}
+                ${opt.note ? `<div class="truncate text-[12px] text-slate-500">${escapeHtml(opt.note)}</div>` : ''}
+                ${(srcHost || checkedStr) ? `<div class="mt-0.5 truncate text-[11px] text-slate-400">${srcHost ? escapeHtml(srcHost) : ''}${srcHost && checkedStr ? ' · ' : ''}${checkedStr ? 'Checked ' + escapeHtml(checkedStr) : ''}</div>` : ''}
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 <div class="text-right tabular-nums">
                   <div class="font-bold text-slate-900">${pTkt > 0 ? fmtTicketMoney(pTkt) : 'Check'}</div>
-                  ${pTot > 0 && pax > 1 ? `<div class="text-[9px] text-slate-500">${fmtMoney(pTot)}</div>` : ''}
+                  ${pTot > 0 && pax > 1 ? `<div class="text-[11px] text-slate-500">${fmtMoney(pTot)}</div>` : ''}
                 </div>
-                <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="rounded-md bg-indigo-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-indigo-700">Book</a>
+                <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="rounded-md bg-indigo-600 px-2 py-1 text-[12px] font-bold text-white hover:bg-indigo-700">Book</a>
               </div>
             </div>`;
           };
@@ -1206,21 +1207,21 @@ Return ONLY valid JSON:
           return `<div class="flex flex-col justify-between rounded-xl border ${isNonstop ? 'border-emerald-300 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-slate-200 bg-slate-50/70'} p-3">
             <div>
               <div class="flex items-center justify-between gap-1.5">
-                <span class="truncate text-xs font-extrabold text-slate-900">${escapeHtml(airline)}</span>
-                <span class="shrink-0 rounded-full ${isNonstop ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'} px-2 py-0.5 text-[10px] font-bold">${opts.length} ${opts.length === 1 ? 'offer' : 'offers'}</span>
+                <span class="truncate text-[14px] font-extrabold text-slate-900">${escapeHtml(airline)}</span>
+                <span class="shrink-0 rounded-full ${isNonstop ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'} px-2 py-0.5 text-[12px] font-bold">${opts.length} ${opts.length === 1 ? 'offer' : 'offers'}</span>
               </div>
               <div class="mt-1 flex items-baseline gap-1 border-b border-slate-200/70 pb-2">
-                <span class="text-[10px] font-semibold uppercase text-slate-500">From</span>
-                <span class="text-lg font-extrabold tabular-nums text-slate-900">${oPerTkt > 0 ? fmtTicketMoney(oPerTkt) : 'Check'}</span>
-                <span class="text-[11px] font-medium text-slate-500">/ tkt</span>
-                ${oTotal > 0 && pax > 1 ? `<span class="ml-auto text-[11px] font-semibold text-slate-600 tabular-nums">${fmtMoney(oTotal)} total</span>` : ''}
+                <span class="text-[12px] font-semibold uppercase text-slate-500">From</span>
+                <span class="text-[20px] font-extrabold tabular-nums text-slate-900">${oPerTkt > 0 ? fmtTicketMoney(oPerTkt) : 'Check'}</span>
+                <span class="text-[13px] font-medium text-slate-500">/ tkt</span>
+                ${oTotal > 0 && pax > 1 ? `<span class="ml-auto text-[13px] font-semibold text-slate-600 tabular-nums">${fmtMoney(oTotal)} total</span>` : ''}
               </div>
               <div class="mt-2 space-y-1.5">
                 ${opts.slice(0, visibleLimit).map(renderOfferRow).join('')}
                 ${extraCount > 0 ? `<div id="${subGroupId}" class="hidden space-y-1.5">${opts.slice(visibleLimit).map(renderOfferRow).join('')}</div>` : ''}
               </div>
             </div>
-            ${extraCount > 0 ? `<button type="button" data-expand-target="${subGroupId}" data-extra-count="${extraCount}" class="btn-expand-suboffers mt-2 w-full rounded-lg border border-slate-200 bg-white py-1 text-[10px] font-bold text-indigo-700 hover:bg-indigo-50">+ Show ${extraCount} more ${escapeHtml(airline)} ${extraCount === 1 ? 'offer' : 'offers'}</button>` : ''}
+            ${extraCount > 0 ? `<button type="button" data-expand-target="${subGroupId}" data-extra-count="${extraCount}" class="btn-expand-suboffers mt-2 w-full rounded-lg border border-slate-200 bg-white py-1 text-[12px] font-bold text-indigo-700 hover:bg-indigo-50">+ Show ${extraCount} more ${escapeHtml(airline)} ${extraCount === 1 ? 'offer' : 'offers'}</button>` : ''}
           </div>`;
         }).join('');
 
@@ -1229,33 +1230,33 @@ Return ONLY valid JSON:
           <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">${escapeHtml(t.type)}</span>
-                <span class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700">${escapeHtml(tripCat)}</span>
-                <span class="logged-out-only rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">${escapeHtml(tripBucket)}</span>
-                <select data-bkt-trip-id="${escapeHtml(t.id)}" aria-label="Trip bucket" class="auth-only trip-bucket-select rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
+                <span class="rounded-lg bg-slate-100 px-2 py-0.5 text-[13px] font-semibold text-slate-700">${escapeHtml(t.type)}</span>
+                <span class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[13px] font-semibold text-slate-700">${escapeHtml(tripCat)}</span>
+                <span class="logged-out-only rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[13px] font-bold text-indigo-700">${escapeHtml(tripBucket)}</span>
+                <select data-bkt-trip-id="${escapeHtml(t.id)}" aria-label="Trip bucket" class="auth-only trip-bucket-select rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[13px] font-bold text-indigo-700">
                   ${allBuckets.map(b => `<option value="${escapeHtml(b)}" ${b === tripBucket ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}
                   <option value="__new__">+ New Bucket...</option>
                   <option value="__rename__">✎ Rename "${escapeHtml(tripBucket)}"...</option>
                 </select>
-                ${targetHit ? `<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">Target Met</span>` : ''}
-                <span class="rounded-full ${t.status === 'Book Now' ? 'bg-emerald-600 text-white' : 'bg-indigo-50 text-indigo-700'} px-2.5 py-0.5 text-[11px] font-semibold">${escapeHtml(t.status)}</span>
-                <span class="text-[11px] text-slate-400">${escapeHtml(t.lastChecked || '')}</span>
+                ${targetHit ? `<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[13px] font-bold text-emerald-800">Target Met</span>` : ''}
+                <span class="rounded-full ${t.status === 'Book Now' ? 'bg-emerald-600 text-white' : 'bg-indigo-50 text-indigo-700'} px-2.5 py-0.5 text-[13px] font-semibold">${escapeHtml(t.status)}</span>
+                <span class="text-[13px] text-slate-400">${escapeHtml(t.lastChecked || '')}</span>
               </div>
               <div class="mt-2 flex items-center gap-2">
-                <h3 class="text-lg font-extrabold text-slate-900 sm:text-xl">${escapeHtml(t.title)}</h3>
+                <h3 class="text-[20px] font-extrabold text-slate-900 sm:text-[22px]">${escapeHtml(t.title)}</h3>
                 <button type="button" data-edit-id="${escapeHtml(t.id)}" title="Edit trip title, bucket &amp; details" class="auth-only btn-edit-trip rounded-lg p-1 text-slate-400 hover:bg-indigo-50 hover:text-indigo-700">
                   <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
                 </button>
               </div>
-              <p class="text-xs text-slate-500">${escapeHtml(t.subtitle)} · ${escapeHtml(t.depart || 'Flexible')}${t.ret ? ' → ' + escapeHtml(t.ret) : ''}</p>
-              ${(t.departTime || t.arrivalTime) ? `<div class="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
+              <p class="text-[14px] text-slate-500">${escapeHtml(t.subtitle)} · ${escapeHtml(t.depart || 'Flexible')}${t.ret ? ' → ' + escapeHtml(t.ret) : ''}</p>
+              ${(t.departTime || t.arrivalTime) ? `<div class="mt-1.5 flex flex-wrap gap-1.5 text-[13px]">
                 ${t.departTime ? `<span class="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-medium text-slate-700">Depart Time: <strong class="text-slate-900">${escapeHtml(t.departTime)}</strong></span>` : ''}
                 ${t.arrivalTime ? `<span class="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-medium text-slate-700">Arrive Time: <strong class="text-slate-900">${escapeHtml(t.arrivalTime)}</strong></span>` : ''}
               </div>` : ''}
 
               <!-- TL;DR Summary -->
-              <div class="mt-3 rounded-xl border border-indigo-200/70 bg-indigo-50/50 p-3 text-xs">
-                <div class="font-bold uppercase tracking-wide text-indigo-800 text-[10px]">TL;DR Summary</div>
+              <div class="mt-3 rounded-xl border border-indigo-200/70 bg-indigo-50/50 p-3 text-[14px]">
+                <div class="font-bold uppercase tracking-wide text-indigo-800 text-[12px]">TL;DR Summary</div>
                 <p class="mt-0.5 font-medium text-slate-800">
                   Best Offer: <span class="font-bold text-indigo-700">${escapeHtml(t.bestSite)}</span> at <span class="font-bold">${fmtTicketMoney(perTicket)}/tkt</span> (${fmtMoney(t.bestPrice)} total for ${pax}).
                   ${escapeHtml(t.whenToBook || '')}. ${sortedOffers.length} pricing options tracked across ${airlineGroups.size} airlines/sites.
@@ -1266,18 +1267,18 @@ Return ONLY valid JSON:
             <!-- Main Card Best Offer & Controls -->
             <div class="flex shrink-0 flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 lg:w-72">
               <div>
-                <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Best Overall Offer</div>
+                <div class="text-[12px] font-bold uppercase tracking-wide text-slate-500">Best Overall Offer</div>
                 <div class="mt-0.5 flex items-baseline gap-1.5">
-                  <span class="text-2xl font-extrabold tabular-nums text-slate-900">${fmtTicketMoney(perTicket)}</span>
-                  <span class="text-xs font-semibold text-slate-500">/ ticket</span>
-                  ${pct > 0 ? `<span class="ml-auto rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">-${pct}%</span>` : ''}
+                  <span class="text-[26px] font-extrabold tabular-nums text-slate-900">${fmtTicketMoney(perTicket)}</span>
+                  <span class="text-[14px] font-semibold text-slate-500">/ ticket</span>
+                  ${pct > 0 ? `<span class="ml-auto rounded-full bg-emerald-100 px-2 py-0.5 text-[13px] font-bold text-emerald-800">-${pct}%</span>` : ''}
                 </div>
-                <div class="text-xs font-semibold text-slate-700 tabular-nums">
+                <div class="text-[14px] font-semibold text-slate-700 tabular-nums">
                   Total (${pax} pax): <span class="text-slate-900">${fmtMoney(t.bestPrice)}</span>
                   <span class="ml-1 text-slate-400 line-through font-normal">${fmtMoney(t.avg1y)} avg</span>
                 </div>
                 <div class="mt-2">
-                  <div class="mb-1 flex justify-between text-[10px] font-medium text-slate-500 tabular-nums">
+                  <div class="mb-1 flex justify-between text-[12px] font-medium text-slate-500 tabular-nums">
                     <span>1-Yr Low: ${fmtMoney(t.low1y)}</span>
                     <span>High: ${fmtMoney(t.high1y)}</span>
                   </div>
@@ -1287,10 +1288,10 @@ Return ONLY valid JSON:
                 </div>
               </div>
               <div class="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-2.5">
-                <button type="button" data-briefing-id="${escapeHtml(t.id)}" class="btn-open-briefing rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">Detail Briefing</button>
-                <button type="button" data-detail-id="${escapeHtml(t.id)}" class="btn-open-detail rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">1yr Graph &amp; Offer</button>
-                <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800">Book</a>
-                <button type="button" data-edit-id="${escapeHtml(t.id)}" class="auth-only btn-edit-trip rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">Edit</button>
+                <button type="button" data-briefing-id="${escapeHtml(t.id)}" class="btn-open-briefing rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">Detail Briefing</button>
+                <button type="button" data-detail-id="${escapeHtml(t.id)}" class="btn-open-detail rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[13px] font-semibold text-indigo-700 hover:bg-indigo-100">1yr Graph &amp; Offer</button>
+                <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-900 px-2.5 py-1.5 text-[13px] font-semibold text-white hover:bg-slate-800">Book</a>
+                <button type="button" data-edit-id="${escapeHtml(t.id)}" class="auth-only btn-edit-trip rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">Edit</button>
                 <button type="button" data-del-id="${escapeHtml(t.id)}" title="Delete trip" class="auth-only btn-del-trip ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
                   <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
                 </button>
@@ -1302,10 +1303,10 @@ Return ONLY valid JSON:
           ${airlineGroups.size > 0 ? `
           <div class="mt-4 border-t border-slate-100 pt-3.5">
             <div class="mb-2 flex items-center justify-between">
-              <h4 class="text-xs font-bold uppercase tracking-wide text-slate-600">Best Price by Airline &amp; Travel Site (${airlineGroups.size} Sub-Cards · ${sortedOffers.length} Total Options)</h4>
-              <div class="auth-only flex items-center gap-1.5 text-[11px]">
+              <h4 class="text-[14px] font-bold uppercase tracking-wide text-slate-600">Best Price by Airline &amp; Travel Site (${airlineGroups.size} Sub-Cards · ${sortedOffers.length} Total Options)</h4>
+              <div class="auth-only flex items-center gap-1.5 text-[13px]">
                 <span class="text-slate-500">Target $</span>
-                <input type="number" data-target-id="${escapeHtml(t.id)}" value="${t.targetPrice || ''}" placeholder="Any" class="trip-target-input w-20 rounded-lg border border-slate-200 px-2 py-0.5 text-xs font-semibold tabular-nums" />
+                <input type="number" data-target-id="${escapeHtml(t.id)}" value="${t.targetPrice || ''}" placeholder="Any" class="trip-target-input w-20 rounded-lg border border-slate-200 px-2 py-0.5 text-[14px] font-semibold tabular-nums" />
               </div>
             </div>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1328,14 +1329,14 @@ Return ONLY valid JSON:
             <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200/70 bg-indigo-50/50 px-3.5 py-2">
               <div class="flex items-center gap-2">
                 <i data-lucide="folder-open" class="h-4 w-4 text-indigo-600"></i>
-                <h3 class="text-xs font-extrabold uppercase tracking-wide text-indigo-900">${escapeHtml(catName)}</h3>
-                <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700">${entries.length} ${entries.length === 1 ? 'trip' : 'trips'}</span>
-                <button type="button" data-rename-bucket="${escapeHtml(catName)}" title="Rename bucket" class="auth-only btn-rename-bucket inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-100">
+                <h3 class="text-[14px] font-extrabold uppercase tracking-wide text-indigo-900">${escapeHtml(catName)}</h3>
+                <span class="rounded-full bg-white px-2 py-0.5 text-[12px] font-bold text-indigo-700">${entries.length} ${entries.length === 1 ? 'trip' : 'trips'}</span>
+                <button type="button" data-rename-bucket="${escapeHtml(catName)}" title="Rename bucket" class="auth-only btn-rename-bucket inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-white px-2 py-0.5 text-[12px] font-semibold text-indigo-700 hover:bg-indigo-100">
                   <i data-lucide="pencil" class="h-3 w-3"></i>
                   <span>Rename</span>
                 </button>
               </div>
-              <div class="text-xs font-bold text-slate-700 tabular-nums">
+              <div class="text-[14px] font-bold text-slate-700 tabular-nums">
                 Bucket Best Total: <span class="text-indigo-700">${fmtMoney(bucketTotal)}</span>
               </div>
             </div>
@@ -1343,7 +1344,7 @@ Return ONLY valid JSON:
           </section>`;
         }).join('');
       } else {
-        grid.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">Bucket filter is unselected. Click <strong>Bucketed</strong> in the filter bar above to show trips.</div>`;
+        grid.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-[16px] text-slate-500">Bucket filter is unselected. Click <strong>Bucketed</strong> in the filter bar above to show trips.</div>`;
       }
 
       document.querySelectorAll('.trip-target-input').forEach(inp => {
@@ -1649,19 +1650,19 @@ Return ONLY valid JSON:
         const oTotal = Number(o.price || 0);
         const oPerTicket = o.perTicket ? Number(o.perTicket) : (pax > 1 && oTotal > 0 ? (oTotal / pax) : oTotal);
         const flightMeta = [o.flightNumber, o.times, o.stops].filter(Boolean).join(' · ');
-        return `<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs">
+        return `<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-[14px]">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="font-bold text-slate-900">${escapeHtml(o.site)}</span>
-              ${o.flightNumber ? `<span class="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700">${escapeHtml(o.flightNumber)}</span>` : ''}
+              ${o.flightNumber ? `<span class="rounded bg-indigo-50 px-1.5 py-0.5 text-[12px] font-bold text-indigo-700">${escapeHtml(o.flightNumber)}</span>` : ''}
             </div>
-            ${flightMeta ? `<div class="mt-0.5 text-[11px] font-medium text-slate-700">${escapeHtml(flightMeta)}</div>` : ''}
-            ${o.note ? `<div class="text-[11px] text-slate-500">${escapeHtml(o.note)}</div>` : ''}
+            ${flightMeta ? `<div class="mt-0.5 text-[13px] font-medium text-slate-700">${escapeHtml(flightMeta)}</div>` : ''}
+            ${o.note ? `<div class="text-[13px] text-slate-500">${escapeHtml(o.note)}</div>` : ''}
           </div>
           <div class="flex shrink-0 items-center gap-2.5 text-right">
             <div>
-              <div class="text-sm font-bold tabular-nums text-slate-900">${oPerTicket > 0 ? fmtTicketMoney(oPerTicket) + ' / tkt' : 'Check'}</div>
-              ${oTotal > 0 && pax > 1 ? `<div class="text-[10px] font-medium text-slate-500 tabular-nums">${fmtMoney(oTotal)} total</div>` : ''}
+              <div class="text-[16px] font-bold tabular-nums text-slate-900">${oPerTicket > 0 ? fmtTicketMoney(oPerTicket) + ' / tkt' : 'Check'}</div>
+              ${oTotal > 0 && pax > 1 ? `<div class="text-[12px] font-medium text-slate-500 tabular-nums">${fmtMoney(oTotal)} total</div>` : ''}
             </div>
             <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-700 hover:bg-indigo-100">View</a>
           </div>
@@ -1771,7 +1772,7 @@ Return ONLY valid JSON:
                   boxWidth: 12,
                   usePointStyle: true,
                   color: document.documentElement.classList.contains('dark') ? '#e2e8f0' : '#334155',
-                  font: { size: 11 }
+                  font: { size: 13 }
                 }
               }
             },
@@ -1794,7 +1795,7 @@ Return ONLY valid JSON:
 
       if (pillsBox) {
         pillsBox.innerHTML = airlineEntries.map(([name, price], idx) => {
-          return `<button type="button" data-air-idx="${idx}" class="dm-air-pill rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${idx === 0 ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300'}">${escapeHtml(name)}${price ? ' (' + fmtTicketMoney(price) + '/tkt)' : ''}</button>`;
+          return `<button type="button" data-air-idx="${idx}" class="dm-air-pill rounded-full px-2.5 py-1 text-[13px] font-semibold transition ${idx === 0 ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300'}">${escapeHtml(name)}${price ? ' (' + fmtTicketMoney(price) + '/tkt)' : ''}</button>`;
         }).join('');
 
         pillsBox.querySelectorAll('.dm-air-pill').forEach(btn => {
@@ -1802,7 +1803,7 @@ Return ONLY valid JSON:
             const idx = Number(btn.dataset.airIdx);
             const [name, price] = airlineEntries[idx];
             pillsBox.querySelectorAll('.dm-air-pill').forEach((b, bIdx) => {
-              b.className = `dm-air-pill rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${bIdx === idx ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300'}`;
+              b.className = `dm-air-pill rounded-full px-2.5 py-1 text-[13px] font-semibold transition ${bIdx === idx ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300'}`;
             });
             renderModalChart(name, price);
           });
@@ -1841,7 +1842,7 @@ Return ONLY valid JSON:
 
       document.getElementById('bm-body').innerHTML = sections.map(s => `
         <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-          <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-700">${escapeHtml(s.label)}</div>
+          <div class="text-[13px] font-bold uppercase tracking-wide text-indigo-700">${escapeHtml(s.label)}</div>
           <p class="mt-1 leading-relaxed text-slate-800">${escapeHtml(s.val)}</p>
         </div>
       `).join('');
@@ -1869,8 +1870,8 @@ Return ONLY valid JSON:
       const btn = document.getElementById('toggle-group-category');
       if (btn) {
         btn.className = state.groupByCategory
-          ? 'inline-flex items-center gap-1.5 rounded-xl border border-indigo-600 bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700'
-          : 'inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700';
+          ? 'inline-flex items-center gap-1.5 rounded-xl border border-indigo-600 bg-indigo-600 px-3 py-2 text-[14px] font-semibold text-white shadow-sm transition hover:bg-indigo-700'
+          : 'inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[14px] font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700';
       }
       renderTrips();
     });
