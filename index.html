@@ -2466,8 +2466,7 @@
                     <th class="px-3 py-2.5">Retailer</th>
                     <th class="px-3 py-2.5">Stock</th>
                     <th class="px-3 py-2.5 text-right">Net Price</th>
-                    <th class="px-3 py-2.5">Promo / Coupon</th>
-                    <th class="px-3 py-2.5">Fulfillment &amp; Perks</th>
+                    <th class="px-3 py-2.5">Promo / Coupon &amp; Potential Discount</th>
                     <th class="px-3 py-2.5 text-right">Link</th>
                   </tr>
                 </thead>
@@ -2481,17 +2480,30 @@
                         : (st === 'Backorder' || st === 'Limited Stock' || st === 'In-Store Only'
                           ? 'bg-amber-100 text-amber-800'
                           : 'bg-slate-100 text-slate-600'));
+                    const msrpVal = Number(item.msrp) || 0;
+                    const netVal = Number(o.net) || 0;
+                    const saveAmt = (msrpVal > 0 && netVal > 0 && msrpVal > netVal) ? (msrpVal - netVal) : 0;
+                    const savePct = saveAmt > 0 ? Math.round((saveAmt / msrpVal) * 1000) / 10 : 0;
+                    const cleanPromo = String(o.promo || '')
+                      .replace(/^(In Stock|Out of Stock|Backorder|In-Store Only|Standard retail listing|Verified offer link)\s*[·—-]?\s*/i, '')
+                      .trim();
+                    const discBadge = saveAmt >= 0.5
+                      ? `<span class="inline-flex items-center rounded-md bg-indigo-50 px-1.5 py-0.5 text-[12px] font-bold text-indigo-700">Save ${fmtCurrency(saveAmt)} (${savePct}% off MSRP)</span>`
+                      : '';
+                    const perkLine = (o.perks && !String(o.perks).includes('Synced from Forky')) ? String(o.perks).trim() : '';
+                    const promoText = [cleanPromo, perkLine].filter(Boolean).join(' · ');
                     return `
                     <tr>
                       <td class="px-3 py-2.5 font-semibold text-slate-900">${escapeHtml(o.retailer)}</td>
                       <td class="whitespace-nowrap px-3 py-2.5">
                         <span class="inline-flex items-center rounded-md px-2 py-0.5 text-[12px] font-bold ${stCls}">${escapeHtml(st)}</span>
                       </td>
-                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-bold tabular-nums text-slate-900">${o.net > 0 ? fmtCurrency(o.net) : '<span class="text-slate-500 font-medium">Check Site</span>'}</td>
-                      <td class="px-3 py-2.5 text-slate-600">${escapeHtml(o.promo)}</td>
-                      <td class="px-3 py-2.5 text-slate-500">
-                        <div>${escapeHtml(o.fulfillment)}</div>
-                        <div class="text-[13px] text-indigo-600">${escapeHtml(o.perks)}</div>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-bold tabular-nums text-slate-900">${netVal > 0 ? fmtCurrency(netVal) : '<span class="text-slate-500 font-medium">Check Site</span>'}</td>
+                      <td class="px-3 py-2.5 text-slate-600">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          ${discBadge}
+                          <span>${escapeHtml(promoText || (saveAmt > 0 ? 'Price below MSRP' : 'Standard retail price'))}</span>
+                        </div>
                       </td>
                       <td class="whitespace-nowrap px-3 py-2.5 text-right">
                         <a href="${escapeHtml(o.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-[13px] font-semibold text-indigo-700 hover:bg-indigo-100">
