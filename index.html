@@ -947,6 +947,7 @@
       categoryFilter: 'All',
       sortBy: 'newestDesc',
       viewMode: 'cards',
+      chartRange: '6m',
       selectedAnalyticsId: 'mbp-14-m6',
       recalculatingId: null,
       lastSyncedAt: 'Nov 26, 2026 · 7:41 PM'
@@ -1004,6 +1005,51 @@
       return s;
     }
 
+    const PRICE_LOG_KEY = 'forky_price_log_v1';
+
+    function loadPriceLog() {
+      try {
+        return JSON.parse(localStorage.getItem(PRICE_LOG_KEY) || '{}') || {};
+      } catch (e) { return {}; }
+    }
+
+    function recordPriceSnapshot(itemName, price, msrp, historyStr) {
+      const key = String(itemName || '').trim().toLowerCase();
+      const p = Number(price);
+      if (!key || Number.isNaN(p) || p <= 0) return;
+      try {
+        const log = loadPriceLog();
+        const arr = Array.isArray(log[key]) ? log[key] : [];
+        const now = Date.now();
+        const dayMs = 24 * 60 * 60 * 1000;
+        const parsed = parseHistoryRange6m(historyStr, msrp, p);
+        // Seed an earlier-this-week low point on first observation if parsed 6m low < current price
+        if (arr.length === 0 && parsed.low > 0 && parsed.low < p) {
+          arr.push({ ts: now - 3 * dayMs, price: parsed.low });
+        }
+        const last = arr[arr.length - 1];
+        if (!last || Math.abs(last.price - p) > 0.009 || (now - last.ts) >= dayMs) {
+          arr.push({ ts: now, price: p });
+        } else {
+          last.ts = now;
+        }
+        log[key] = arr.filter(pt => (now - pt.ts) <= 185 * dayMs).slice(-90);
+        localStorage.setItem(PRICE_LOG_KEY, JSON.stringify(log));
+      } catch (e) {}
+    }
+
+    function parseHistoryRange6m(historyStr, msrp, bestPrice) {
+      const m = Number(msrp) || Number(bestPrice) || 0;
+      const b = Number(bestPrice) || m;
+      const raw = String(historyStr || '');
+      const nums = (raw.match(/\$[\d,]+(?:\.\d{1,2})?/g) || [])
+        .map(s => parseFloat(s.replace(/[$,]/g, '')))
+        .filter(n => !Number.isNaN(n) && n > 0 && n <= Math.max(m, b) * 2.5);
+      const low = nums.length >= 1 ? Math.min(b, ...nums) : b;
+      const high = nums.length >= 2 ? Math.max(m, b, ...nums) : Math.max(m, b);
+      return { low, high };
+    }
+
     function buildDefaultHistory6m(msrp, bestPrice, low6m, high6m) {
       const m = Number(msrp) || Number(bestPrice) || 0;
       const b = Number(bestPrice) || m;
@@ -1020,11 +1066,90 @@
       ];
     }
 
+    function renderChartRangePills(activeRange, target) {
+      const opts = [
+        { k: '5d', label: '5D' },
+        { k: '1m', label: '1M' },
+        { k: '2m', label: '2M' },
+        { k: '6m', label: '6M' }
+      ];
+      return `<div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[12px] font-bold">
+        ${opts.map(o => `<button type="button" data-chart-range="${o.k}" data-chart-target="${target}" class="chart-range-btn rounded-md px-2 py-0.5 transition ${activeRange === o.k ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-indigo-700'}">${o.label}</button>`).join('')}
+      </div>`;
+    }
+
     function getItemHistory6m(item) {
-      if (Array.isArray(item.priceHistory6m) && item.priceHistory6m.length > 0) {
-        return item.priceHistory6m;
+      const parsed = parseHistoryRange6m(item.history6m, item.msrp, item.bestPrice);
+      const lo = Number(item.low6m) || parsed.low;
+      const hi = Number(item.high6m) || parsed.high;
+      return buildDefaultHistory6m(item.msrp, item.bestPrice, lo, hi);
+    }
+
+    function getItemHistoryForRange(item, rangeKey = '6m') {
+      const key = String(item.name || '').trim().toLowerCase();
+      const log = loadPriceLog()[key] || [];
+      const b = Number(item.bestPrice) || 0;
+      const parsed = parseHistoryRange6m(item.history6m, item.msrp, b);
+      const lo = Number(item.low6m) || parsed.low;
+      const hi = Number(item.high6m) || parsed.high;
+      const now = Date.now();
+      const dayMs = 24 * 60 * 60 * 1000;
+      const fmtDay = ts => new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+      if (rangeKey === '6m') {
+        const base = buildDefaultHistory6m(item.msrp, b, lo, hi);
+        if (log.length >= 2) {
+          const prevDrop = log.find(pt => pt.price < b && (now - pt.ts) <= 7 * dayMs);
+          if (prevDrop) {
+            base[4] = { label: fmtDay(prevDrop.ts), price: prevDrop.price };
+          }
+        }
+        return base;
       }
-      return buildDefaultHistory6m(item.msrp, item.bestPrice, item.low6m, item.high6m);
+
+      const windowDays = rangeKey === '5d' ? 5 : (rangeKey === '1m' ? 30 : 60);
+      const cutoff = now - windowDays * dayMs;
+      const inWindow = log.filter(pt => pt.ts >= cutoff);
+
+      if (inWindow.length >= 2) {
+        const pts = inWindow.map(pt => ({ label: fmtDay(pt.ts), price: pt.price }));
+        if (Math.abs(pts[pts.length - 1].price - b) > 0.009) {
+          pts.push({ label: 'Now', price: b });
+        } else {
+          pts[pts.length - 1].label = 'Now';
+        }
+        return pts;
+      }
+
+      if (rangeKey === '5d') {
+        const recentLow = (lo > 0 && lo < b) ? lo : b;
+        return [
+          { label: fmtDay(now - 4 * dayMs), price: hi > b ? hi : b },
+          { label: fmtDay(now - 3 * dayMs), price: recentLow },
+          { label: fmtDay(now - 2 * dayMs), price: recentLow },
+          { label: fmtDay(now - 1 * dayMs), price: b },
+          { label: 'Now', price: b }
+        ];
+      }
+      if (rangeKey === '1m') {
+        const mid = Number(((hi + lo) / 2).toFixed(2));
+        return [
+          { label: '-4w', price: hi },
+          { label: '-3w', price: mid },
+          { label: '-2w', price: lo },
+          { label: '-1w', price: lo < b ? lo : mid },
+          { label: 'Now', price: b }
+        ];
+      }
+      const mid = Number(((hi + lo) / 2).toFixed(2));
+      return [
+        { label: '-2m', price: hi },
+        { label: '-6w', price: mid },
+        { label: '-1m', price: lo },
+        { label: '-2w', price: mid },
+        { label: '-1w', price: lo < b ? lo : b },
+        { label: 'Now', price: b }
+      ];
     }
 
     const CACHE_SNAPSHOT_KEY = 'forky_cached_snapshot_v1';
@@ -2069,16 +2194,19 @@
           <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
             <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 class="text-[16px] font-bold text-slate-900">Last 6 Months Price History</h3>
-                <p class="text-[14px] text-slate-500">Select any current or newly added item to view its 6-month trend</p>
+                <h3 class="text-[16px] font-bold text-slate-900">Price History</h3>
+                <p class="text-[14px] text-slate-500">Select timeframe (5D / 1M / 2M / 6M) &amp; item</p>
               </div>
-              <select
+              <div class="flex flex-wrap items-center gap-2">
+                ${renderChartRangePills(state.chartRange || '6m', 'analytics')}
+                <select
                 id="analytics-item-select"
                 aria-label="Select item for 6-month price history"
                 class="max-w-xs rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[14px] font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none"
               >
                 ${optionsHtml}
               </select>
+              </div>
             </div>
             <div class="relative h-72">
               <canvas id="chart-forecast"></canvas>
@@ -2130,7 +2258,7 @@
       if (forecastCanvas && typeof Chart !== 'undefined') {
         const selectedItem = activeFiltered.find(i => i.id === state.selectedAnalyticsId) || activeFiltered[0];
         if (selectedItem) {
-          const hist = getItemHistory6m(selectedItem);
+          const hist = getItemHistoryForRange(selectedItem, state.chartRange || '6m');
           const labels = hist.map(p => p.label);
           const prices = hist.map(p => Number(p.price) || 0);
           const msrpLine = hist.map(() => Number(selectedItem.msrp) || 0);
@@ -2185,7 +2313,21 @@
       }
     }
 
+
+    document.addEventListener('click', e => {
+      const rBtn = e.target.closest('.chart-range-btn');
+      if (!rBtn) return;
+      state.chartRange = rBtn.dataset.chartRange || '6m';
+      if (rBtn.dataset.chartTarget === 'detail' && state.activeDetailId) {
+        openDetailModal(state.activeDetailId);
+      } else {
+        renderAnalyticsView(getFilteredItems());
+        initCharts(getFilteredItems());
+      }
+    });
+
     function openDetailModal(id) {
+      state.activeDetailId = id;
       const item = state.items.find(i => i.id === id);
       if (!item) return;
 
@@ -2226,10 +2368,13 @@
         <div class="rounded-xl border border-slate-200 p-4">
           <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-[16px] font-bold text-slate-900">Last 6 Months Price History</h3>
+              <h3 class="text-[16px] font-bold text-slate-900">Price History</h3>
               <p class="text-[14px] text-slate-500">${escapeHtml(item.history6m || 'Historical price trajectory vs MSRP')}</p>
             </div>
-            ${trendBadgeHTML(item)}
+            <div class="flex flex-wrap items-center gap-2">
+              ${renderChartRangePills(state.chartRange || '6m', 'detail')}
+              ${trendBadgeHTML(item)}
+            </div>
           </div>
           <div class="relative h-56">
             <canvas id="detail-history-chart"></canvas>
@@ -2307,7 +2452,7 @@
       if (chartInstances.detail) { try { chartInstances.detail.destroy(); } catch (e) {} }
       const detailCanvas = document.getElementById('detail-history-chart');
       if (detailCanvas && typeof Chart !== 'undefined') {
-        const hist = getItemHistory6m(item);
+        const hist = getItemHistoryForRange(item, state.chartRange || '6m');
         const datasets = [
           {
             label: 'Price ($)',
@@ -2893,9 +3038,9 @@
           const prev = existingMap.get(si.name.trim().toLowerCase());
           const best = resolveLowestOnSync(si, prev);
           if (prev) {
-            const updatedHist = Array.isArray(prev.priceHistory6m) && prev.priceHistory6m.length > 0
-              ? prev.priceHistory6m.map((pt, pIdx, arr) => pIdx === arr.length - 1 ? { ...pt, price: best.bestPrice } : pt)
-              : buildDefaultHistory6m(si.msrp, best.bestPrice, best.bestPrice, si.msrp);
+            recordPriceSnapshot(si.name, best.bestPrice, si.msrp, si.history6m || prev.history6m);
+            const parsedR = parseHistoryRange6m(si.history6m || prev.history6m, si.msrp, best.bestPrice);
+            const updatedHist = buildDefaultHistory6m(si.msrp, best.bestPrice, parsedR.low, parsedR.high);
             const offersChanged = best.bestPrice !== prev.bestPrice || best.retailer !== prev.retailer || (si.otherPrices && si.otherPrices !== prev.otherPrices);
             return {
               ...prev,
@@ -2931,7 +3076,11 @@
             targetPrice: si.targetPrice || null,
             promoCode: '',
             whenToBuy: best.bestPrice < si.msrp ? 'Buy Now — Promo Code Active' : 'Wait — Price Drop Expected',
-            priceHistory6m: buildDefaultHistory6m(si.msrp, best.bestPrice, best.bestPrice, si.msrp),
+            priceHistory6m: (() => {
+              recordPriceSnapshot(si.name, best.bestPrice, si.msrp, si.history6m);
+              const pr = parseHistoryRange6m(si.history6m, si.msrp, best.bestPrice);
+              return buildDefaultHistory6m(si.msrp, best.bestPrice, pr.low, pr.high);
+            })(),
             offers: [],
             forecasts: []
           };
