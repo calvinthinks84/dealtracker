@@ -1087,7 +1087,16 @@
 
     function getItemHistoryForRange(item, rangeKey = '6m') {
       const key = String(item.name || '').trim().toLowerCase();
-      const log = loadPriceLog()[key] || [];
+      const localLog = loadPriceLog()[key] || [];
+      const sheetLog = Array.isArray(item.priceHistory) ? item.priceHistory.filter(pt => pt && Number(pt.price) > 0 && Number(pt.ts) > 0) : [];
+      const mergedLog = [...sheetLog, ...localLog].sort((a, b) => a.ts - b.ts);
+      const log = [];
+      mergedLog.forEach(pt => {
+        const last = log[log.length - 1];
+        if (!last || Math.abs(last.price - pt.price) > 0.009 || (pt.ts - last.ts) >= 12 * 3600 * 1000) {
+          log.push({ ts: Number(pt.ts), price: Number(pt.price) });
+        }
+      });
       const b = Number(item.bestPrice) || 0;
       const parsed = parseHistoryRange6m(item.history6m, item.msrp, b);
       const lo = Number(item.low6m) || parsed.low;
@@ -2977,7 +2986,8 @@
                 modelNumber: r.modelNumber || '',
                 notifyEmail: r.notifyEmail || '',
                 tags: r.tags || '',
-                offerLinks: Array.isArray(r.offerLinks) ? r.offerLinks : []
+                offerLinks: Array.isArray(r.offerLinks) ? r.offerLinks : [],
+                priceHistory: Array.isArray(r.priceHistory) ? r.priceHistory : []
               })).filter(i => i.name);
             }
           }
@@ -3063,6 +3073,7 @@
               notifyEmail: si.notifyEmail || prev.notifyEmail || '',
               tags: si.tags || prev.tags || '',
               offerLinks: (Array.isArray(si.offerLinks) && si.offerLinks.length > 0) ? si.offerLinks : (prev.offerLinks || []),
+              priceHistory: (Array.isArray(si.priceHistory) && si.priceHistory.length > 0) ? si.priceHistory : (prev.priceHistory || []),
               priceHistory6m: updatedHist,
               offers: []
             };
