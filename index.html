@@ -3571,7 +3571,17 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
       btn.classList.add('opacity-60');
       setAiModalStatus('Identifying product name, model #, specs & image (no price search)...');
 
-      const prompt = `Extract product metadata ONLY from this user input: "${raw}".
+      const cleanSmartInput = (() => {
+        const dpMatch = raw.match(/https?:\/\/(?:www\.)?amazon\.com\/(?:[^\s?#]*\/)?(?:dp|gp\/product)\/([A-Z0-9]{10})/i);
+        if (dpMatch) {
+          return raw.replace(/https?:\/\/\S+/i, `https://www.amazon.com/dp/${dpMatch[1].toUpperCase()}`);
+        }
+        return raw;
+      })();
+      const hasUrlInput = /https?:\/\/\S+/i.test(cleanSmartInput);
+
+      const prompt = `Extract product metadata ONLY from this user input: "${cleanSmartInput}".
+${hasUrlInput ? 'The user provided a product URL (or Amazon ASIN). Use search to look up the exact product page/ASIN and identify the real product title, manufacturer model/part number, key specs, and product image URL.' : ''}
 Do NOT search for or estimate prices. Only populate the product identity and specs so the Forky Deals Tracker bot can price-check it later.
 
 Return ONLY a raw JSON object with these keys:
@@ -3583,13 +3593,13 @@ Return ONLY a raw JSON object with these keys:
   "targetPrice": number or null (only if user explicitly specified a target price),
   "tags": "comma-separated common metadata tags so like items group in search (e.g. 'tv, oled, 4k, television' or 'shoes, running, sneakers')",
   "imageUrl": "direct https:// product image URL if explicitly known or provided, else empty string",
-  "url": "direct https:// URL if user pasted one, else empty string"
+  "url": "clean direct https:// URL if user pasted one, else empty string"
 }`;
 
       let parsed = null;
       if (apiKey) {
         try {
-          parsed = await callGeminiWithSearch(apiKey, prompt, { noSearch: true });
+          parsed = await callGeminiWithSearch(apiKey, prompt, { noSearch: !hasUrlInput });
         } catch (err) {
           btn.disabled = false;
           btn.classList.remove('opacity-60');
