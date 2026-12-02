@@ -867,8 +867,9 @@
           <input id="purchase-price" type="number" step="0.01" min="0" required class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-[16px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
         </div>
         <div>
-          <label for="purchase-retailer" class="block text-[14px] font-semibold text-slate-700">Purchased From (Retailer) *</label>
-          <input id="purchase-retailer" type="text" required placeholder="e.g. Amazon, Best Buy, Costco" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-[16px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+          <label for="purchase-retailer-select" class="block text-[14px] font-semibold text-slate-700">Purchased From (Retailer) *</label>
+          <select id="purchase-retailer-select" required class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[16px] text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"></select>
+          <input id="purchase-retailer" type="text" placeholder="Enter custom retailer name" class="mt-2 hidden w-full rounded-xl border border-slate-200 px-3 py-2.5 text-[16px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
         </div>
         <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
           <button id="cancel-purchase-modal" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-[14px] font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
@@ -3948,12 +3949,69 @@ Instructions:
       document.getElementById('purchase-item-id').value = item.id;
       document.getElementById('purchase-item-name').textContent = item.name;
       document.getElementById('purchase-price').value = item.purchasedPrice != null ? item.purchasedPrice : item.bestPrice;
-      document.getElementById('purchase-retailer').value = item.purchasedFrom || item.retailer || '';
+
+      const sel = document.getElementById('purchase-retailer-select');
+      const customInp = document.getElementById('purchase-retailer');
+      const offers = buildOffersFromItem(item);
+      const seen = new Set();
+      const options = [];
+      const addOpt = (name, label, price) => {
+        const clean = String(name || '').replace(/:$/, '').trim();
+        if (!clean || seen.has(clean.toLowerCase())) return;
+        seen.add(clean.toLowerCase());
+        options.push({ value: clean, label: label || clean, price: price != null ? price : null });
+      };
+
+      offers.forEach(o => addOpt(o.retailer, o.net > 0 ? `${o.retailer.replace(/:$/, '')} (${fmtCurrency(o.net)})` : o.retailer, o.net));
+      if (item.retailer) addOpt(item.retailer, item.retailer, item.bestPrice);
+      ['Amazon', 'Apple Store', 'B&H Photo', 'Best Buy', 'Costco', 'Micro Center', 'Newegg', 'REI', "Sam's Club", 'Staples', 'Target', 'Walmart', 'Zappos'].forEach(r => addOpt(r, r, null));
+
+      sel.innerHTML = options.map(o => `<option value="${escapeHtml(o.value)}" data-price="${o.price != null ? o.price : ''}">${escapeHtml(o.label)}</option>`).join('') + '<option value="__custom__">Other (Enter custom retailer)...</option>';
+
+      const currentRetailer = String(item.purchasedFrom || item.retailer || '').replace(/:$/, '').trim();
+      const matchedOpt = options.find(o => o.value.toLowerCase() === currentRetailer.toLowerCase());
+      if (matchedOpt) {
+        sel.value = matchedOpt.value;
+        customInp.classList.add('hidden');
+        customInp.required = false;
+        customInp.value = matchedOpt.value;
+      } else if (currentRetailer) {
+        sel.value = '__custom__';
+        customInp.classList.remove('hidden');
+        customInp.required = true;
+        customInp.value = currentRetailer;
+      } else {
+        sel.selectedIndex = 0;
+        customInp.classList.add('hidden');
+        customInp.required = false;
+        customInp.value = sel.value === '__custom__' ? '' : sel.value;
+      }
+
       const modal = document.getElementById('purchase-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       if (window.lucide) lucide.createIcons();
     }
+
+    document.getElementById('purchase-retailer-select').addEventListener('change', e => {
+      const sel = e.target;
+      const customInp = document.getElementById('purchase-retailer');
+      const opt = sel.options[sel.selectedIndex];
+      if (sel.value === '__custom__') {
+        customInp.classList.remove('hidden');
+        customInp.required = true;
+        customInp.value = '';
+        customInp.focus();
+      } else {
+        customInp.classList.add('hidden');
+        customInp.required = false;
+        customInp.value = sel.value;
+        const p = opt && opt.dataset ? parseFloat(opt.dataset.price) : NaN;
+        if (!Number.isNaN(p) && p > 0) {
+          document.getElementById('purchase-price').value = p;
+        }
+      }
+    });
 
     document.getElementById('close-purchase-modal').addEventListener('click', () => closeModal('purchase-modal'));
     document.getElementById('cancel-purchase-modal').addEventListener('click', () => closeModal('purchase-modal'));
@@ -3967,7 +4025,8 @@ Instructions:
       const item = state.items.find(i => i.id === id);
       if (!item) return;
       const paid = parseFloat(document.getElementById('purchase-price').value);
-      const from = document.getElementById('purchase-retailer').value.trim();
+      const selVal = document.getElementById('purchase-retailer-select').value;
+      const from = (selVal === '__custom__' ? document.getElementById('purchase-retailer').value : selVal).trim();
       item.status = 'Purchased';
       item.purchasedPrice = Number.isNaN(paid) ? item.bestPrice : paid;
       item.purchasedFrom = from || item.retailer;
