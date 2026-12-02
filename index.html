@@ -1446,12 +1446,87 @@
       if (r.includes('firestone')) return 'https://www.firestonecompleteautocare.com/tires/';
       if (r.includes('just tires')) return 'https://www.justtires.com/en_US/tires';
       if (r.includes('tiresandwheels')) return 'https://www.tiresandwheels.com/';
-      return `https://www.google.com/search?tbm=shop&q=${q}`;
+      return '';
     }
+
+    const OFFER_URL_MAP = [
+      { item: 'macbook pro 14', retailer: 'b&h 24gb', url: 'https://www.bhphotovideo.com/c/product/2010246-REG/apple_mhwu4ll_a_14_inch_macbook_pro_apple.html' },
+      { item: 'macbook pro 14', retailer: 'b&h', url: 'https://www.bhphotovideo.com/c/product/2010248-REG/apple_mhww4ll_a_14_inch_macbook_pro_apple.html' },
+      { item: 'macbook pro 14', retailer: 'appleinsider', url: 'https://www.macprices.net/2026/11/30/14-inch-m6-macbook-pro-prices-fall-at-amazon-and-bh-for-cyber-monday-save-up-to-250/' },
+      { item: 'macbook pro 14', retailer: 'best buy', url: 'https://www.bestbuy.com/site/promo/macbook-pro-m6-savings' },
+      { item: 'airpods pro 3', retailer: 'costco', url: 'https://www.costco.com/p/-/apple-airpods-pro-3-wireless-earbuds-active-noise-cancellation-hearing-aid-feature-heart-rate-sensing-includes-2-years-of-applecare/4000404510' },
+      { item: 'airpods pro 3', retailer: 'walmart', url: 'https://www.walmart.com/ip/AirPods-Pro-3/17835006350' },
+      { item: 'airpods pro 3', retailer: 'target', url: 'https://www.target.com/p/ap2022-true-wireless-bluetooth-headphones/-/A-85978609?TCID=OGS&AFID=google&CPNG=Electronics&adgroup=57-10' },
+      { item: 'airpods 5', retailer: 'costco', url: 'https://www.costco.com/p/-/airpods-5-with-wireless-charging-case-active-noise-cancellation-includes-1-year-of-applecare/4000189619' },
+      { item: 'airpods 5', retailer: 'target', url: 'https://www.target.com/p/apple-airpods-5-wireless-earbuds-with-active-noise-cancellation/-/A-85978611' },
+      { item: 'airpods 5', retailer: 'walmart', url: 'https://www.walmart.com/ip/Apple-AirPods-5-with-Wireless-Charging-Case/20991207083?wmlspartner=wlpa&selectedSellerId=152&veh=seo_fpl&cn=google' },
+      { item: 'airpods 5', retailer: 'best buy', url: 'https://www.bestbuy.com/product/apple-airpods-5-true-wireless-active-noise-cancelling-earbuds-white/JJGCQP68Y2/sku/6376553?utm_source=feed' },
+      { item: 'simplehuman', retailer: 'simplehuman', url: 'https://www.simplehuman.com/products/lavender-liquid-hand-soap-refill-bottle' },
+      { item: 'simplehuman', retailer: 'target', url: 'https://www.target.com/p/simplehuman-3pk-liquid-hand-soap-refill-bottle/-/A-1012081969' },
+      { item: 'breville', retailer: 'williams', url: 'https://www.williams-sonoma.com/products/breville-smart-oven-air/' },
+      { item: 'breville', retailer: 'breville', url: 'https://www.breville.com/en-us/product/bov900' },
+      { item: 'breville', retailer: 'best buy', url: 'https://www.bestbuy.com/product/breville-smart-oven-air-fryer-pro-convection-toaster-pizza-oven-brushed-stainless-steel/J72668VHCF' },
+      { item: 'samsung t7', retailer: 'b&h', url: 'https://www.bhphotovideo.com/c/product/1559836-REG/samsung_mu_pc1t0t_am_1tb_t7_portable_ssd.html' },
+      { item: 'samsung t7', retailer: 'samsung', url: 'https://www.samsung.com/us/business/memory-storage/portable-ssd/portable-ssd-t7-usb-3-2-1tb-gray-sku-mu-pc1t0t-am/' },
+      { item: 'samsung t7', retailer: 'ebay', url: 'https://www.ebay.com/itm/237077123942' },
+      { item: 'mac mini', retailer: 'micro center', url: 'https://www.microcenter.com/product/715409/apple-mac-mini-mhqk4ll-a-(mid-2026)-desktop-computer' },
+      { item: 'mac mini', retailer: 'costco', url: 'https://www.costco.com/p/-/mac-mini-desktop-computer-apple-m6-chip-built-for-apple-intelligence/4000444297' },
+      { item: '27" 4k', retailer: 'lg', url: 'https://www.lg.com/us/monitors/lg-27us500-w-4k-uhd-monitor' },
+      { item: '27" 4k', retailer: 'best buy', url: 'https://www.bestbuy.com/product/lg-27us500-w-ultrafine-monitor-27-inch-4k-uhd-3840x2160-hdr10-ips-borderless-design-reader-mode-flicker-safe-switch-ap-white/JJ8VPZHFZY/sku/12142173' },
+      { item: 'sandisk 1tb', retailer: 'best buy', url: 'https://www.bestbuy.com/product/sandisk-1tb-portable-drive-up-to-600mb-s-read-speeds-4x-faster-than-hdd-durable-up-to-2m-drop-protection-usb-type-c-black/JXJ62CQY83/sku/6686769' },
+      { item: 'sandisk 1tb', retailer: 'newegg', url: 'https://www.newegg.com/p/3C6-00B2-000R7' },
+      { item: 'sandisk 1tb', retailer: 'walmart', url: 'https://www.walmart.com/ip/SanDisk-1TB-Portable-SSD-Up-to-520MB-s-USB-C-USB-3-2-Gen-2-External-Solid-State-Drive-SDSSDE30-1T00-G25/525549849' },
+      { item: 'lexar 1tb', retailer: 'micro center', url: 'https://www.microcenter.com/product/693438/lexar-sl300-1tb-ssd-usb-32-gen-2-portable-solid-state-drive' },
+      { item: 'lexar 1tb', retailer: 'best buy', url: 'https://www.bestbuy.com/product/lexar-sl300-1tb-portable-ssd-black/J36XPK4ZK2' },
+      { item: 'lexar 1tb', retailer: 'staples', url: 'https://www.staples.com/lexar-sl300-1tb-usb-3-2-external-solid-state-drive-lsl300001t-rnbng/product_24646374' },
+      { item: 'lexar 1tb', retailer: 'lexar', url: 'https://americas.lexar.com/product/lexar-sl300-portable-ssd/' },
+      { item: 'disneyland 3-day', retailer: 'general', url: 'https://www.getawaytoday.com/tickets/disneyland-resort/disneylandresortparkhoppere-ticketwithlightninglanemultipassds/3-dayparkhopperticketwithlightninglanemultipassds' },
+      { item: 'disneyland 3-day', retailer: 'get away today', url: 'https://www.getawaytoday.com/tickets/disneyland-resort/disneylandresortcaliforniaresidentofferds' },
+      { item: 'disneyland 3-day', retailer: 'undercover tourist', url: 'https://www.undercovertourist.com/los-angeles/3-day-california-resident-park-hopper-disneyland-ticket/' },
+      { item: 'disneyland 3-day', retailer: 'disneyland direct', url: 'https://disneyland.disney.go.com/offers-discounts/' },
+      { item: 'magic key', retailer: 'disneyland', url: 'https://disneyland.disney.go.com/magic-key/' },
+      { item: 'magic key', retailer: 'theme park network', url: 'https://www.themeparknetwork.com/guides/disneyland-magic-key-guide' },
+      { item: 'magic key', retailer: 'target', url: 'https://www.target.com/c/disney-gift-cards/-/N-5xs56' },
+      { item: 'hoka transport 2', retailer: 'hoka', url: 'https://www.hoka.com/en/us/men-hiking/transport-2/1171851.html' },
+      { item: 'hoka transport 2', retailer: 'zappos', url: 'https://www.zappos.com/p/mens-hoka-transport-2/product/10026939' },
+      { item: 'hoka transport 2', retailer: 'rei', url: 'https://www.rei.com/product/C01697/hoka-transport-2-shoes-mens' },
+      { item: 'new balance 1080v15', retailer: 'new balance', url: 'https://www.newbalance.com/pd/1080v15/M1080V15_RU-FTW-802829-PMG-NA.html' },
+      { item: 'new balance 1080v15', retailer: 'zappos', url: 'https://www.zappos.com/p/mens-new-balance-1080v15/product/10025778' },
+      { item: 'new balance 1080v15', retailer: 'marathon sports', url: 'https://www.marathonsports.com/products/new-balance-mens-1080-v15' },
+      { item: 'new balance 1080v15', retailer: 'rei', url: 'https://www.rei.com/product/C01647/new-balance-1080v15-road-running-shoes-mens' },
+      { item: 'dyson cord free toy vacuum', retailer: 'target', url: 'https://www.target.com/p/casdon-toys-dyson-cord-free-toy-vacuum/-/A-76466887' },
+      { item: 'dyson cord free toy vacuum', retailer: 'walmart', url: 'https://www.walmart.com/ip/Casdon-Dyson-Cordless-Vacuum-Interactive-Toy-Dyson-Vacuum-for-Children-Aged-3-Realistic-Role-Play-Fun/531957729' },
+      { item: 'dyson cord free toy vacuum', retailer: 'casdon', url: 'https://www.casdon.com/product/dyson-cordless-vacuum/' },
+      { item: 'mammoth mountain', retailer: 'advance range', url: 'https://www.mammothmountain.com/plan-your-trip/deals-and-packages' },
+      { item: 'mammoth mountain', retailer: 'mammoth', url: 'https://www.mammothmountain.com/plan-your-trip/tickets/winter-lift-tickets' },
+      { item: 'mammoth mountain', retailer: 'onthesnow', url: 'https://www.onthesnow.com/california/mammoth-mountain-ski-area/lift-tickets' }
+    ];
 
     function sanitizeHttpUrl(url) {
       const u = String(url || '').trim();
-      return /^https?:\/\//i.test(u) ? u : '';
+      if (!/^https?:\/\//i.test(u)) return '';
+      if (/google\.com\/search/i.test(u)) return '';
+      return u;
+    }
+
+    function resolveOfferUrl(item, retailerName) {
+      const rn = String(retailerName || '').trim().toLowerCase();
+      const itName = String((item && item.name) || '').trim().toLowerCase();
+      if (item && Array.isArray(item.offerLinks) && item.offerLinks.length > 0) {
+        const baseRn = rn.split('(')[0].trim();
+        const exact = item.offerLinks.find(ol => String(ol.retailer || '').toLowerCase() === rn && sanitizeHttpUrl(ol.url));
+        if (exact) return sanitizeHttpUrl(exact.url);
+        const partial = item.offerLinks.find(ol => {
+          const or = String(ol.retailer || '').toLowerCase();
+          return or && (or.includes(baseRn) || baseRn.includes(or.split('(')[0].trim())) && sanitizeHttpUrl(ol.url);
+        });
+        if (partial) return sanitizeHttpUrl(partial.url);
+      }
+      const mapped = OFFER_URL_MAP.find(m => itName.includes(m.item) && rn.includes(m.retailer));
+      if (mapped) return sanitizeHttpUrl(mapped.url);
+      const storeUrl = sanitizeHttpUrl(getRetailerStoreUrl(retailerName, item && item.name));
+      if (storeUrl) return storeUrl;
+      return getDealUrl(item || {});
     }
 
     function getDealUrl(item) {
@@ -1459,12 +1534,12 @@
       if (safeItemUrl) return safeItemUrl;
       const n = String(item.name || '').toLowerCase();
       const matched = PRODUCT_URL_MAP.find(p => n.includes(p.match));
-      if (matched) return matched.url;
-      return getRetailerStoreUrl(item.retailer, item.name);
+      if (matched) return sanitizeHttpUrl(matched.url);
+      return sanitizeHttpUrl(getRetailerStoreUrl(item.retailer, item.name));
     }
 
     function buildOffersFromItem(item) {
-      if (Array.isArray(item.offers) && item.offers.length > 0) return item.offers.map(o => ({ ...o, url: sanitizeHttpUrl(o.url) || getDealUrl(item) }));
+      if (Array.isArray(item.offers) && item.offers.length > 0) return item.offers.map(o => ({ ...o, url: sanitizeHttpUrl(o.url) || resolveOfferUrl(item, o.retailer) }));
       const list = [];
       if (item.retailer && Number(item.bestPrice) > 0) {
         list.push({
@@ -1486,6 +1561,8 @@
           const price = parseFloat(m[2].replace(/,/g, ''));
           const note = (m[3] || '').replace(/[()]/g, '').trim();
           if (!ret || isNaN(price)) return;
+          const isDupBest = item.retailer && ret.toLowerCase() === String(item.retailer).trim().toLowerCase() && Math.abs(price - Number(item.bestPrice)) < 0.01;
+          if (isDupBest) return;
           list.push({
             retailer: ret,
             listed: price,
@@ -1494,7 +1571,7 @@
             fulfillment: 'Check stock online',
             perks: '',
             rating: fmtCurrency(price),
-            url: getRetailerStoreUrl(ret, item.name)
+            url: resolveOfferUrl(item, ret)
           });
         });
       }
@@ -2741,7 +2818,8 @@
                 comments: r.comments || '',
                 modelNumber: r.modelNumber || '',
                 notifyEmail: r.notifyEmail || '',
-                tags: r.tags || ''
+                tags: r.tags || '',
+                offerLinks: Array.isArray(r.offerLinks) ? r.offerLinks : []
               })).filter(i => i.name);
             }
           }
@@ -2824,6 +2902,7 @@
               modelNumber: si.modelNumber || prev.modelNumber || '',
               notifyEmail: si.notifyEmail || prev.notifyEmail || '',
               tags: si.tags || prev.tags || '',
+              offerLinks: (Array.isArray(si.offerLinks) && si.offerLinks.length > 0) ? si.offerLinks : (prev.offerLinks || []),
               priceHistory6m: updatedHist,
               offers: []
             };
