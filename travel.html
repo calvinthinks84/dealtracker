@@ -1823,7 +1823,7 @@ Return ONLY valid JSON:
 
       let activeModalAirline = 'All Airlines';
       let activeModalAirlinePrice = null;
-      let activeModalRange = '1y';
+      let activeModalRange = '6m';
       const sheetHist = (Array.isArray(t.priceHistory) ? t.priceHistory : [])
         .filter(pt => pt && Number(pt.price) > 0 && Number(pt.ts) > 0)
         .sort((a, b) => a.ts - b.ts);
@@ -1863,10 +1863,10 @@ Return ONLY valid JSON:
       const renderRangePills = () => {
         const rpBox = document.getElementById('dm-range-pills');
         if (!rpBox) return;
-        const opts = [{ k: '5d', l: '5D' }, { k: '1m', l: '1M' }, { k: '2m', l: '2M' }, { k: '6m', l: '6M' }, { k: '1y', l: '1Y' }];
+        const opts = [{ k: '5d', l: '5 Days' }, { k: '6m', l: '6 Months' }];
         rpBox.innerHTML = opts.map(o => `<button type="button" data-dm-range="${o.k}" class="rounded-md px-2 py-0.5 transition ${activeModalRange === o.k ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-indigo-700'}">${o.l}</button>`).join('');
         rpBox.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
-          activeModalRange = btn.dataset.dmRange || '1y';
+          activeModalRange = btn.dataset.dmRange || '6m';
           renderRangePills();
           renderModalChart(activeModalAirline, activeModalAirlinePrice);
         }));
