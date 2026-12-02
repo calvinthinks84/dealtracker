@@ -422,8 +422,11 @@
 
       <div class="mt-4 rounded-xl border border-slate-200 p-3.5">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h4 class="text-[14px] font-bold uppercase tracking-wide text-slate-700">1-Year (12-Month) Price Per Ticket History</h4>
-          <span id="dm-chart-summary" class="text-[13px] font-medium text-slate-500">Monthly trend</span>
+          <h4 class="text-[14px] font-bold uppercase tracking-wide text-slate-700">Price Per Ticket History</h4>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="dm-range-pills" class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[12px] font-bold"></div>
+            <span id="dm-chart-summary" class="text-[13px] font-medium text-slate-500">Monthly trend</span>
+          </div>
         </div>
         <div id="dm-airline-pills" class="mb-2.5 flex flex-wrap gap-1.5"></div>
         <div class="h-48 w-full">
@@ -1818,8 +1821,63 @@ Return ONLY valid JSON:
         'Hawaiian Airlines': '#db2777'
       };
 
+      let activeModalAirline = 'All Airlines';
+      let activeModalAirlinePrice = null;
+      let activeModalRange = '1y';
+      const sheetHist = (Array.isArray(t.priceHistory) ? t.priceHistory : [])
+        .filter(pt => pt && Number(pt.price) > 0 && Number(pt.ts) > 0)
+        .sort((a, b) => a.ts - b.ts);
+
+      const getRangeLabelsAndSeries = (rangeKey, full12Series, curPerTkt) => {
+        const fmtDay = ts => new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        if (rangeKey === '1y') return { labels: months, series: full12Series };
+        const dayMs = 24 * 60 * 60 * 1000;
+        const now = Date.now();
+        const winDays = rangeKey === '5d' ? 5 : (rangeKey === '1m' ? 30 : (rangeKey === '2m' ? 60 : 180));
+        const inWin = sheetHist.filter(pt => pt.ts >= now - winDays * dayMs);
+        if (inWin.length >= 2) {
+          const pts = inWin.map(pt => ({
+            label: fmtDay(pt.ts),
+            val: pax > 1 ? Math.round((Number(pt.price) / pax) * 100) / 100 : Number(pt.price)
+          }));
+          if (Math.abs(pts[pts.length - 1].val - curPerTkt) > 0.5) {
+            pts.push({ label: 'Now', val: curPerTkt });
+          } else {
+            pts[pts.length - 1].label = 'Now';
+          }
+          return { labels: pts.map(p => p.label), series: pts.map(p => p.val) };
+        }
+        if (rangeKey === '5d') {
+          const prevVal = inWin.length === 1
+            ? (pax > 1 ? Math.round((Number(inWin[0].price) / pax) * 100) / 100 : Number(inWin[0].price))
+            : curPerTkt;
+          return {
+            labels: [fmtDay(now - 4*dayMs), fmtDay(now - 3*dayMs), fmtDay(now - 2*dayMs), fmtDay(now - 1*dayMs), 'Now'],
+            series: [prevVal, prevVal, prevVal, curPerTkt, curPerTkt]
+          };
+        }
+        const sliceN = rangeKey === '1m' ? 2 : (rangeKey === '2m' ? 3 : 6);
+        return { labels: months.slice(-sliceN), series: full12Series.slice(-sliceN) };
+      };
+
+      const renderRangePills = () => {
+        const rpBox = document.getElementById('dm-range-pills');
+        if (!rpBox) return;
+        const opts = [{ k: '5d', l: '5D' }, { k: '1m', l: '1M' }, { k: '2m', l: '2M' }, { k: '6m', l: '6M' }, { k: '1y', l: '1Y' }];
+        rpBox.innerHTML = opts.map(o => `<button type="button" data-dm-range="${o.k}" class="rounded-md px-2 py-0.5 transition ${activeModalRange === o.k ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-indigo-700'}">${o.l}</button>`).join('');
+        rpBox.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+          activeModalRange = btn.dataset.dmRange || '1y';
+          renderRangePills();
+          renderModalChart(activeModalAirline, activeModalAirlinePrice);
+        }));
+      };
+      renderRangePills();
+
       const renderModalChart = (selectedLabel, airlinePrice) => {
+        activeModalAirline = selectedLabel;
+        activeModalAirlinePrice = airlinePrice;
         const refBase = Number(perTicket || baseSeries[11] || 1);
+        const rangedBase = getRangeLabelsAndSeries(activeModalRange, baseSeries, refBase);
         const fallbackPalette = ['#0284c7', '#d97706', '#dc2626', '#2563eb', '#7c3aed', '#059669', '#db2777'];
         let datasets = [];
         let allVals = [];
@@ -1828,7 +1886,7 @@ Return ONLY valid JSON:
           let cIdx = 0;
           airlineBestMap.forEach((p, name) => {
             const ratio = refBase > 0 ? (p / refBase) : 1;
-            const series = baseSeries.map(v => Math.round(v * ratio * 100) / 100);
+            const series = rangedBase.series.map(v => Math.round(v * ratio * 100) / 100);
             const color = palette[name] || fallbackPalette[cIdx % fallbackPalette.length];
             cIdx++;
             allVals.push(...series);
@@ -1846,36 +1904,36 @@ Return ONLY valid JSON:
         } else {
           const ratio = (airlinePrice && refBase > 0) ? (airlinePrice / refBase) : 1;
           const series = (selectedLabel === 'All Airlines' || !airlinePrice)
-            ? baseSeries
-            : baseSeries.map(v => Math.round(v * ratio * 100) / 100);
+            ? rangedBase.series
+            : rangedBase.series.map(v => Math.round(v * ratio * 100) / 100);
           const color = palette[selectedLabel] || '#4f46e5';
           allVals = series;
           datasets.push({
             label: `${selectedLabel} (${fmtTicketMoney(airlinePrice || refBase)}/tkt)`,
             data: series,
             borderColor: color,
-            backgroundColor: color + '22',
+            backgroundColor: color + '18',
             fill: true,
             borderWidth: 2.5,
             tension: 0.35,
-            pointRadius: 3
+            pointRadius: 3.5
           });
         }
 
-        const minV = allVals.length ? Math.min(...allVals) : 0;
-        const maxV = allVals.length ? Math.max(...allVals) : 0;
-        const avgV = allVals.length ? Math.round((allVals.reduce((a, b) => a + b, 0) / allVals.length) * 100) / 100 : 0;
-
-        const sumEl = document.getElementById('dm-chart-summary');
-        if (sumEl) {
-          sumEl.textContent = `${selectedLabel}: Low ${fmtTicketMoney(minV)} · Avg ${fmtTicketMoney(avgV)} · High ${fmtTicketMoney(maxV)} / tkt`;
+        const minY = Math.max(0, Math.floor(Math.min(...allVals) * 0.9 / 10) * 10);
+        const maxY = Math.ceil(Math.max(...allVals) * 1.08 / 10) * 10;
+        const summaryEl = document.getElementById('dm-chart-summary');
+        if (summaryEl) {
+          summaryEl.textContent = selectedLabel === 'All Airlines'
+            ? `${activeModalRange.toUpperCase()} · ${airlineBestMap.size} airlines (${pax} pax -> per-ticket)`
+            : `${activeModalRange.toUpperCase()} · ${selectedLabel} · ${fmtTicketMoney(airlinePrice || refBase)}/tkt`;
         }
 
         const ctx = document.getElementById('dm-chart').getContext('2d');
-        if (state.modalChart) state.modalChart.destroy();
-        state.modalChart = new Chart(ctx, {
+        if (detailChart) detailChart.destroy();
+        detailChart = new Chart(ctx, {
           type: 'line',
-          data: { labels: months, datasets },
+          data: { labels: rangedBase.labels, datasets },
           options: {
             responsive: true,
             maintainAspectRatio: false,
