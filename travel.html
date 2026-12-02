@@ -1930,8 +1930,8 @@ Return ONLY valid JSON:
         }
 
         const ctx = document.getElementById('dm-chart').getContext('2d');
-        if (detailChart) detailChart.destroy();
-        detailChart = new Chart(ctx, {
+        if (state.modalChart) state.modalChart.destroy();
+        state.modalChart = new Chart(ctx, {
           type: 'line',
           data: { labels: rangedBase.labels, datasets },
           options: {
