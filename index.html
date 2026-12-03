@@ -811,7 +811,7 @@
       <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
         <div class="flex items-center gap-2">
           <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700">
-            <i data-lucide="mail" class="h-4 w-4"></i>
+            <i data-lucide="bell" class="h-4 w-4"></i>
           </div>
           <div>
             <h3 class="text-[16px] font-bold text-slate-900">Email Deal to Someone</h3>
@@ -2132,19 +2132,11 @@
                     </button>
                     <button
                       type="button"
-                      title="Sync Live Price Now"
-                      data-sync-id="${item.id}"
-                      class="sync-item-btn inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg p-2 transition ${state.recalculatingId === item.id ? 'bg-emerald-50 text-emerald-600' : 'text-slate-400 hover:bg-emerald-50 hover:text-emerald-600'}"
-                    >
-                      <i data-lucide="refresh-cw" class="h-5 w-5 ${state.recalculatingId === item.id ? 'animate-spin' : ''}"></i>
-                    </button>
-                    <button
-                      type="button"
-                      title="Email Deal"
+                      title="Notify / Email Deal"
                       data-email-id="${item.id}"
                       class="email-btn inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"
                     >
-                      <i data-lucide="mail" class="h-5 w-5"></i>
+                      <i data-lucide="bell" class="h-5 w-5"></i>
                     </button>
                     <button
                       type="button"
@@ -2222,8 +2214,7 @@
                         <div class="inline-flex items-center gap-1">
                           <button type="button" data-detail-id="${item.id}" class="detail-btn rounded-lg bg-slate-100 px-2 py-1 text-[13px] font-semibold text-slate-700 hover:bg-slate-200">Graph</button>
                           <a href="${escapeHtml(getDealUrl(item))}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-indigo-50 px-2 py-1 text-[13px] font-semibold text-indigo-700 hover:bg-indigo-100">Open Deal</a>
-                          <button type="button" title="Sync Live Price Now" data-sync-id="${item.id}" class="auth-only sync-item-btn rounded-lg p-1.5 ${state.recalculatingId === item.id ? 'text-emerald-600 bg-emerald-50' : 'text-slate-400 hover:bg-emerald-50 hover:text-emerald-600'}"><i data-lucide="refresh-cw" class="h-4 w-4 ${state.recalculatingId === item.id ? 'animate-spin' : ''}"></i></button>
-                          <button type="button" title="Email Deal" data-email-id="${item.id}" class="auth-only email-btn rounded-lg p-1.5 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"><i data-lucide="mail" class="h-4 w-4"></i></button>
+                          <button type="button" title="Notify / Email Deal" data-email-id="${item.id}" class="auth-only email-btn rounded-lg p-1.5 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"><i data-lucide="bell" class="h-4 w-4"></i></button>
                           <button type="button" title="Edit Item" data-edit-id="${item.id}" class="auth-only edit-btn rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="pencil" class="h-4 w-4"></i></button>
                         </div>
                       </td>
