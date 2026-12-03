@@ -685,25 +685,13 @@
       localStorage.removeItem('forky_travel_buckets_v1');
       localStorage.removeItem('forky_notify_email');
     } catch (e) {}
-    function loadCategoryOverrides() { return {}; }
-    function saveCategoryOverride() {}
-    function loadMetaOverrides() { return {}; }
-    function saveMetaOverride() {}
-    function loadBucketOverrides() { return {}; }
-    function saveBucketOverride() {}
-
     function getTripCategory(t) {
-      const overrides = loadCategoryOverrides();
-      const raw = (t && t.category) || (t && overrides[t.id]) || '';
-      const clean = String(raw || '').trim();
-      // If legacy category held a trip group like "East Coast 2027", default owner to Calvin unless explicitly set
+      const clean = String((t && t.category) || '').trim();
       if (clean && !/east coast|vacation|getaway/i.test(clean)) return clean;
       return 'Calvin';
     }
     function getTripBucket(t) {
-      const overrides = loadBucketOverrides();
-      const raw = (t && t.bucket) || (t && overrides[t.id]) || '';
-      const clean = String(raw || '').trim();
+      const clean = String((t && t.bucket) || '').trim();
       if (clean) return clean;
       const route = `${t?.origin || ''} ${t?.dest || ''} ${t?.title || ''}`.toUpperCase();
       if (/BUF|DCA|IAD|BWI/.test(route)) return 'East Coast 2027';
@@ -711,6 +699,15 @@
     }
 
     const SWR_TRAVEL_KEY = 'forky_swr_travel_v1';
+    let _travelMutationSeq = 0;
+    let _travelSyncAbort = null;
+    function markTravelMutation() {
+      _travelMutationSeq++;
+      if (_travelSyncAbort) {
+        try { _travelSyncAbort.abort(); } catch (e) {}
+        _travelSyncAbort = null;
+      }
+    }
     function loadTrips() {
       try {
         const raw = localStorage.getItem(SWR_TRAVEL_KEY);
@@ -724,12 +721,16 @@
     function saveTrips() {
       try {
         if (Array.isArray(state.trips) && state.trips.length > 0) {
-          localStorage.setItem(SWR_TRAVEL_KEY, JSON.stringify(state.trips));
+          const safeTrips = state.trips.map(({ notifyEmail, ...rest }) => rest);
+          localStorage.setItem(SWR_TRAVEL_KEY, JSON.stringify(safeTrips));
+        } else {
+          localStorage.removeItem(SWR_TRAVEL_KEY);
         }
       } catch (e) {}
     }
 
     async function syncTripToSheet(trip) {
+      markTravelMutation();
       const sess = getAuthSession();
       if (!sess || !sess.token) return;
       try {
@@ -743,6 +744,7 @@
     }
 
     async function deleteTripFromSheet(trip) {
+      markTravelMutation();
       const sess = getAuthSession();
       if (!sess || !sess.token) return;
       try {
@@ -755,9 +757,16 @@
 
     async function syncTravelFromSheet() {
       const badge = document.getElementById('last-sync-badge');
+      const startSeq = _travelMutationSeq;
+      if (_travelSyncAbort) { try { _travelSyncAbort.abort(); } catch (e) {} }
+      _travelSyncAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const fetchOpts = _travelSyncAbort ? { cache: 'no-store', signal: _travelSyncAbort.signal } : { cache: 'no-store' };
       try {
-        const res = await fetch(`${SHEET_WEBHOOK_URL}?action=travel_items&t=${Date.now()}`, { cache: 'no-store' });
+        const sess = getAuthSession();
+        const tokenParam = (sess && sess.token) ? `&token=${encodeURIComponent(sess.token)}` : '';
+        const res = await fetch(`${SHEET_WEBHOOK_URL}?action=travel_items${tokenParam}&t=${Date.now()}`, fetchOpts);
         const data = await res.json();
+        if (startSeq !== _travelMutationSeq) return;
         if (data && data.settings) state.settings = data.settings;
         if (data.ok && Array.isArray(data.trips)) {
           state.trips = data.trips.map(t => {
@@ -1482,7 +1491,6 @@ Return ONLY valid JSON:
             return;
           }
           trip.bucket = nextBkt;
-          saveBucketOverride(trip.id, nextBkt);
           saveTrips();
           syncTripToSheet(trip);
           renderTrips();
@@ -1715,7 +1723,6 @@ Return ONLY valid JSON:
       if (urlRaw) trip.url = sanitizeHttpUrl(urlRaw) || trip.url;
       trip.promo = document.getElementById('em-promo').value.trim();
 
-      saveCategoryOverride(trip.id, nextCat);
       saveTrips();
       closeEditModal();
       renderTrips();
@@ -2096,11 +2103,39 @@ Return ONLY valid JSON:
       document.getElementById(id).addEventListener('change', renderTrips);
     });
 
-    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('forky_theme_mode', isDark ? 'dark' : 'light');
+    const THEME_STORAGE_KEY = 'forky_theme_mode';
+    const VALID_THEME_MODES = ['system', 'light', 'dark'];
+    const themeMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    function getTravelThemeMode() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        return VALID_THEME_MODES.includes(saved) ? saved : 'system';
+      } catch (e) { return 'system'; }
+    }
+    function applyTravelTheme(mode, reRenderCharts) {
+      const normalized = VALID_THEME_MODES.includes(mode) ? mode : 'system';
+      try { localStorage.setItem(THEME_STORAGE_KEY, normalized); } catch (e) {}
+      const isDark = normalized === 'dark' || (normalized === 'system' && themeMq ? themeMq.matches : false);
+      document.documentElement.classList.toggle('dark', isDark);
       document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', isDark ? '#0b1120' : '#ffffff');
+      if (typeof Chart !== 'undefined' && Chart.defaults) {
+        Chart.defaults.color = isDark ? '#cbd5e1' : '#475569';
+        Chart.defaults.borderColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)';
+      }
+      if (reRenderCharts && typeof renderTrips === 'function') renderTrips();
+    }
+    document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+      const currentlyDark = document.documentElement.classList.contains('dark');
+      applyTravelTheme(currentlyDark ? 'light' : 'dark', true);
     });
+    if (themeMq) {
+      const onSysTheme = () => { if (getTravelThemeMode() === 'system') applyTravelTheme('system', true); };
+      if (themeMq.addEventListener) themeMq.addEventListener('change', onSysTheme);
+      else if (themeMq.addListener) themeMq.addListener(onSysTheme);
+    }
+    applyTravelTheme(getTravelThemeMode(), false);
 
     function setAuthSession(sess) {
       try {
@@ -2269,6 +2304,14 @@ Return ONLY valid JSON:
     });
     document.getElementById('btn-sign-out')?.addEventListener('click', () => {
       setAuthSession(null);
+      try {
+        localStorage.removeItem(SWR_TRAVEL_KEY);
+        localStorage.removeItem('forky_swr_deals_v1');
+        sessionStorage.removeItem('gemini_working_model_v1');
+        sessionStorage.removeItem('gemini_working_fast_model_v1');
+      } catch (e) {}
+      if (Array.isArray(state.trips)) state.trips.forEach(t => { if (t && t.notifyEmail) t.notifyEmail = ''; });
+      if (state.settings) state.settings.defaultNotifyEmail = '';
       if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
       const m = document.getElementById('account-modal');
       m.classList.add('hidden');
@@ -2280,7 +2323,12 @@ Return ONLY valid JSON:
       state.trips = loadTrips();
       bootstrapTravelAuth();
       window.addEventListener('storage', (ev) => {
-        if (ev.key === AUTH_SESSION_KEY) applyTravelAuthUi();
+        if (ev.key === AUTH_SESSION_KEY) {
+          applyTravelAuthUi();
+          syncTravelFromSheet();
+        } else if (ev.key === THEME_STORAGE_KEY) {
+          applyTravelTheme(ev.newValue || 'system', true);
+        }
       });
       const topBtn = document.getElementById('btn-scroll-top');
       if (topBtn) {
