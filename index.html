@@ -3674,7 +3674,7 @@ Return ONLY a raw JSON object with these keys:
   "category": "Tech" | "Home & Office" | "Apparel" | "Kids & Toys" | "Other",
   "targetPrice": number or null (only if user explicitly specified a target price),
   "tags": "comma-separated common metadata tags so like items group in search (e.g. 'tv, oled, 4k, television' or 'shoes, running, sneakers')",
-  "imageUrl": "direct https:// product image URL if explicitly known or provided, else empty string",
+  "imageUrl": "ONLY a real verified https:// product image URL returned from search/page metadata, NEVER guess or fabricate a URL — leave empty string if unsure",
   "url": "clean direct https:// URL if user pasted one, else empty string"
 }`;
 
