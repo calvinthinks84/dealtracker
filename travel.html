@@ -617,7 +617,6 @@
   <script>
     const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw_yzLQVh1VKSQip9gL4dbTNxBksP_RREwhI9R5sJiXp50SonEG1PZRAqCrZnwvADTPoA/exec';
     const AUTH_SESSION_KEY = 'forky_auth_session_v1';
-    const TRAVEL_STORAGE_KEY = 'forky_travel_tracker_v1';
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -712,20 +711,9 @@
       return t?.type ? `${t.type}s` : 'General';
     }
 
-    function loadTrips() {
-      try {
-        const raw = localStorage.getItem(TRAVEL_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (e) {}
-      return [];
-    }
-
-    function saveTrips() {
-      try { localStorage.setItem(TRAVEL_STORAGE_KEY, JSON.stringify(state.trips)); } catch (e) {}
-    }
+    try { localStorage.removeItem('forky_travel_tracker_v1'); } catch (e) {}
+    function loadTrips() { return []; }
+    function saveTrips() {}
 
     async function syncTripToSheet(trip) {
       const sess = getAuthSession();
