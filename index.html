@@ -1005,38 +1005,7 @@
       return s;
     }
 
-    const PRICE_LOG_KEY = 'forky_price_log_v1';
-
-    function loadPriceLog() {
-      try {
-        return JSON.parse(localStorage.getItem(PRICE_LOG_KEY) || '{}') || {};
-      } catch (e) { return {}; }
-    }
-
-    function recordPriceSnapshot(itemName, price, msrp, historyStr) {
-      const key = String(itemName || '').trim().toLowerCase();
-      const p = Number(price);
-      if (!key || Number.isNaN(p) || p <= 0) return;
-      try {
-        const log = loadPriceLog();
-        const arr = Array.isArray(log[key]) ? log[key] : [];
-        const now = Date.now();
-        const dayMs = 24 * 60 * 60 * 1000;
-        const parsed = parseHistoryRange6m(historyStr, msrp, p);
-        // Seed an earlier-this-week low point on first observation if parsed 6m low < current price
-        if (arr.length === 0 && parsed.low > 0 && parsed.low < p) {
-          arr.push({ ts: now - 3 * dayMs, price: parsed.low });
-        }
-        const last = arr[arr.length - 1];
-        if (!last || Math.abs(last.price - p) > 0.009 || (now - last.ts) >= dayMs) {
-          arr.push({ ts: now, price: p });
-        } else {
-          last.ts = now;
-        }
-        log[key] = arr.filter(pt => (now - pt.ts) <= 185 * dayMs).slice(-90);
-        localStorage.setItem(PRICE_LOG_KEY, JSON.stringify(log));
-      } catch (e) {}
-    }
+    try { localStorage.removeItem('forky_price_log_v1'); } catch (e) {}
 
     function parseHistoryRange6m(historyStr, msrp, bestPrice) {
       const m = Number(msrp) || Number(bestPrice) || 0;
@@ -1084,10 +1053,8 @@
     }
 
     function getItemHistoryForRange(item, rangeKey = '6m') {
-      const key = String(item.name || '').trim().toLowerCase();
-      const localLog = loadPriceLog()[key] || [];
       const sheetLog = Array.isArray(item.priceHistory) ? item.priceHistory.filter(pt => pt && Number(pt.price) > 0 && Number(pt.ts) > 0) : [];
-      const mergedLog = [...sheetLog, ...localLog].sort((a, b) => a.ts - b.ts);
+      const mergedLog = [...sheetLog].sort((a, b) => a.ts - b.ts);
       const log = [];
       mergedLog.forEach(pt => {
         const last = log[log.length - 1];
@@ -1104,14 +1071,17 @@
       const fmtDay = ts => new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
       if (rangeKey === '6m') {
-        const base = buildDefaultHistory6m(item.msrp, b, lo, hi);
-        if (log.length >= 2) {
-          const prevDrop = log.find(pt => pt.price < b && (now - pt.ts) <= 7 * dayMs);
-          if (prevDrop) {
-            base[4] = { label: fmtDay(prevDrop.ts), price: prevDrop.price };
+        const in6m = log.filter(pt => pt.ts >= now - 180 * dayMs);
+        if (in6m.length >= 2) {
+          const pts = in6m.map(pt => ({ label: fmtDay(pt.ts), price: pt.price }));
+          if (b > 0 && Math.abs(pts[pts.length - 1].price - b) > 0.009) {
+            pts.push({ label: 'Now', price: b });
+          } else {
+            pts[pts.length - 1].label = 'Now';
           }
+          return pts;
         }
-        return base;
+        return buildDefaultHistory6m(item.msrp, b, lo, hi);
       }
 
       const windowDays = rangeKey === '5d' ? 5 : (rangeKey === '1m' ? 30 : 60);
@@ -1590,63 +1560,6 @@
       return '';
     }
 
-    const OFFER_URL_MAP = [
-      { item: 'macbook pro 14', retailer: 'b&h 24gb', url: 'https://www.bhphotovideo.com/c/product/2010246-REG/apple_mhwu4ll_a_14_inch_macbook_pro_apple.html' },
-      { item: 'macbook pro 14', retailer: 'b&h', url: 'https://www.bhphotovideo.com/c/product/2010248-REG/apple_mhww4ll_a_14_inch_macbook_pro_apple.html' },
-      { item: 'macbook pro 14', retailer: 'appleinsider', url: 'https://www.macprices.net/2026/11/30/14-inch-m6-macbook-pro-prices-fall-at-amazon-and-bh-for-cyber-monday-save-up-to-250/' },
-      { item: 'macbook pro 14', retailer: 'best buy', url: 'https://www.bestbuy.com/site/promo/macbook-pro-m6-savings' },
-      { item: 'airpods pro 3', retailer: 'costco', url: 'https://www.costco.com/p/-/apple-airpods-pro-3-wireless-earbuds-active-noise-cancellation-hearing-aid-feature-heart-rate-sensing-includes-2-years-of-applecare/4000404510' },
-      { item: 'airpods pro 3', retailer: 'walmart', url: 'https://www.walmart.com/ip/AirPods-Pro-3/17835006350' },
-      { item: 'airpods pro 3', retailer: 'target', url: 'https://www.target.com/p/ap2022-true-wireless-bluetooth-headphones/-/A-85978609?TCID=OGS&AFID=google&CPNG=Electronics&adgroup=57-10' },
-      { item: 'airpods 5', retailer: 'costco', url: 'https://www.costco.com/p/-/airpods-5-with-wireless-charging-case-active-noise-cancellation-includes-1-year-of-applecare/4000189619' },
-      { item: 'airpods 5', retailer: 'target', url: 'https://www.target.com/p/apple-airpods-5-wireless-earbuds-with-active-noise-cancellation/-/A-85978611' },
-      { item: 'airpods 5', retailer: 'walmart', url: 'https://www.walmart.com/ip/Apple-AirPods-5-with-Wireless-Charging-Case/20991207083?wmlspartner=wlpa&selectedSellerId=152&veh=seo_fpl&cn=google' },
-      { item: 'airpods 5', retailer: 'best buy', url: 'https://www.bestbuy.com/product/apple-airpods-5-true-wireless-active-noise-cancelling-earbuds-white/JJGCQP68Y2/sku/6376553?utm_source=feed' },
-      { item: 'simplehuman', retailer: 'simplehuman', url: 'https://www.simplehuman.com/products/lavender-liquid-hand-soap-refill-bottle' },
-      { item: 'simplehuman', retailer: 'target', url: 'https://www.target.com/p/simplehuman-3pk-liquid-hand-soap-refill-bottle/-/A-1012081969' },
-      { item: 'breville', retailer: 'williams', url: 'https://www.williams-sonoma.com/products/breville-smart-oven-air/' },
-      { item: 'breville', retailer: 'breville', url: 'https://www.breville.com/en-us/product/bov900' },
-      { item: 'breville', retailer: 'best buy', url: 'https://www.bestbuy.com/product/breville-smart-oven-air-fryer-pro-convection-toaster-pizza-oven-brushed-stainless-steel/J72668VHCF' },
-      { item: 'samsung t7', retailer: 'b&h', url: 'https://www.bhphotovideo.com/c/product/1559836-REG/samsung_mu_pc1t0t_am_1tb_t7_portable_ssd.html' },
-      { item: 'samsung t7', retailer: 'samsung', url: 'https://www.samsung.com/us/business/memory-storage/portable-ssd/portable-ssd-t7-usb-3-2-1tb-gray-sku-mu-pc1t0t-am/' },
-      { item: 'samsung t7', retailer: 'ebay', url: 'https://www.ebay.com/itm/237077123942' },
-      { item: 'mac mini', retailer: 'micro center', url: 'https://www.microcenter.com/product/715409/apple-mac-mini-mhqk4ll-a-(mid-2026)-desktop-computer' },
-      { item: 'mac mini', retailer: 'costco', url: 'https://www.costco.com/p/-/mac-mini-desktop-computer-apple-m6-chip-built-for-apple-intelligence/4000444297' },
-      { item: '27" 4k', retailer: 'lg', url: 'https://www.lg.com/us/monitors/lg-27us500-w-4k-uhd-monitor' },
-      { item: '27" 4k', retailer: 'best buy', url: 'https://www.bestbuy.com/product/lg-27us500-w-ultrafine-monitor-27-inch-4k-uhd-3840x2160-hdr10-ips-borderless-design-reader-mode-flicker-safe-switch-ap-white/JJ8VPZHFZY/sku/12142173' },
-      { item: 'sandisk 1tb', retailer: 'best buy', url: 'https://www.bestbuy.com/product/sandisk-1tb-portable-drive-up-to-600mb-s-read-speeds-4x-faster-than-hdd-durable-up-to-2m-drop-protection-usb-type-c-black/JXJ62CQY83/sku/6686769' },
-      { item: 'sandisk 1tb', retailer: 'newegg', url: 'https://www.newegg.com/p/3C6-00B2-000R7' },
-      { item: 'sandisk 1tb', retailer: 'walmart', url: 'https://www.walmart.com/ip/SanDisk-1TB-Portable-SSD-Up-to-520MB-s-USB-C-USB-3-2-Gen-2-External-Solid-State-Drive-SDSSDE30-1T00-G25/525549849' },
-      { item: 'lexar 1tb', retailer: 'micro center', url: 'https://www.microcenter.com/product/693438/lexar-sl300-1tb-ssd-usb-32-gen-2-portable-solid-state-drive' },
-      { item: 'lexar 1tb', retailer: 'best buy', url: 'https://www.bestbuy.com/product/lexar-sl300-1tb-portable-ssd-black/J36XPK4ZK2' },
-      { item: 'lexar 1tb', retailer: 'staples', url: 'https://www.staples.com/lexar-sl300-1tb-usb-3-2-external-solid-state-drive-lsl300001t-rnbng/product_24646374' },
-      { item: 'lexar 1tb', retailer: 'lexar', url: 'https://americas.lexar.com/product/lexar-sl300-portable-ssd/' },
-      { item: 'disneyland 3-day', retailer: 'general', url: 'https://www.getawaytoday.com/tickets/disneyland-resort/disneylandresortparkhoppere-ticketwithlightninglanemultipassds/3-dayparkhopperticketwithlightninglanemultipassds' },
-      { item: 'disneyland 3-day', retailer: 'get away today', url: 'https://www.getawaytoday.com/tickets/disneyland-resort/disneylandresortcaliforniaresidentofferds' },
-      { item: 'disneyland 3-day', retailer: 'undercover tourist', url: 'https://www.undercovertourist.com/los-angeles/3-day-california-resident-park-hopper-disneyland-ticket/' },
-      { item: 'disneyland 3-day', retailer: 'disneyland direct', url: 'https://disneyland.disney.go.com/offers-discounts/' },
-      { item: 'magic key', retailer: 'disneyland', url: 'https://disneyland.disney.go.com/magic-key/' },
-      { item: 'magic key', retailer: 'theme park network', url: 'https://www.themeparknetwork.com/guides/disneyland-magic-key-guide' },
-      { item: 'magic key', retailer: 'target', url: 'https://www.target.com/c/disney-gift-cards/-/N-5xs56' },
-      { item: 'hoka transport 2', retailer: 'hoka', url: 'https://www.hoka.com/en/us/men-hiking/transport-2/1171851.html' },
-      { item: 'hoka transport 2', retailer: 'zappos', url: 'https://www.zappos.com/p/mens-hoka-transport-2/product/10026939' },
-      { item: 'hoka transport 2', retailer: 'rei', url: 'https://www.rei.com/product/C01697/hoka-transport-2-shoes-mens' },
-      { item: 'new balance 1080v15', retailer: 'new balance', url: 'https://www.newbalance.com/pd/1080v15/M1080V15_RU-FTW-802829-PMG-NA.html' },
-      { item: 'new balance 1080v15', retailer: 'zappos', url: 'https://www.zappos.com/p/mens-new-balance-1080v15/product/10025778' },
-      { item: 'new balance 1080v15', retailer: 'marathon sports', url: 'https://www.marathonsports.com/products/new-balance-mens-1080-v15' },
-      { item: 'new balance 1080v15', retailer: 'rei', url: 'https://www.rei.com/product/C01647/new-balance-1080v15-road-running-shoes-mens' },
-      { item: 'dyson cord free toy vacuum', retailer: 'target', url: 'https://www.target.com/p/casdon-toys-dyson-cord-free-toy-vacuum/-/A-76466887' },
-      { item: 'dyson cord free toy vacuum', retailer: 'walmart', url: 'https://www.walmart.com/ip/Casdon-Dyson-Cordless-Vacuum-Interactive-Toy-Dyson-Vacuum-for-Children-Aged-3-Realistic-Role-Play-Fun/531957729' },
-      { item: 'dyson cord free toy vacuum', retailer: 'casdon', url: 'https://www.casdon.com/product/dyson-cordless-vacuum/' },
-      { item: 'mammoth mountain', retailer: 'advance range', url: 'https://www.mammothmountain.com/plan-your-trip/deals-and-packages' },
-      { item: 'mammoth mountain', retailer: 'mammoth', url: 'https://www.mammothmountain.com/plan-your-trip/tickets/winter-lift-tickets' },
-      { item: 'mammoth mountain', retailer: 'onthesnow', url: 'https://www.onthesnow.com/california/mammoth-mountain-ski-area/lift-tickets' },
-      { item: 'the big set', retailer: 'referral', url: 'https://www.getsuperspace.com/collections/superspace' },
-      { item: 'the big set', retailer: 'bundle', url: 'https://www.getsuperspace.com/collections/bundles' },
-      { item: 'the big set', retailer: 'edu', url: 'https://education.getsuperspace.com/pages/faqs' },
-      { item: 'the big set', retailer: 'superspace', url: 'https://www.getsuperspace.com/products/the-big-set' }
-    ];
-
     function sanitizeHttpUrl(url) {
       const u = String(url || '').trim();
       if (!/^https?:\/\//i.test(u)) return '';
@@ -1667,8 +1580,6 @@
         });
         if (partial) return sanitizeHttpUrl(partial.url);
       }
-      const mapped = OFFER_URL_MAP.find(m => itName.includes(m.item) && rn.includes(m.retailer));
-      if (mapped) return sanitizeHttpUrl(mapped.url);
       const storeUrl = sanitizeHttpUrl(getRetailerStoreUrl(retailerName, item && item.name));
       if (storeUrl) return storeUrl;
       return getDealUrl(item || {});
@@ -1798,47 +1709,6 @@
         imgEl.style.display = 'none';
         if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = 'flex';
       };
-
-      if (step === 0) {
-        imgEl.dataset.fbStep = '1';
-        const match = (typeof DEFAULT_ITEMS !== 'undefined' ? DEFAULT_ITEMS : []).find(d => d.name === name && d.imageUrl && d.imageUrl !== imgEl.src);
-        if (match && match.imageUrl) {
-          imgEl.src = match.imageUrl;
-          return;
-        }
-      }
-
-      if (step <= 1) {
-        imgEl.dataset.fbStep = '2';
-        const cacheKey = name.toLowerCase();
-        if (window._imgFallbackCache[cacheKey]) {
-          imgEl.src = window._imgFallbackCache[cacheKey];
-          return;
-        }
-        try {
-          const cleanTitle = name.replace(/\([^)]*\)/g, '').replace(/["']/g, '').trim().split(/\s+/).slice(0, 4).join('_');
-          const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanTitle)}`);
-          if (r.ok) {
-            const d = await r.json();
-            if (d && d.thumbnail && d.thumbnail.source) {
-              window._imgFallbackCache[cacheKey] = d.thumbnail.source;
-              imgEl.src = d.thumbnail.source;
-              return;
-            }
-          }
-        } catch (e) {}
-      }
-
-      if (step <= 2 && dealUrl && dealUrl.startsWith('http')) {
-        imgEl.dataset.fbStep = '3';
-        try {
-          const host = new URL(dealUrl).hostname;
-          if (host) {
-            imgEl.src = `https://www.google.com/s2/favicons?sz=128&domain=${encodeURIComponent(host)}`;
-            return;
-          }
-        } catch (e) {}
-      }
 
       hideToCategory();
     }
@@ -3044,6 +2914,7 @@
           const apiResp = await fetch(`${SHEET_WEBHOOK_URL}?t=${Date.now()}`, { cache: 'no-store' });
           if (apiResp.ok) {
             const apiJson = await apiResp.json();
+            if (apiJson && apiJson.settings) state.settings = apiJson.settings;
             if (apiJson && Array.isArray(apiJson.items) && apiJson.items.length > 0) {
               sheetItems = apiJson.items.map(r => ({
                 name: r.name || '',
@@ -3064,6 +2935,9 @@
                 comments: r.comments || '',
                 modelNumber: r.modelNumber || '',
                 notifyEmail: r.notifyEmail || '',
+                purchasedPrice: r.purchasedPrice !== undefined ? r.purchasedPrice : null,
+                purchasedRetailer: r.purchasedRetailer || '',
+                purchasedDate: r.purchasedDate || '',
                 tags: r.tags || '',
                 offerLinks: Array.isArray(r.offerLinks) ? r.offerLinks : [],
                 priceHistory: Array.isArray(r.priceHistory) ? r.priceHistory : []
@@ -3127,7 +3001,6 @@
           const prev = existingMap.get(si.name.trim().toLowerCase());
           const best = resolveLowestOnSync(si, prev);
           if (prev) {
-            recordPriceSnapshot(si.name, best.bestPrice, si.msrp, si.history6m || prev.history6m);
             const parsedR = parseHistoryRange6m(si.history6m || prev.history6m, si.msrp, best.bestPrice);
             const updatedHist = buildDefaultHistory6m(si.msrp, best.bestPrice, parsedR.low, parsedR.high);
             const offersChanged = best.bestPrice !== prev.bestPrice || best.retailer !== prev.retailer || (si.otherPrices && si.otherPrices !== prev.otherPrices);
@@ -3167,7 +3040,6 @@
             promoCode: '',
             whenToBuy: best.bestPrice < si.msrp ? 'Buy Now — Promo Code Active' : 'Wait — Price Drop Expected',
             priceHistory6m: (() => {
-              recordPriceSnapshot(si.name, best.bestPrice, si.msrp, si.history6m);
               const pr = parseHistoryRange6m(si.history6m, si.msrp, best.bestPrice);
               return buildDefaultHistory6m(si.msrp, best.bestPrice, pr.low, pr.high);
             })(),
@@ -4103,7 +3975,7 @@ Instructions:
       if (!item) return;
       document.getElementById('email-item-id').value = item.id;
       document.getElementById('email-item-name').textContent = `${item.name} · ${fmtCurrency(item.bestPrice)} at ${item.retailer}`;
-      document.getElementById('email-recipient').value = item.notifyEmail || '';
+      document.getElementById('email-recipient').value = item.notifyEmail || (state.settings && state.settings.defaultNotifyEmail) || '';
       document.getElementById('email-note').value = '';
       const m = document.getElementById('email-modal');
       m.classList.remove('hidden');
@@ -4278,9 +4150,11 @@ Instructions:
       const from = (selVal === '__custom__' ? document.getElementById('purchase-retailer').value : selVal).trim();
       item.status = 'Purchased';
       item.purchasedPrice = Number.isNaN(paid) ? item.bestPrice : paid;
-      item.purchasedFrom = from || item.retailer;
-      item.bestPrice = item.purchasedPrice;
-      item.retailer = item.purchasedFrom;
+      item.purchasedRetailer = from || item.retailer;
+      item.purchasedFrom = item.purchasedRetailer;
+      item.purchasedDate = new Date().toISOString().slice(0, 10);
+      if (!Number(item.bestPrice)) item.bestPrice = item.purchasedPrice;
+      if (!item.retailer) item.retailer = item.purchasedRetailer;
       item.lastChecked = formatIsoDateTime();
       saveState(true);
       closeModal('purchase-modal');
