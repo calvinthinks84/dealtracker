@@ -938,7 +938,6 @@
       { name: 'Coupons (RetailMeNot)', url: q => `https://www.retailmenot.com/s/${encodeURIComponent(q)}` }
     ];
 
-    const INITIAL_ITEMS = [];
 
     let state = {
       items: [],
@@ -1024,13 +1023,15 @@
       const b = Number(bestPrice) || m;
       const hi = Number(high6m) || m;
       const lo = Number(low6m) || b;
-      const mid = Number(((hi + lo) / 2).toFixed(2));
+      if (lo > 0 && Math.abs(lo - b) > 0.009) {
+        return [
+          { label: '6-Mo Range High', price: hi },
+          { label: '6-Mo Range Low', price: lo },
+          { label: 'Now', price: b }
+        ];
+      }
       return [
-        { label: 'Jun (-5m)', price: hi },
-        { label: 'Jul (-4m)', price: mid },
-        { label: 'Aug (-3m)', price: hi },
-        { label: 'Sep (-2m)', price: mid },
-        { label: 'Oct (-1m)', price: lo },
+        { label: '6 Months Ago', price: hi > 0 ? hi : b },
         { label: 'Now', price: b }
       ];
     }
@@ -1129,21 +1130,10 @@
       ];
     }
 
-    const CACHE_SNAPSHOT_KEY = 'forky_cached_snapshot_v1';
+    try { localStorage.removeItem('forky_cached_snapshot_v1'); } catch (e) {}
 
     function loadState() {
-      try {
-        const raw = localStorage.getItem(CACHE_SNAPSHOT_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
-            state.items = parsed.items;
-            state.lastSyncedAt = (parsed.lastSyncedAt || 'Cached') + ' · Syncing...';
-            return;
-          }
-        }
-      } catch (e) {}
-      state.items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
+      state.items = [];
       state.lastSyncedAt = 'Syncing from Google Sheet...';
     }
 
@@ -1151,14 +1141,6 @@
       if (updateSync) {
         state.lastSyncedAt = formatNowTimestamp();
       }
-      try {
-        if (Array.isArray(state.items) && state.items.length > 0) {
-          localStorage.setItem(CACHE_SNAPSHOT_KEY, JSON.stringify({
-            items: state.items,
-            lastSyncedAt: state.lastSyncedAt
-          }));
-        }
-      } catch (e) {}
     }
 
     function fmtCurrency(val) {
@@ -1416,147 +1398,14 @@
       { match: 'simplehuman', url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIfgPghO8DfOpLJfOh7fFCMo-4hCSOYPz1stLXo6WDp03BMIcQmXZh0Hc&s=10' }
     ];
 
-    const PRODUCT_URL_MAP = [
-      { match: 'macbook', url: 'https://www.bhphotovideo.com/c/product/2010246-REG/apple_mhwu4ll_a_14_inch_macbook_pro_apple.html' },
-      { match: 'bombas', url: 'https://bombas.com/products/men-s-solid-ankle-four-pack' },
-      { match: 'atlas', url: 'https://crandalloffice.com/products/atlas-headrest-for-herman-miller-embody-chair?variant=51642608419182&country=US&currency=USD&utm_medium=product_sync&utm_source=google&utm_content=sag_organic&utm_campaign=sag_organic' },
-      { match: 'brio', url: 'https://www.amazon.com/dp/B000B75PV6' },
-      { match: 'airpods pro', url: 'https://www.walmart.com/ip/AirPods-nbsp-Pro-nbsp-3/17835006350?wmlspartner=wlpa&selectedSellerId=0&veh=seo_fpl&cn=google' },
-      { match: 'airpods 5', url: 'https://www.bestbuy.com/product/apple-airpods-5-true-wireless-active-noise-cancelling-earbuds-white/JJGCQP68Y2/sku/6376553?utm_source=feed' },
-      { match: 'simplehuman', url: 'https://www.simplehuman.com/products/lavender-liquid-hand-soap-refill-bottle?variant=46651850424451' },
-      { match: 'breville', url: 'https://www.williams-sonoma.com/products/breville-smart-oven-air/' },
-      { match: 'wh-1000xm6', url: 'https://www.bestbuy.com/product/sony-wh-1000xm6-best-wireless-noise-cancelling-headphones-black/J7XSRH5RCF/sku/10187823' },
-      { match: 'samsung t7', url: 'https://www.bhphotovideo.com/c/product/1559836-REG/samsung_mu_pc1t0t_am_1tb_t7_portable_ssd.html?ap=y&smp=Y' },
-      { match: 'apple tv', url: 'https://www.bestbuy.com/product/apple-tv-4k-2022-family-64gb-streaming-device-3rd-generation-wi-fi-black/JJ8ZH9F8LH' },
-      { match: 'wandvac', url: 'https://www.sharkninja.com/shark-wandvac-cordless-handheld-vacuum/WV201.html' },
-      { match: 'embody', url: 'https://store.hermanmiller.com/gaming-chairs/embody-gaming-chair/100160889.html?lang=en_US' },
-      { match: 'imac', url: 'https://www.bhphotovideo.com/c/product/2010225-REG/apple_mh064ll_a_24_imac_with_retina.html' },
-      { match: 'mac mini', url: 'https://www.microcenter.com/product/715409/apple-mac-mini-mhqk4ll-a-(mid-2026)-desktop-computer' },
-      { match: 'b6e', url: 'https://www.bestbuy.com/product/lg-55-class-b6e-oled-ai-4k-smart-webos-tv-with-perfect-black-and-vivid-color-2026/JJ8VPZZ7PZ/sku/6680628' },
-      { match: 'bravia 6', url: 'https://electronics.sony.com/tv-video/televisions/all-tvs/p/k55a60' },
-      { match: '27us500', url: 'https://www.lg.com/us/monitors/lg-27us500-w-4k-uhd-monitor' },
-      { match: 'sandisk 1tb', url: 'https://www.bestbuy.com/product/sandisk-1tb-portable-drive-up-to-600mb-s-read-speeds-4x-faster-than-hdd-durable-up-to-2m-drop-protection-usb-type-c-black/JXJ62CQY83/sku/6686769' },
-      { match: 'lexar 1tb', url: 'https://www.microcenter.com/product/693438/lexar-sl300-1tb-ssd-usb-32-gen-2-portable-solid-state-drive' },
-      { match: 'disneyland 3-day', url: 'https://www.getawaytoday.com/tickets/disneyland-resort/disneylandresortcaliforniaresidentofferds' },
-      { match: 'magic key', url: 'https://disneyland.disney.go.com/magic-key/' },
-      { match: 'hoka transport', url: 'https://www.hoka.com/en/us/men-hiking/transport-2/1171851.html' },
-      { match: 'new balance 1080', url: 'https://www.newbalance.com/pd/1080v15/M1080V15_RU-FTW-802829-PMG-NA.html' },
-      { match: 'dyson cord free', url: 'https://www.target.com/p/casdon-toys-dyson-cord-free-toy-vacuum/-/A-76466887' },
-      { match: 'mammoth mountain', url: 'https://www.mammothmountain.com/plan-your-trip/tickets/winter-lift-tickets' },
-      { match: 'the big set', url: 'https://www.getsuperspace.com/products/the-big-set' }
-    ];
-
-    const PRODUCT_MODEL_MAP = [
-      { match: 'macbook', model: 'MHWU4LL/A' },
-      { match: 'airpods pro 3', model: 'MFHP4LL/A' },
-      { match: 'airpods 5', model: 'MKFW4LL/A' },
-      { match: 'wh-1000xm6', model: 'WH1000XM6/B' },
-      { match: 'sony', model: 'WH1000XM6/B' },
-      { match: 'samsung t7', model: 'MU-PC1T0T/AM' },
-      { match: 'apple tv', model: 'MN873LL/A' },
-      { match: 'breville', model: 'BOV900BTR' },
-      { match: 'atlas', model: 'EMBG1G13SY12' },
-      { match: 'brio', model: '#33710' },
-      { match: 'wandvac', model: 'WV201' },
-      { match: 'embody', model: '2517590' },
-      { match: 'imac', model: 'MH064LL/A' },
-      { match: 'mac mini', model: 'MHQK4LL/A' },
-      { match: 'b6e', model: 'OLED55B6EUA' },
-      { match: 'bravia 6', model: 'K-55A60' },
-      { match: '27us500', model: '27US500-W' },
-      { match: 'sandisk 1tb', model: 'SKU 6686769' }
-    ];
-
     function getItemModel(item) {
-      if (item.modelNumber && String(item.modelNumber).trim()) return String(item.modelNumber).trim();
-      const cfg = String(item.config || '');
+      if (item && item.modelNumber && String(item.modelNumber).trim()) return String(item.modelNumber).trim();
+      const cfg = String((item && item.config) || '');
       const mCfg = cfg.match(/(?:Model|SKU)[:#\s]+([A-Za-z0-9\-\/]+)/i);
-      if (mCfg) return mCfg[1].trim();
-      const n = String(item.name || '').toLowerCase();
-      const matched = PRODUCT_MODEL_MAP.find(p => n.includes(p.match));
-      return matched ? matched.model : '';
+      return mCfg ? mCfg[1].trim() : '';
     }
 
-    function getRetailerStoreUrl(retailerName, itemName) {
-      const r = String(retailerName || '').toLowerCase();
-      const q = encodeURIComponent(itemName || '');
-      if (r.includes('amazon')) {
-        if (String(itemName || '').toLowerCase().includes('brio')) return 'https://www.amazon.com/dp/B000B75PV6';
-        return `https://www.amazon.com/s?k=${q}`;
-      }
-      if (r.includes('best buy')) {
-        const it = String(itemName || '').toLowerCase();
-        if (it.includes('macbook')) return 'https://www.bestbuy.com/product/apple-macbook-pro-14-inch-laptop-m6-chip-with-12-core-cpu-and-12-core-gpu-16gb-memory-1tb-ssd-space-black/JJGCQYK2SH/sku/6565882?utm_source=feed';
-        if (it.includes('airpods pro 3')) return 'https://www.bestbuy.com/product/apple-airpods-pro-3-wireless-active-noise-cancelling-earbuds-with-heart-rate-sensing-feature-white/JJGCQLYK5F/sku/6376563?utm_source=feed';
-        if (it.includes('airpods 5')) return 'https://www.bestbuy.com/product/apple-airpods-5-true-wireless-active-noise-cancelling-earbuds-white/JJGCQP68Y2/sku/6376553?utm_source=feed';
-        if (it.includes('sandisk 1tb')) return 'https://www.bestbuy.com/product/sandisk-1tb-portable-drive-up-to-600mb-s-read-speeds-4x-faster-than-hdd-durable-up-to-2m-drop-protection-usb-type-c-black/JXJ62CQY83/sku/6686769';
-        return `https://www.bestbuy.com/site/searchpage.jsp?st=${q}`;
-      }
-      if (r.includes('walmart')) {
-        const it = String(itemName || '').toLowerCase();
-        if (it.includes('airpods pro 3')) return 'https://www.walmart.com/ip/AirPods-Pro-3/17835006350';
-        if (it.includes('airpods 5')) return 'https://www.walmart.com/ip/Apple-AirPods-5-with-Wireless-Charging-Case/20991207083?wmlspartner=wlpa&selectedSellerId=152&veh=seo_fpl&cn=google';
-        return `https://www.walmart.com/search?q=${q}`;
-      }
-      if (r.includes('target')) {
-        const it = String(itemName || '').toLowerCase();
-        if (it.includes('airpods pro 3')) return 'https://www.target.com/p/ap2022-true-wireless-bluetooth-headphones/-/A-85978609?TCID=OGS&AFID=google&CPNG=Electronics&adgroup=57-10';
-        if (it.includes('airpods 5')) return 'https://www.target.com/p/apple-airpods-5-wireless-earbuds-with-active-noise-cancellation/-/A-85978611';
-        return `https://www.target.com/s?searchTerm=${q}`;
-      }
-      if (r.includes('costco')) {
-        if (String(itemName || '').toLowerCase().includes('mac mini')) return 'https://www.costco.com/CatalogSearch?keyword=MHQK4LL%2FA';
-        return `https://www.costco.com/CatalogSearch?keyword=${q}`;
-      }
-      if (r.includes('b&h')) return `https://www.bhphotovideo.com/c/search?q=${q}`;
-      if (r.includes('williams')) return `https://www.williams-sonoma.com/search/results.html?words=${q}`;
-      if (r.includes('apple')) return `https://www.apple.com/us/search/${q}`;
-      if (r.includes('ebay')) return `https://www.ebay.com/sch/i.html?_nkw=${q}`;
-      if (r.includes('sam')) return `https://www.samsclub.com/s/${q}`;
-      if (r.includes('staples')) return `https://www.staples.com/search?query=${q}`;
-      if (r.includes('crate')) return `https://www.crateandbarrel.com/search?query=${q}`;
-      if (r.includes('nordstrom')) return `https://www.nordstrom.com/sr?keyword=${q}`;
-      if (r.includes('lowe')) return `https://www.lowes.com/search?searchTerm=${q}`;
-      if (r.includes('bombas')) return 'https://bombas.com/products/men-s-solid-ankle-four-pack';
-      if (r.includes('shark')) return 'https://www.sharkninja.com/shark-wandvac-cordless-handheld-vacuum/WV201.html';
-      if (r.includes('herman miller')) return 'https://store.hermanmiller.com/gaming-chairs/embody-gaming-chair/100160889.html?lang=en_US';
-      if (r.includes('lala')) return 'https://lalasweeloft.com/products/brio-my-first-railway-battery-train-set-33710';
-      if (r.includes('flying pig')) return 'https://flyingpigtoys.com/products/brio-world-train-set-my-first-railway-battery-train-set';
-      if (r.includes('mother')) return 'https://motherandearth.com/products/brio-world-my-first-railway-battery-operated';
-      if (r.includes('ravensburger')) return 'https://www.ravensburger.us/en-US/pdp/63371000?utm_campaign=BRIO&utm_medium=cpc&utm_source=google&utm_content=productfeed';
-      if (r.includes('maziply')) return 'https://www.maziply.com/products/brio-my-first-railway-battery-train-set-33710-7312350337105';
-      if (r.includes('expercom')) return `https://expercom.com/search?q=${q}`;
-      if (r.includes('micro center')) return `https://www.microcenter.com/search/search_results.aspx?Ntt=${q}`;
-      if (r.includes('sony')) return `https://electronics.sony.com/search/${q}`;
-      if (r.includes('lg')) return `https://www.lg.com/us/search?search=${q}`;
-      if (r.includes('america')) {
-        if (String(itemName || '').toLowerCase().includes('pilot sport')) return 'https://www.americastire.com/buy-tires/michelin-pilot-sport-all-season-4/p/89312';
-        return 'https://www.americastire.com/tires';
-      }
-      if (r.includes('tires-easy') || r.includes('tires easy')) {
-        if (String(itemName || '').toLowerCase().includes('pilot sport')) return 'https://www.tires-easy.com/235-45-18/michelin-tires/pilot-sport-all-season-4/tirecode/55731';
-        return 'https://www.tires-easy.com/';
-      }
-      if (r.includes('priority')) {
-        if (String(itemName || '').toLowerCase().includes('pilot sport')) return 'https://www.prioritytire.com/tire-sets/set-of-4-michelin-pilot-sport-all-season-4-235-45r18-zr-98y-xl';
-        return 'https://www.prioritytire.com/';
-      }
-      if (r.includes('fixgo')) {
-        if (String(itemName || '').toLowerCase().includes('pilot sport')) return 'https://m.fixgo.com/pages/prod/prod?prodid=1686&gDTid=7wLmC0sXf78ufR5jBkIR7x276Am8RHUEqfAd7USUPAo=';
-        return 'https://www.fixgo.com/';
-      }
-      if (r.includes('bj')) {
-        if (String(itemName || '').toLowerCase().includes('pilot sport')) return 'https://tires.bjs.com/tires/view/255468/michelin-pilot-sport-all-season-4-235-45r18/';
-        return 'https://tires.bjs.com/';
-      }
-      if (r.includes('element')) {
-        if (String(itemName || '').toLowerCase().includes('pilot sport')) return 'https://www.elementwheels.com/235-45zr18-michelin-pilot-sport-all-season-4-55731';
-        return 'https://www.elementwheels.com/';
-      }
-      if (r.includes('tire rack')) return 'https://www.tirerack.com/specialoffers/details.jsp?promoID=IRV27';
-      if (r.includes('firestone')) return 'https://www.firestonecompleteautocare.com/tires/';
-      if (r.includes('just tires')) return 'https://www.justtires.com/en_US/tires';
-      if (r.includes('tiresandwheels')) return 'https://www.tiresandwheels.com/';
+    function getRetailerStoreUrl() {
       return '';
     }
 
@@ -1588,9 +1437,6 @@
     function getDealUrl(item) {
       const safeItemUrl = sanitizeHttpUrl(item.url);
       if (safeItemUrl) return safeItemUrl;
-      const n = String(item.name || '').toLowerCase();
-      const matched = PRODUCT_URL_MAP.find(p => n.includes(p.match));
-      if (matched) return sanitizeHttpUrl(matched.url);
       return sanitizeHttpUrl(getRetailerStoreUrl(item.retailer, item.name));
     }
 
@@ -2645,6 +2491,12 @@
 
     function getAllCategories() {
       const set = new Set(['Default']);
+      if (state.settings && Array.isArray(state.settings.categories)) {
+        state.settings.categories.forEach(c => {
+          const t = String(c || '').trim();
+          if (t && !EXCLUDED_FORM_CATEGORIES.has(t.toLowerCase())) set.add(t);
+        });
+      }
       state.items.forEach(i => {
         if (i.status === 'Purchased') return;
         const c = (i.category || '').trim();
@@ -3071,8 +2923,6 @@
     });
 
     document.getElementById('form-name').addEventListener('input', renderOnboardingSiteLinks);
-    const GEMINI_KEY_STORAGE = 'wishlist_gemini_api_key_v1';
-    try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) {}
     let _ephemeralGeminiKey = '';
 
     function loadGeminiKey() {
@@ -3083,7 +2933,6 @@
 
     function saveGeminiKey(val) {
       _ephemeralGeminiKey = String(val || '').trim();
-      try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) {}
     }
 
     function setAiStatus(msg, isError = false) {
@@ -4547,7 +4396,6 @@ Instructions:
 
       async function hydrateServerGeminiKey(token) {
         // Security: Gemini API calls are proxied server-side via Apps Script (raw key never leaves PropertiesService).
-        try { localStorage.removeItem('wishlist_gemini_api_key_v1'); } catch (e) {}
       }
 
       function applySessionUI(sess) {
