@@ -1151,11 +1151,15 @@
       }
       try {
         if (Array.isArray(state.items) && state.items.length > 0) {
+          const safeItems = state.items.map(({ notifyEmail, ...rest }) => rest);
+          const safeSettings = state.settings ? { ...state.settings, defaultNotifyEmail: '' } : undefined;
           localStorage.setItem(SWR_CACHE_KEY, JSON.stringify({
-            items: state.items,
-            settings: state.settings,
+            items: safeItems,
+            settings: safeSettings,
             lastSyncedAt: state.lastSyncedAt
           }));
+        } else {
+          localStorage.removeItem(SWR_CACHE_KEY);
         }
       } catch (e) {}
     }
@@ -2718,7 +2722,18 @@
       return parsed;
     }
 
+    let _dealMutationSeq = 0;
+    let _dealSyncAbort = null;
+    function markDealMutation() {
+      _dealMutationSeq++;
+      if (_dealSyncAbort) {
+        try { _dealSyncAbort.abort(); } catch (e) {}
+        _dealSyncAbort = null;
+      }
+    }
+
     async function pushItemToGoogleSheet(item, action = 'add') {
+      markDealMutation();
       if (!SHEET_WEBHOOK_URL) return;
       const authSess = typeof getAuthSession === 'function' ? getAuthSession() : null;
       if (!authSess || !authSess.token) return;
@@ -2788,10 +2803,16 @@
     async function syncFromGoogleSheet(isManual = false) {
       const btn = document.getElementById('btn-sync-now');
       if (btn) btn.classList.add('opacity-60');
+      const startSeq = _dealMutationSeq;
+      if (_dealSyncAbort) { try { _dealSyncAbort.abort(); } catch (e) {} }
+      _dealSyncAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const fetchOpts = _dealSyncAbort ? { cache: 'no-store', signal: _dealSyncAbort.signal } : { cache: 'no-store' };
       try {
         let sheetItems = [];
         try {
-          const apiResp = await fetch(`${SHEET_WEBHOOK_URL}?t=${Date.now()}`, { cache: 'no-store' });
+          const authSess = typeof getAuthSession === 'function' ? getAuthSession() : null;
+          const tokenParam = (authSess && authSess.token) ? `&token=${encodeURIComponent(authSess.token)}` : '';
+          const apiResp = await fetch(`${SHEET_WEBHOOK_URL}?t=${Date.now()}${tokenParam}`, fetchOpts);
           if (apiResp.ok) {
             const apiJson = await apiResp.json();
             if (apiJson && apiJson.settings) state.settings = apiJson.settings;
@@ -2928,6 +2949,7 @@
           };
         });
 
+        if (startSeq !== _dealMutationSeq) return;
         state.items = merged;
         if (!state.items.some(i => i.id === state.selectedAnalyticsId) && state.items.length > 0) {
           state.selectedAnalyticsId = state.items[0].id;
@@ -4344,7 +4366,7 @@ Instructions:
         return mq ? mq.matches : false;
       }
 
-      function applyTheme(mode, reRenderCharts) {
+      window.applyForkyTheme = function applyTheme(mode, reRenderCharts) {
         const normalized = VALID_MODES.includes(mode) ? mode : 'system';
         try { localStorage.setItem(THEME_STORAGE_KEY, normalized); } catch (e) {}
 
@@ -4378,18 +4400,18 @@ Instructions:
 
       document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
         const currentlyDark = document.documentElement.classList.contains('dark');
-        applyTheme(currentlyDark ? 'light' : 'dark', true);
+        window.applyForkyTheme(currentlyDark ? 'light' : 'dark', true);
       });
 
       if (mq) {
         const onSystemChange = () => {
-          if (getThemeMode() === 'system') applyTheme('system', true);
+          if (getThemeMode() === 'system') window.applyForkyTheme('system', true);
         };
         if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
         else if (mq.addListener) mq.addListener(onSystemChange);
       }
 
-      applyTheme(getThemeMode(), false);
+      window.applyForkyTheme(getThemeMode(), false);
       if (window.lucide) lucide.createIcons();
     })();
   </script>
@@ -4605,12 +4627,31 @@ Instructions:
 
       document.getElementById('btn-sign-out')?.addEventListener('click', () => {
         setAuthSession(null);
+        try {
+          localStorage.removeItem(SWR_CACHE_KEY);
+          localStorage.removeItem('forky_swr_travel_v1');
+          sessionStorage.removeItem('gemini_working_model_v1');
+          sessionStorage.removeItem('gemini_working_fast_model_v1');
+        } catch (e) {}
+        if (typeof state !== 'undefined') {
+          if (Array.isArray(state.items)) state.items.forEach(i => { if (i && i.notifyEmail) i.notifyEmail = ''; });
+          if (state.settings) state.settings.defaultNotifyEmail = '';
+        }
         if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
         if (typeof saveGeminiKey === 'function') saveGeminiKey('');
         document.getElementById('account-modal').classList.add('hidden');
         document.getElementById('account-modal').classList.remove('flex');
         applySessionUI(null);
         showToast('Signed out');
+      });
+
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === AUTH_STORAGE_KEY) {
+          applySessionUI(getAuthSession());
+          if (typeof syncFromGoogleSheet === 'function') syncFromGoogleSheet(false);
+        } else if (ev.key === 'forky_theme_mode' && typeof window.applyForkyTheme === 'function') {
+          window.applyForkyTheme(ev.newValue || 'system', true);
+        }
       });
 
       async function loadAdminUsers() {
