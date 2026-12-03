@@ -673,48 +673,27 @@
       { id: 'aa', name: 'American & Major Airlines', url: () => `https://www.aa.com/booking/find-flights` }
     ];
 
-    const CATEGORY_OVERRIDES_KEY = 'forky_travel_categories_v1';
     let state = {
       trips: [],
+      settings: { categories: [], defaultNotifyEmail: '' },
       aiOptions: [],
       groupByCategory: true,
       modalChart: null,
       inlineChart: null
     };
+    try {
+      localStorage.removeItem('forky_travel_categories_v1');
+      localStorage.removeItem('forky_travel_meta_v1');
+      localStorage.removeItem('forky_travel_buckets_v1');
+      localStorage.removeItem('forky_notify_email');
+    } catch (e) {}
+    function loadCategoryOverrides() { return {}; }
+    function saveCategoryOverride() {}
+    function loadMetaOverrides() { return {}; }
+    function saveMetaOverride() {}
+    function loadBucketOverrides() { return {}; }
+    function saveBucketOverride() {}
 
-    function loadCategoryOverrides() {
-      try { return JSON.parse(localStorage.getItem(CATEGORY_OVERRIDES_KEY) || '{}') || {}; } catch (e) { return {}; }
-    }
-    function saveCategoryOverride(tripId, cat) {
-      try {
-        const map = loadCategoryOverrides();
-        map[tripId] = cat;
-        localStorage.setItem(CATEGORY_OVERRIDES_KEY, JSON.stringify(map));
-      } catch (e) {}
-    }
-    const META_OVERRIDES_KEY = 'forky_travel_meta_v1';
-    function loadMetaOverrides() {
-      try { return JSON.parse(localStorage.getItem(META_OVERRIDES_KEY) || '{}') || {}; } catch (e) { return {}; }
-    }
-    function saveMetaOverride(tripId, meta) {
-      try {
-        const map = loadMetaOverrides();
-        map[tripId] = { ...(map[tripId] || {}), ...meta };
-        localStorage.setItem(META_OVERRIDES_KEY, JSON.stringify(map));
-      } catch (e) {}
-    }
-
-    const BUCKET_OVERRIDES_KEY = 'forky_travel_buckets_v1';
-    function loadBucketOverrides() {
-      try { return JSON.parse(localStorage.getItem(BUCKET_OVERRIDES_KEY) || '{}') || {}; } catch (e) { return {}; }
-    }
-    function saveBucketOverride(tripId, bkt) {
-      try {
-        const map = loadBucketOverrides();
-        map[tripId] = bkt;
-        localStorage.setItem(BUCKET_OVERRIDES_KEY, JSON.stringify(map));
-      } catch (e) {}
-    }
     function getTripCategory(t) {
       const overrides = loadCategoryOverrides();
       const raw = (t && t.category) || (t && overrides[t.id]) || '';
@@ -777,17 +756,26 @@
       try {
         const res = await fetch(`${SHEET_WEBHOOK_URL}?action=travel_items&t=${Date.now()}`, { cache: 'no-store' });
         const data = await res.json();
+        if (data && data.settings) state.settings = data.settings;
         if (data.ok && Array.isArray(data.trips)) {
-          const catMap = loadCategoryOverrides();
-          const metaMap = loadMetaOverrides();
-          const bktMap = loadBucketOverrides();
-          state.trips = data.trips.map(t => ({
-            ...t,
-            category: t.category || catMap[t.id] || getTripCategory(t),
-            bucket: t.bucket || bktMap[t.id] || getTripBucket(t),
-            departTime: t.departTime || (metaMap[t.id] && metaMap[t.id].departTime) || '',
-            arrivalTime: t.arrivalTime || (metaMap[t.id] && metaMap[t.id].arrivalTime) || ''
-          }));
+          state.trips = data.trips.map(t => {
+            const sheetOffers = Array.isArray(t.offerLinks) ? t.offerLinks : [];
+            const baseOffers = Array.isArray(t.offers) ? t.offers : [];
+            const mergedOffers = baseOffers.length > 0 ? baseOffers : sheetOffers.map(ol => ({
+              site: ol.retailer,
+              price: Number(String(ol.price || '').replace(/[$,]/g, '')) || 0,
+              note: ol.status || 'Verified offer',
+              url: ol.url
+            }));
+            return {
+              ...t,
+              category: t.category || getTripCategory(t),
+              bucket: t.bucket || getTripBucket(t),
+              departTime: t.departTime || '',
+              arrivalTime: t.arrivalTime || '',
+              offers: mergedOffers
+            };
+          });
           saveTrips();
           renderTrips();
           if (badge) badge.textContent = `Synced with Travel Tracker (${data.trips.length})`;
@@ -1124,7 +1112,7 @@ Return ONLY valid JSON:
       if (!t) return;
       document.getElementById('tn-trip-id').value = t.id;
       document.getElementById('tn-trip-name').textContent = `${t.title} · ${fmtMoney(t.bestPrice)} (${t.bestSite})`;
-      document.getElementById('tn-email').value = t.notifyEmail || localStorage.getItem('forky_notify_email') || '';
+      document.getElementById('tn-email').value = t.notifyEmail || (state.settings && state.settings.defaultNotifyEmail) || '';
       document.getElementById('tn-target').value = t.targetPrice != null && t.targetPrice !== '' ? t.targetPrice : Math.round(Number(t.bestPrice || 0) * 0.9);
       const m = document.getElementById('travel-notify-modal');
       m.classList.remove('hidden');
@@ -1141,7 +1129,6 @@ Return ONLY valid JSON:
       const target = Number(document.getElementById('tn-target').value || 0) || null;
       const t = state.trips.find(x => x.id === id);
       if (!t || !email) return;
-      localStorage.setItem('forky_notify_email', email);
       t.notifyEmail = email;
       t.targetPrice = target;
       saveLocalTrips();
