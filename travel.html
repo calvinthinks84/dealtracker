@@ -1873,27 +1873,11 @@ Return ONLY valid JSON:
       };
 
       const get6MonthSeries = (full12Series, curPerTkt, airlineName = null) => {
-        const fmtDay = ts => new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-        const dayMs = 24 * 60 * 60 * 1000;
-        const now = Date.now();
-        const normAir = airlineName ? airlineName.toLowerCase().replace(/\s*airlines?|\s*air lines?/g, '').trim() : '';
-        const in6m = (normAir
-          ? sheetHist.filter(pt => String(pt.source || '').toLowerCase().includes(normAir))
-          : sheetHist
-        ).filter(pt => pt.ts >= now - 180 * dayMs);
-        if (in6m.length >= 2) {
-          const pts = in6m.map(pt => ({
-            label: fmtDay(pt.ts),
-            val: pax > 1 ? Math.round((Number(pt.price) / pax) * 100) / 100 : Number(pt.price)
-          }));
-          if (curPerTkt > 0 && Math.abs(pts[pts.length - 1].val - curPerTkt) > 0.5) {
-            pts.push({ label: 'Now', val: curPerTkt });
-          } else {
-            pts[pts.length - 1].label = 'Now';
-          }
-          return { labels: pts.map(p => p.label), series: pts.map(p => p.val), fromSheet: true };
+        const series = full12Series.slice(-6);
+        if (curPerTkt > 0 && series.length > 0 && !airlineName) {
+          series[series.length - 1] = curPerTkt;
         }
-        return { labels: months.slice(-6), series: full12Series.slice(-6), fromSheet: false };
+        return { labels: months.slice(-6), series, fromSheet: false };
       };
 
       const getRangeLabelsAndSeries = (rangeKey, full12Series, curPerTkt) => {
