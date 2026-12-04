@@ -449,8 +449,7 @@
             <i data-lucide="sparkles" class="h-4 w-4"></i>
           </div>
           <div>
-            <h2 class="text-[18px] font-bold text-slate-900">AI Smart Add</h2>
-            <p class="text-[13px] text-slate-500">Just tell me what to track—no manual fields required</p>
+            <h2 class="text-[18px] font-bold text-slate-900">What item would you like to track?</h2>
           </div>
         </div>
         <button id="close-ai-modal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/80 hover:text-slate-600">
@@ -461,22 +460,6 @@
       <div class="p-6 space-y-4 overflow-y-auto">
         <div class="flex items-center justify-between">
           <span class="text-[14px] font-medium text-slate-600">Type naturally or tap the mic to speak:</span>
-          <button id="btn-toggle-ai-key" type="button" class="admin-only text-[13px] font-semibold text-violet-700 hover:underline">
-            Configure Gemini API Key
-          </button>
-        </div>
-
-        <div id="ai-key-box" class="admin-only hidden space-y-1.5 rounded-xl border border-violet-200 bg-violet-50/50 p-3">
-          <label for="ai-modal-key-input" class="block text-[13px] font-semibold text-slate-700">
-            Gemini API Key (saved locally in this browser) ·
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">Get free key</a>
-          </label>
-          <input
-            id="ai-modal-key-input"
-            type="password"
-            placeholder="AIza..."
-            class="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[14px] focus:border-violet-500 focus:outline-none"
-          />
         </div>
 
         <div class="relative">
@@ -504,21 +487,9 @@
           ></select>
         </div>
 
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" class="ai-example-chip rounded-full bg-slate-100 px-2.5 py-1 text-[13px] font-medium text-slate-600 hover:bg-violet-50 hover:text-violet-700">
-            Track Dyson Airwrap under $480
-          </button>
-          <button type="button" class="ai-example-chip rounded-full bg-slate-100 px-2.5 py-1 text-[13px] font-medium text-slate-600 hover:bg-violet-50 hover:text-violet-700">
-            Add Sony WH-1000XM6 Midnight Black
-          </button>
-        </div>
-
         <div id="ai-modal-status" class="hidden rounded-xl px-3.5 py-2.5 text-[14px] font-medium"></div>
 
-        <div class="flex items-center justify-between border-t border-slate-100 pt-4">
-          <button id="btn-switch-manual" type="button" class="text-[14px] font-semibold text-slate-500 hover:text-slate-800">
-            Switch to manual form
-          </button>
+        <div class="flex items-center justify-end border-t border-slate-100 pt-4">
           <button
             id="btn-ai-submit"
             type="button"
@@ -3183,8 +3154,6 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
       if (typeof requireAuth === 'function' && !requireAuth('submit new items')) return;
       populateAiCategorySelect();
       document.getElementById('ai-modal-status').classList.add('hidden');
-      const savedKey = loadGeminiKey();
-      if (savedKey && savedKey !== '__server_proxy__') document.getElementById('ai-modal-key-input').value = savedKey;
       const modal = document.getElementById('ai-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -3435,9 +3404,7 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
         return;
       }
 
-      const keyInput = document.getElementById('ai-modal-key-input').value.trim();
-      if (keyInput) saveGeminiKey(keyInput);
-      const apiKey = keyInput || loadGeminiKey();
+      const apiKey = loadGeminiKey();
 
       const btn = document.getElementById('btn-ai-submit');
       btn.disabled = true;
@@ -3588,25 +3555,12 @@ Return ONLY a raw JSON object with these keys:
     document.getElementById('ai-modal').addEventListener('click', e => {
       if (e.target.id === 'ai-modal') closeModal('ai-modal');
     });
-    document.getElementById('btn-toggle-ai-key').addEventListener('click', () => {
-      document.getElementById('ai-key-box').classList.toggle('hidden');
-    });
-    document.getElementById('btn-switch-manual').addEventListener('click', () => {
-      closeModal('ai-modal');
-      openFormModal(null);
-    });
     document.getElementById('btn-ai-submit').addEventListener('click', submitConversationalAiAdd);
     document.getElementById('ai-chat-input').addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         submitConversationalAiAdd();
       }
-    });
-    document.querySelectorAll('.ai-example-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        document.getElementById('ai-chat-input').value = chip.textContent.trim();
-        document.getElementById('ai-chat-input').focus();
-      });
     });
 
 
