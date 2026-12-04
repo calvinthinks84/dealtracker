@@ -496,6 +496,14 @@
           </button>
         </div>
 
+        <div class="flex items-center justify-between gap-3">
+          <label for="ai-category-select" class="shrink-0 text-[13px] font-semibold text-slate-700">Add to List</label>
+          <select
+            id="ai-category-select"
+            class="flex-1 max-w-xs rounded-xl border border-slate-200 bg-white px-3 py-2 text-[14px] font-medium text-slate-800 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
+          ></select>
+        </div>
+
         <div class="flex flex-wrap gap-1.5">
           <button type="button" class="ai-example-chip rounded-full bg-slate-100 px-2.5 py-1 text-[13px] font-medium text-slate-600 hover:bg-violet-50 hover:text-violet-700">
             Track Dyson Airwrap under $480
@@ -3160,8 +3168,20 @@ Apply Standard Deal Query Criteria (Today: ${new Date().toLocaleDateString('en-U
       box.classList.remove('hidden');
     }
 
+    function populateAiCategorySelect() {
+      const sel = document.getElementById('ai-category-select');
+      if (!sel) return;
+      const cats = typeof getAllCategories === 'function' ? getAllCategories() : ['Default'];
+      const preferred = (state.category && state.category !== 'All' && cats.includes(state.category))
+        ? state.category
+        : (cats.includes('Default') ? 'Default' : (cats[0] || 'Default'));
+      sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      sel.value = preferred;
+    }
+
     function openAiModal() {
       if (typeof requireAuth === 'function' && !requireAuth('submit new items')) return;
+      populateAiCategorySelect();
       document.getElementById('ai-modal-status').classList.add('hidden');
       const savedKey = loadGeminiKey();
       if (savedKey && savedKey !== '__server_proxy__') document.getElementById('ai-modal-key-input').value = savedKey;
@@ -3463,12 +3483,13 @@ Return ONLY a raw JSON object with these keys:
         parsed = localSmartParse(raw);
       }
 
+      const chosenCategory = (document.getElementById('ai-category-select')?.value || '').trim() || 'Default';
       const newItem = {
         id: 'ai-' + Date.now(),
         name: parsed.name || raw,
         modelNumber: parsed.modelNumber || '',
         config: parsed.config || '',
-        category: 'Default',
+        category: chosenCategory,
         tags: parsed.tags || getAutoMetadataTags({ name: parsed.name || raw, config: parsed.config || '' }),
         status: 'Needs Price Check',
         msrp: 0,
@@ -3503,7 +3524,7 @@ Return ONLY a raw JSON object with these keys:
       btn.classList.remove('opacity-60');
       document.getElementById('ai-chat-input').value = '';
       closeModal('ai-modal');
-      showToast(`Added "${newItem.name}" to Default (Needs Price Check)`);
+      showToast(`Added "${newItem.name}" to ${chosenCategory} (Needs Price Check)`);
     }
 
     // Voice recognition for talking directly to AI Smart Add
