@@ -998,20 +998,33 @@
       const fmtDay = ts => new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
       if (rangeKey === '6m') {
-        const in6m = log.filter(pt => pt.ts >= now - 180 * dayMs);
-        if (in6m.length >= 2) {
-          const pts = in6m.map(pt => ({ label: fmtDay(pt.ts), price: pt.price }));
-          if (b > 0 && Math.abs(pts[pts.length - 1].price - b) > 0.009) {
-            pts.push({ label: 'Now', price: b });
-          } else {
-            pts[pts.length - 1].label = 'Now';
-          }
-          return pts;
-        }
         return buildDefaultHistory6m(item.msrp, b, lo, hi);
       }
 
-      const windowDays = rangeKey === '5d' ? 5 : (rangeKey === '1m' ? 30 : 60);
+      if (rangeKey === '5d') {
+        const slots = [];
+        const dayKey = ts => {
+          const d = new Date(ts);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+        const byDay = new Map();
+        log.forEach(pt => { byDay.set(dayKey(pt.ts), pt.price); });
+        const earliestLog = log.length > 0 ? log[0].price : b;
+        let carry = earliestLog > 0 ? earliestLog : b;
+        for (let offset = 4; offset >= 0; offset--) {
+          const t = now - offset * dayMs;
+          const k = dayKey(t);
+          if (byDay.has(k)) carry = byDay.get(k);
+          const priceVal = offset === 0 && b > 0 ? b : carry;
+          slots.push({
+            label: offset === 0 ? 'Now' : fmtDay(t),
+            price: Number(Number(priceVal || b).toFixed(2))
+          });
+        }
+        return slots;
+      }
+
+      const windowDays = rangeKey === '1m' ? 30 : 60;
       const cutoff = now - windowDays * dayMs;
       const inWindow = log.filter(pt => pt.ts >= cutoff);
 
@@ -1023,17 +1036,6 @@
           pts[pts.length - 1].label = 'Now';
         }
         return pts;
-      }
-
-      if (rangeKey === '5d') {
-        const recentLow = (lo > 0 && lo < b) ? lo : b;
-        return [
-          { label: fmtDay(now - 4 * dayMs), price: hi > b ? hi : b },
-          { label: fmtDay(now - 3 * dayMs), price: recentLow },
-          { label: fmtDay(now - 2 * dayMs), price: recentLow },
-          { label: fmtDay(now - 1 * dayMs), price: b },
-          { label: 'Now', price: b }
-        ];
       }
       if (rangeKey === '1m') {
         const mid = Number(((hi + lo) / 2).toFixed(2));
