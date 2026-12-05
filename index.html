@@ -3332,7 +3332,29 @@ Return ONLY a raw JSON object with these keys:
 }`;
 
       let parsed = null;
-      if (apiKey) {
+      const amzAsinMatch = cleanSmartInput.match(/https?:\/\/(?:www\.)?amazon\.com\/(?:[^\s?#]*\/)?(?:dp|gp\/product)\/([A-Z0-9]{10})/i);
+      const authSess = typeof getAuthSession === 'function' ? getAuthSession() : null;
+      if (amzAsinMatch && authSess && authSess.token && typeof SHEET_API_URL === 'string') {
+        try {
+          setAiModalStatus('Looking up Amazon product metadata via SerpApi...');
+          const amzRes = await fetch(`${SHEET_API_URL}?action=amazon_lookup&asin=${encodeURIComponent(amzAsinMatch[1].toUpperCase())}&token=${encodeURIComponent(authSess.token)}`, { cache: 'no-store' });
+          const amzData = await amzRes.json();
+          if (amzData && amzData.ok && amzData.title) {
+            parsed = {
+              name: amzData.title,
+              modelNumber: amzData.asin || amzAsinMatch[1].toUpperCase(),
+              config: '',
+              tags: '',
+              imageUrl: amzData.imageUrl || '',
+              url: amzData.url || `https://www.amazon.com/dp/${amzAsinMatch[1].toUpperCase()}`,
+              targetPrice: null
+            };
+          }
+        } catch (amzErr) {
+          console.warn('Amazon lookup fallback to Gemini:', amzErr);
+        }
+      }
+      if (!parsed && apiKey) {
         try {
           parsed = await callGeminiWithSearch(apiKey, prompt, { noSearch: !hasUrlInput });
         } catch (err) {
@@ -3341,7 +3363,7 @@ Return ONLY a raw JSON object with these keys:
           setAiModalStatus(err.message || 'Gemini API request failed. Check your API key and try again.', true);
           return;
         }
-      } else {
+      } else if (!parsed) {
         parsed = localSmartParse(raw);
       }
 
