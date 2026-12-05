@@ -2807,10 +2807,19 @@
             ? si.url
             : (findOfferUrl(lowestRetailer) || (sameRetailer && prev.url ? prev.url : ''));
 
+          if (String(si.status || '').trim().toLowerCase() === 'purchased') {
+            return { bestPrice: lowestPrice, retailer: lowestRetailer, url: lowestUrl };
+          }
+
+          const isMultiPack = /3-pack|2-pack|4-pack|multipack/i.test(`${si.name || ''} ${si.config || ''}`);
+          const isUnavailable = s => /\b(out of stock|sold out|backorder|back-order|check stock|unavailable)\b/i.test(String(s || ''));
+          const isMismatchPack = label => isMultiPack && /\b(single|1-pack|20\s*ml)\b/i.test(String(label || ''));
+
           if (si.otherPrices) {
             String(si.otherPrices).split('|').forEach(part => {
               const trimmed = part.trim();
               if (/\$\s*[\d,]+(?:\.\d{1,2})?\s*(?:-|–|to)?\s*(?:\$\s*[\d,]+)?\s*off\b/i.test(trimmed)) return;
+              if (isUnavailable(trimmed) || isMismatchPack(trimmed)) return;
               const m = trimmed.match(/^(.+?)\s+\$([\d,]+(?:\.\d{1,2})?)/);
               if (!m) return;
               const ret = m[1].trim().replace(/:$/, '');
@@ -2819,6 +2828,19 @@
                 lowestPrice = price;
                 lowestRetailer = ret;
                 lowestUrl = findOfferUrl(ret) || resolveOfferUrl(si, ret) || sanitizeHttpUrl(si.url);
+              }
+            });
+          }
+
+          if (Array.isArray(si.offerLinks)) {
+            si.offerLinks.forEach(ol => {
+              const ret = String(ol.retailer || '').trim();
+              if (!ret || isUnavailable(ol.status) || isMismatchPack(ret)) return;
+              const price = Number(String(ol.price || '').replace(/[$,]/g, '')) || 0;
+              if (price > 0 && (lowestPrice <= 0 || price < lowestPrice)) {
+                lowestPrice = price;
+                lowestRetailer = ret;
+                lowestUrl = sanitizeHttpUrl(ol.url) || findOfferUrl(ret) || sanitizeHttpUrl(si.url);
               }
             });
           }
