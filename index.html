@@ -2812,7 +2812,7 @@
           }
 
           const isMultiPack = /3-pack|2-pack|4-pack|multipack/i.test(`${si.name || ''} ${si.config || ''}`);
-          const isUnavailable = s => /\b(out of stock|sold out|backorder|back-order|check stock|unavailable)\b/i.test(String(s || ''));
+          const isUnavailable = s => /\b(out of stock|sold out|backorder|back-order|unavailable)\b/i.test(String(s || ''));
           const isMismatchPack = label => isMultiPack && /\b(single|1-pack|20\s*ml)\b/i.test(String(label || ''));
 
           if (si.otherPrices) {
